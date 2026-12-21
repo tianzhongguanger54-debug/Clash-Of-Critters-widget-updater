@@ -1,0 +1,1 @@
+# Clash-Of-Critters-widget-updater
