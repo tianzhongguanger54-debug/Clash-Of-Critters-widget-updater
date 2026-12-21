@@ -12,6 +12,19 @@
         "rockong*",
         "popafam*"
       ]
+    },
+    {
+      "id": "theme-1797840628369",
+      "name": "テスト2",
+      "color1": "#000000",
+      "color2": "#a7c6ff",
+      "imageURL": "https://i.imgur.com/ithx17e_d.webp?maxwidth=760&fidelity=grand",
+      "tatari": [
+        "cribbler*",
+        "dewgrub*",
+        "dolphie*",
+        "droppit*"
+      ]
     }
   ]
 }
