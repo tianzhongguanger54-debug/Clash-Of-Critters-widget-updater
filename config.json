@@ -16,7 +16,7 @@
     {
       "id": "theme-1797910894991",
       "name": "火山と溶岩の吊り橋",
-      "color1": "#4e7a27",
+      "color1": "#b1dd8b",
       "color2": "#b51a00",
       "imageURL": "https://i.imgur.com/TjSxzwl_d.webp?maxwidth=760&fidelity=grand",
       "tatari": [
@@ -56,7 +56,7 @@
       "id": "theme-1797911608111",
       "name": "晩餐会のテーブル",
       "color1": "#ffd977",
-      "color2": "#ff4015",
+      "color2": "#ffb5af",
       "imageURL": "https://i.imgur.com/ijGBRZo_d.webp?maxwidth=760&fidelity=grand",
       "tatari": [
         "souphog?",
@@ -68,7 +68,7 @@
     {
       "id": "theme-1797911719812",
       "name": "砂漠とサボテンの荒野",
-      "color1": "#76bb40",
+      "color1": "#b1dd8b",
       "color2": "#ffd977",
       "imageURL": "https://i.imgur.com/9q9dBiL_d.webp?maxwidth=760&fidelity=grand",
       "tatari": [
@@ -81,8 +81,8 @@
     {
       "id": "theme-1797911809905",
       "name": "庭園のウェディングテラス",
-      "color1": "#d5f0f1",
-      "color2": "#b1dd8b",
+      "color1": "#dfeed4",
+      "color2": "#ffdbd8",
       "imageURL": "https://i.imgur.com/bidsvgS_d.webp?maxwidth=760&fidelity=grand",
       "tatari": [
         "manteeny?",
@@ -107,7 +107,7 @@
     {
       "id": "theme-1797911990563",
       "name": "提灯灯る仙境の楼閣",
-      "color1": "#4e7a27",
+      "color1": "#669d34",
       "color2": "#ff8648",
       "imageURL": "https://i.imgur.com/ugBRgKg_d.webp?maxwidth=760&fidelity=grand",
       "tatari": [
@@ -121,7 +121,7 @@
       "id": "theme-1797912068197",
       "name": "夕暮れの廃墟ハイウェイ",
       "color1": "#adadad",
-      "color2": "#333333",
+      "color2": "#707070",
       "imageURL": "https://i.imgur.com/TiU1l9t_d.webp?maxwidth=760&fidelity=grand",
       "tatari": [
         "rubblet?",
@@ -146,8 +146,8 @@
     {
       "id": "theme-1797912406376",
       "name": "星屑きらめくジオードの広間",
-      "color1": "#d357fe",
-      "color2": "#96d35f",
+      "color1": "#e292fe",
+      "color2": "#dfeed4",
       "imageURL": "https://i.imgur.com/ljTcz4s_d.webp?maxwidth=760&fidelity=grand",
       "tatari": [
         "shardsnail?",
