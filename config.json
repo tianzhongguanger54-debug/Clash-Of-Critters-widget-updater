@@ -1,29 +1,198 @@
 {
   "themes": [
     {
-      "id": "theme-1797839132558",
-      "name": "テスト",
-      "color1": "#ff4015",
-      "color2": "#cde8d7",
-      "imageURL": "https://i.imgur.com/sIlk2ja_d.webp?maxwidth=1520&fidelity=grand",
+      "id": "theme-1797910290568",
+      "name": "雪原とかまくらの村",
+      "color1": "#cbf0ff",
+      "color2": "#93e3fd",
+      "imageURL": "https://i.imgur.com/wpMjZmv_d.webp?maxwidth=760&fidelity=grand",
       "tatari": [
-        "terraton*",
-        "scribbadger*",
-        "rockong*",
-        "popafam*"
+        "snowcub?",
+        "polarpaw?",
+        "blizzgrizz?",
+        "anglerbear?"
       ]
     },
     {
-      "id": "theme-1797840628369",
-      "name": "テスト2",
-      "color1": "#000000",
-      "color2": "#a7c6ff",
-      "imageURL": "https://i.imgur.com/ithx17e_d.webp?maxwidth=760&fidelity=grand",
+      "id": "theme-1797910894991",
+      "name": "火山と溶岩の吊り橋",
+      "color1": "#4e7a27",
+      "color2": "#b51a00",
+      "imageURL": "https://i.imgur.com/TjSxzwl_d.webp?maxwidth=760&fidelity=grand",
       "tatari": [
-        "cribbler*",
-        "dewgrub*",
-        "dolphie*",
-        "droppit*"
+        "blueflick?",
+        "ignisnap?",
+        "azurion?",
+        "newflamander?"
+      ]
+    },
+    {
+      "id": "theme-1797911156562",
+      "name": "魚影ゆらめく海底の広場",
+      "color1": "#ffecd4",
+      "color2": "#6dd5d9",
+      "imageURL": "https://i.imgur.com/HlttDfl_d.webp?maxwidth=760&fidelity=grand",
+      "tatari": [
+        "sealing?",
+        "sealoon?",
+        "seaswirl?",
+        "sealord?"
+      ]
+    },
+    {
+      "id": "theme-1797911490202",
+      "name": "夕陽染まる黄金の断崖",
+      "color1": "#d3e2ff",
+      "color2": "#fefcdd",
+      "imageURL": "https://i.imgur.com/SdQ9Dy5_d.webp?maxwidth=760&fidelity=grand",
+      "tatari": [
+        "zappur?",
+        "electroar?",
+        "blitzmane?",
+        "stormlion?"
+      ]
+    },
+    {
+      "id": "theme-1797911608111",
+      "name": "晩餐会のテーブル",
+      "color1": "#ffd977",
+      "color2": "#ff4015",
+      "imageURL": "https://i.imgur.com/ijGBRZo_d.webp?maxwidth=760&fidelity=grand",
+      "tatari": [
+        "souphog?",
+        "grillhog?",
+        "hothog?",
+        "searhog?"
+      ]
+    },
+    {
+      "id": "theme-1797911719812",
+      "name": "砂漠とサボテンの荒野",
+      "color1": "#76bb40",
+      "color2": "#ffd977",
+      "imageURL": "https://i.imgur.com/9q9dBiL_d.webp?maxwidth=760&fidelity=grand",
+      "tatari": [
+        "cactobud?",
+        "cactobloom?",
+        "cactoczar?",
+        "cactobodhi?"
+      ]
+    },
+    {
+      "id": "theme-1797911809905",
+      "name": "庭園のウェディングテラス",
+      "color1": "#d5f0f1",
+      "color2": "#b1dd8b",
+      "imageURL": "https://i.imgur.com/bidsvgS_d.webp?maxwidth=760&fidelity=grand",
+      "tatari": [
+        "manteeny?",
+        "stalkerix?",
+        "serrabloom?",
+        "orchitoria?"
+      ]
+    },
+    {
+      "id": "theme-1797911900269",
+      "name": "蜘蛛の巣かかる古書庫",
+      "color1": "#cde8b5",
+      "color2": "#00374a",
+      "imageURL": "https://i.imgur.com/bk9dhgr_d.webp?maxwidth=760&fidelity=grand",
+      "tatari": [
+        "maskfry?",
+        "ospisces?",
+        "armorjaw?",
+        "dagondeep?"
+      ]
+    },
+    {
+      "id": "theme-1797911990563",
+      "name": "提灯灯る仙境の楼閣",
+      "color1": "#4e7a27",
+      "color2": "#ff8648",
+      "imageURL": "https://i.imgur.com/ugBRgKg_d.webp?maxwidth=760&fidelity=grand",
+      "tatari": [
+        "tindercub?",
+        "kitjitsu?",
+        "taiglow?",
+        "saberheart?"
+      ]
+    },
+    {
+      "id": "theme-1797912068197",
+      "name": "夕暮れの廃墟ハイウェイ",
+      "color1": "#adadad",
+      "color2": "#333333",
+      "imageURL": "https://i.imgur.com/TiU1l9t_d.webp?maxwidth=760&fidelity=grand",
+      "tatari": [
+        "rubblet?",
+        "cobbledon?",
+        "rockzilla?",
+        "meteorax?"
+      ]
+    },
+    {
+      "id": "theme-1797912289986",
+      "name": "虹かかる大波の海原",
+      "color1": "#d9c9fe",
+      "color2": "#cde8d7",
+      "imageURL": "https://i.imgur.com/egDsrIP_d.webp?maxwidth=760&fidelity=grand",
+      "tatari": [
+        "dolphie?",
+        "blubbles?",
+        "aquariel?",
+        "irisia?"
+      ]
+    },
+    {
+      "id": "theme-1797912406376",
+      "name": "星屑きらめくジオードの広間",
+      "color1": "#d357fe",
+      "color2": "#96d35f",
+      "imageURL": "https://i.imgur.com/ljTcz4s_d.webp?maxwidth=760&fidelity=grand",
+      "tatari": [
+        "shardsnail?",
+        "gemsnail?",
+        "jewelsnail?",
+        "crystalsnail?"
+      ]
+    },
+    {
+      "id": "theme-1797912799530",
+      "name": "花びら舞う湖上の船",
+      "color1": "#d5f0f1",
+      "color2": "#ffdbd8",
+      "imageURL": "https://i.imgur.com/y1oMAxt_d.webp?maxwidth=760&fidelity=grand",
+      "tatari": [
+        "droppit?",
+        "bubbit?",
+        "tideon?",
+        "haplysia?"
+      ]
+    },
+    {
+      "id": "theme-1797912944333",
+      "name": "ガーゴイル守る月夜の古城",
+      "color1": "#371a94",
+      "color2": "#831100",
+      "imageURL": "https://i.imgur.com/JWmspqv_d.webp?maxwidth=760&fidelity=grand",
+      "tatari": [
+        "zaplet?",
+        "synthhog?",
+        "sonarbat?",
+        "umbraveil?"
+      ]
+    },
+    {
+      "id": "theme-1797913168106",
+      "name": "栄光のリングサイド",
+      "color1": "#52d6fc",
+      "color2": "#ff6250",
+      "imageURL": "https://i.imgur.com/RiYWMIX_d.webp?maxwidth=760&fidelity=grand",
+      "tatari": [
+        "joeyo?",
+        "puncharoo?",
+        "kangachamp?",
+        "kaiseroo?"
       ]
     }
   ]
