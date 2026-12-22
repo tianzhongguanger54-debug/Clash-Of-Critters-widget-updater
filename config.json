@@ -17,7 +17,7 @@
       "id": "theme-1797910894991",
       "name": "火山と溶岩の吊り橋",
       "color1": "#b1dd8b",
-      "color2": "#b51a00",
+      "color2": "#ff6250",
       "imageURL": "https://i.imgur.com/TjSxzwl_d.webp?maxwidth=760&fidelity=grand",
       "tatari": [
         "blueflick?",
@@ -107,8 +107,8 @@
     {
       "id": "theme-1797911990563",
       "name": "提灯灯る仙境の楼閣",
-      "color1": "#669d34",
-      "color2": "#ff8648",
+      "color1": "#cde8b5",
+      "color2": "#ffc5ab",
       "imageURL": "https://i.imgur.com/ugBRgKg_d.webp?maxwidth=760&fidelity=grand",
       "tatari": [
         "tindercub?",
