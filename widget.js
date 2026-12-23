@@ -1,5 +1,8 @@
 // Variables used by Scriptable.
 // These must be at the very top of the file. Do not edit.
+// icon-color: orange; icon-glyph: sf:wand.and.stars;
+// Variables used by Scriptable.
+// These must be at the very top of the file. Do not edit.
 // icon-color: gray; icon-glyph: sf:wand.and.stars;
 // Variables used by Scriptable.
 // These must be at the very top of the file. Do not edit.
@@ -36,7 +39,7 @@
 // icon-color: gray; icon-glyph: sf:wand.and.stars;
 
 // =====================================================
-// Clash Of Critters v2.1.0
+// Clash Of Critters v2.4.2
 // =====================================================
 
 // ★GitHubのconfig.jsonで「Raw」を押して開いたURLをここに貼る(空欄なら配信なし)
@@ -359,6 +362,7 @@ function normalizeThemes(raw) {
     color1: hex(x.color1, "#d5f0f1"),
     color2: hex(x.color2, hex(x.color1, "#cde8d7")),
     imageURL: String(x.imageURL || "").trim(),
+    textColor: hex(x.textColor, ""),
     tatari: Array.isArray(x.tatari) ? x.tatari.map(String) : [],
     // 反映する体数(例: [1, 2])。空なら「選んだ数と4の小さい方」
     counts: Array.isArray(x.counts)
@@ -443,8 +447,8 @@ function buildCustomTheme(c) {
   return {
     name: c.name,
     campName: c.name,
-    text: dark ? "#FFFFFF" : "#30344D",
-    sub: dark ? "#E0E0F0" : "#555A70",
+    text: c.textColor || (dark ? "#FFFFFF" : "#30344D"),
+    sub: c.textColor || (dark ? "#E0E0F0" : "#555A70"),
     border: mixColor(mid, dark ? "#ffffff" : "#000000", 0.3),
     badge: mixColor(mid, "#000000", 0.35),
     widget: [c.color1, c.color2],
@@ -453,10 +457,10 @@ function buildCustomTheme(c) {
 }
 
 // 選んだタイルのid(最大6個)
-const TILE_TYPES = ["main", "paid", "rush", "buff", "boss", "next"];
+const TILE_TYPES = ["main", "paid", "rush", "buff", "boss", "next", "news"];
 
 function normalizeTiles(raw) {
-  if (!Array.isArray(raw)) return TILE_TYPES.slice();
+  if (!Array.isArray(raw)) return TILE_TYPES.slice(0, 6);
   return [...new Set(raw.map(String))].slice(0, 6);
 }
 
@@ -469,7 +473,8 @@ function loadSettings() {
         messages: normalizeMessages(saved.messages),
         shortcuts: normalizeShortcuts(saved.shortcuts),
         themes: normalizeThemes(saved.themes),
-        tiles: normalizeTiles(saved.tiles)
+        tiles: normalizeTiles(saved.tiles),
+        myTiles: customTiles(saved.myTiles)
       };
     }
   } catch (e) {
@@ -489,7 +494,8 @@ function saveSettings(settings) {
     messages: normalizeMessages(settings.messages),
     shortcuts: normalizeShortcuts(settings.shortcuts),
     themes: normalizeThemes(settings.themes),
-    tiles: normalizeTiles(settings.tiles)
+    tiles: normalizeTiles(settings.tiles),
+    myTiles: customTiles(settings.myTiles)
   };
 
   fm.writeString(SETTINGS_PATH, JSON.stringify(safe));
@@ -1941,6 +1947,17 @@ async function addTiles(widget) {
     }
   ];
 
+  const latest = syncNews().items.find(x => !x.read);
+  defaults.push({
+    title: "お知らせ",
+    value: latest ? latest.title.replace("のお知らせ", "") + "\n" +
+      ((latest.themes || latest.tiles || [])
+        .map(x => x.name || x.title).join("・") || latest.date + "更新") : "新着なし",
+    colors: T.cards[0],
+    emoji: "📢",
+    highlight: !!latest
+  });
+
   const items = await pickTiles(defaults);
   addTileRow(widget, items.slice(0, 3));
   addTileRow(widget, items.slice(3, 6));
@@ -1949,12 +1966,17 @@ async function addTiles(widget) {
 // 選んだ6個を並べる。足りない分や配信終了分は標準で埋める
 async function pickTiles(defaults) {
   const exists = id =>
-    TILE_TYPES.includes(id) || REMOTE_TILES.some(t => t.id === id);
-  const ids = loadSettings().tiles.filter(exists);
+    TILE_TYPES.includes(id) || all.some(t => t.id === id);
+  const settings = loadSettings();
+  const all = REMOTE_TILES.concat(settings.myTiles || []);
+  const ids = settings.tiles.filter(exists);
 
   for (const id of TILE_TYPES) {
     if (ids.length < 6 && !ids.includes(id)) ids.push(id);
   }
+
+  // 未読のお知らせがある間は、お知らせタイルを自動で表示
+  if (syncNews().items.some(x => !x.read) && !ids.includes("news")) ids[5] = "news";
 
   const result = [];
 
@@ -1966,11 +1988,11 @@ async function pickTiles(defaults) {
       continue;
     }
 
-    const c = REMOTE_TILES.find(t => t.id === ids[i]);
+    const c = all.find(t => t.id === ids[i]);
     let image = null;
 
     try {
-      image = await cachedImage(c.imageURL);
+      if (c.imageURL) image = await cachedImage(c.imageURL);
     } catch (e) {
       console.log("タイル画像取得エラー: " + e);
     }
@@ -2053,17 +2075,20 @@ async function getImages() {
 // お知らせ
 // =====================================================
 // ★今後スクリプトを更新するときは、この一覧の一番上に追加する(idは毎回変える)
-const APP_NEWS = [{
-  id: "app-2026-12-23",
-  date: "12/23",
-  title: "更新のお知らせ",
-  body: "12/23に更新されました！変更点は次のとおりです。\n\n" +
-    "・デザイン一覧を追加。自作デザインの優先順位を変えられます\n" +
-    "・配信デザインも一覧で確認できます\n" +
-    "・設定メニューに「デザイン管理」を追加\n" +
-    "・「一言メッセージ編集」に名前を変更\n" +
-    "・お知らせ機能を追加"
-}];
+const APP_NEWS = [
+  {
+    "id": "app-2026-12-24",
+    "date": "12/24",
+    "title": "更新のお知らせ",
+    "body": "・新デザインのお知らせに条件とプレビューを表示\n・設定メニューに[説明書]ボタンを追加\n・SpecialThanksを追加\n・お知らせタイルを追加\n・デザインの文字色を選べるように"
+  },
+  {
+    "id": "app-2026-12-23",
+    "date": "12/23",
+    "title": "更新のお知らせ",
+    "body": "12/23に更新されました！変更点は次のとおりです。\n\n・デザイン一覧を追加。自作デザインの優先順位を変えられます\n・配信デザインも一覧で確認できます\n・設定メニューに「デザイン管理」を追加\n・「一言メッセージ編集」に名前を変更\n・お知らせ機能を追加"
+  }
+];
 
 function loadNews() {
   const path = fm.joinPath(fm.documentsDirectory(), "ClashNews.json");
@@ -2079,6 +2104,14 @@ function loadNews() {
   const seen = data.seen || data.items.map(x => x.id);
   const fresh = APP_NEWS.filter(n => !seen.includes(n.id));
   data.seen = seen.concat(fresh.map(n => n.id));
+  // コードから削除した更新のお知らせは、端末からも消す
+  data.items = data.items.filter(x =>
+    !x.id.startsWith("app-") || APP_NEWS.some(n => n.id === x.id));
+  // 同じidのお知らせは、本文を追記しても反映する
+  data.items = data.items.map(x => {
+    const n = APP_NEWS.find(a => a.id === x.id);
+    return n ? { ...n, read: x.read } : x;
+  });
   data.items = fresh.map(n => ({ ...n, read: false }))
     .concat(data.items).slice(0, 10);
   return data;
@@ -2108,10 +2141,29 @@ function syncNews() {
         title: "新デザインのお知らせ",
         body: date + "に新しいデザインが配信されました！\n\n" +
           added.map(t => "・" + t.name).join("\n"),
+        themes: added,
         read: false
       });
     }
 
+    const knownTiles = data.knownTiles;
+    const newTiles = knownTiles ? REMOTE_TILES.filter(t => !knownTiles.includes(t.id)) : [];
+
+    if (newTiles.length) {
+      const now = getTestNow();
+      const date = (now.getMonth() + 1) + "/" + now.getDate();
+      data.items.unshift({
+        id: "tile-news-" + Date.now(),
+        date,
+        title: "新タイルのお知らせ",
+        body: "新しいタイルが追加されました！\n\n" +
+          newTiles.map(t => "・" + (t.title || "タイル")).join("\n"),
+        tiles: newTiles,
+        read: false
+      });
+    }
+
+    data.knownTiles = [...new Set([...(knownTiles || []), ...REMOTE_TILES.map(t => t.id)])];
     data.knownThemes = [...new Set([...(known || []), ...REMOTE_THEMES.map(t => t.id)])];
   }
 
@@ -2676,7 +2728,7 @@ footer {
   padding:7px;
   background:linear-gradient(135deg,var(--c1),var(--c2));
   box-shadow:0 5px 15px #0002;
-  color:white;
+  color:var(--tc,white);
 }
 
 .preview-widget:before{
@@ -2849,7 +2901,7 @@ footer {
   display:flex;
   flex-direction:column;
   gap:2px;
-  color:white;
+  color:var(--tc,white);
   font-size:clamp(6px,1.8vw,9px);
   font-weight:800;
   line-height:1.2;
@@ -2886,7 +2938,7 @@ footer {
   border-radius:8px;
   border:1px solid #ffffff66;
   background:#ffffff24;
-  color:white;
+  color:var(--tc,white);
   font-size:clamp(7px,2.2vw,10px);
   font-weight:900;
   white-space:nowrap;
@@ -2899,7 +2951,7 @@ footer {
   display:flex;
   justify-content:center;
   align-items:center;
-  color:#ffffffbb;
+  color:var(--tc,#ffffffbb);
   font-size:clamp(6px,1.8vw,8px);
   font-weight:700;
   white-space:nowrap;
@@ -2943,7 +2995,10 @@ footer {
 <main>
 
 <section id="home" class="page active">
-  <div class="section-title">設定メニュー</div>
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div class="section-title">設定メニュー</div>
+    <button type="button" class="back" data-action="page" data-value="manual">📖 説明書</button>
+  </div>
   <p class="section-sub">変更したい項目を選んでね。</p>
 
   <div class="home-grid">
@@ -3116,6 +3171,19 @@ footer {
   <div class="dl-grid" id="dlList"></div>
 </section>
 
+<section id="manual" class="page">
+  <button type="button" class="back" data-action="page" data-value="home">← 設定トップへ</button>
+  <div class="section-title">📖 説明書</div>
+  <div class="panel" style="margin-bottom:10px"><strong>ウィジェットの見方</strong><p>上にタタリ、中段に6つのタイルが表示されます。[設定]でこの画面、[お知らせ]で未読のお知らせが開きます。</p></div>
+  <div class="panel" style="margin-bottom:10px"><strong>🐾 タタ選択</strong><p>固定したいタタリを最大4体選んで保存します。選ばなかった枠はランダムです。</p></div>
+  <div class="panel" style="margin-bottom:10px"><strong>💬 一言メッセージ編集</strong><p>時間帯ごとのメッセージを追加・編集・削除できます。</p></div>
+  <div class="panel" style="margin-bottom:10px"><strong>🔗 ショートカット管理</strong><p>リンクは何個でも登録でき、ウィジェットに出すものを3つまで選びます。</p></div>
+  <div class="panel" style="margin-bottom:10px"><strong>🧩 タイル選択</strong><p>6個まで選びます。足りない分は標準タイルが入ります。新しい配信タイルは、ここで選ぶと表示されます。</p></div>
+  <div class="panel" style="margin-bottom:10px"><strong>🎨 デザイン管理</strong><p>条件のタタリと体数を決めてデザインを追加します。自作が配信より優先され、一覧の上ほど優先です。</p></div>
+  <div class="panel" style="margin-bottom:10px"><strong>📢 お知らせ</strong><p>更新内容と新デザインの条件・プレビューを確認できます。</p></div>
+  <p class="section-sub" style="text-align:center">SpecialThanks：みゃ</p>
+</section>
+
 <section id="news" class="page">
   <button type="button" class="back" data-action="page" data-value="home">← 設定トップへ</button>
   <div class="section-title">📢 お知らせ</div>
@@ -3131,6 +3199,9 @@ footer {
       <input type="color" id="themeColor1" style="height:48px">
       <input type="color" id="themeColor2" style="height:48px">
     </div>
+    <label class="form-label">文字の色</label>
+    <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="themeTextOn" style="width:auto;margin:0">指定する（オフは自動）</label>
+    <input type="color" id="themeText" style="height:48px">
     <label class="form-label">背景画像のURL（空欄なら通常の背景）</label>
     <input id="themeURL" inputmode="url" placeholder="https://...">
     <button type="button" class="secondary" data-action="toggleImages" data-value="formImages">配布画像から選ぶ</button>
@@ -3244,6 +3315,22 @@ footer {
   <div class="section-title">🧩 タイル選択</div>
   <p class="section-sub">タップした順に並びます（左上から右へ）。足りない分は標準タイルが入ります。</p>
   <div class="panel"><div id="tileList"></div></div>
+  <div class="panel">
+    <strong>自分のタイルを作る</strong>
+    <label class="form-label">種類</label>
+    <select id="myType">
+      <option value="text">文字</option>
+      <option value="countdown">カウントダウン</option>
+      <option value="cycle">順番に切り替え</option>
+    </select>
+    <label class="form-label">タイトル</label><input id="myTitle">
+    <label class="form-label">絵文字（空欄は⭐️）</label><input id="myEmoji">
+    <label class="form-label">文章（文字・カウントダウン用）</label><input id="myText">
+    <label class="form-label">日時（カウントダウンの期限、切り替えの開始）</label><input id="myStart" type="datetime-local">
+    <label class="form-label">何時間ごと（切り替え用）</label><input id="myHours" type="number" value="24">
+    <label class="form-label">切り替える内容（1行に1つ）</label><textarea id="myItems" rows="3"></textarea>
+    <button type="button" class="primary" data-action="addMyTile">タイルを追加</button>
+  </div>
 </section>
 
 </main>
@@ -3324,13 +3411,45 @@ document.getElementById("themeCounts").addEventListener("change", () => {
   renderCounts();
 });
 
+// お知らせに載せる配信デザイン(古いお知らせは名前で探す)
+function newsThemes(n) {
+  if (n.themes) return n.themes;
+  if (n.title !== "新デザインのお知らせ") return [];
+  return (DATA.remoteThemes || []).filter(t =>
+    (n.body + String.fromCharCode(10)).includes("・" + t.name + String.fromCharCode(10)));
+}
+
+// 編集画面のプレビューを複製して、反映時の見た目を作る
+function themePreview(t) {
+  const w = document.getElementById("preview").cloneNode(true);
+  const q = c => w.querySelector("." + c);
+  w.removeAttribute("id");
+  w.querySelectorAll("[id]").forEach(x => x.removeAttribute("id"));
+  w.style.setProperty("--c1", t.color1);
+  w.style.setProperty("--c2", t.color2);
+  w.style.setProperty("--tc", t.textColor || "");
+  w.style.background = "linear-gradient(135deg," + t.color1 + "," + t.color2 + ")";
+  const url = t.imageURL && validWebURL(t.imageURL) ? t.imageURL : DATA.normalBg;
+  q("preview-top").style.backgroundImage = "url(" + JSON.stringify(url) + ")";
+  const footer = q("preview-footer");
+  if (footer) footer.textContent = "monsaba.com | " + t.name;
+  q("preview-pets").innerHTML = t.tatari.slice(0, 4).map(key => {
+    const u = allUnits.find(x => x.id === baseId(key));
+    return u ? '<div class="preview-pet"><img src="' + escapeHTML(u.image) +
+      '"><div class="preview-pet-name">' + escapeHTML(keyName(key)) + '</div></div>' : "";
+  }).join("");
+  return w.outerHTML;
+}
+
 // お知らせ一覧(開いたものは既読にする)
 function renderNews() {
   const box = document.getElementById("newsList");
   box.innerHTML = (DATA.news || []).map(n =>
     '<details class="news-item" data-id="' + escapeHTML(n.id) + '"><summary>' +
     (n.read ? "" : "🆕 ") + escapeHTML(n.title + " " + n.date) +
-    '</summary><p>' + escapeHTML(n.body) + '</p></details>'
+    '</summary><p>' + escapeHTML(n.body) + '</p>' +
+    newsThemes(n).map(t => '<p><strong>' + escapeHTML(t.name) + '</strong><br>条件：' +
+      escapeHTML(condText(t)) + '</p>' + themePreview(t)).join("") + '</details>'
   ).join("") || '<div class="empty">お知らせはありません</div>';
 
   box.querySelectorAll("details").forEach(d => {
@@ -3430,6 +3549,7 @@ function renderPreview() {
   const url = $("themeURL").value.trim();
   const gradient = "linear-gradient(135deg," + c1 + "," + c2 + ")";
   const widget = $("preview");
+  widget.style.setProperty("--tc", $("themeTextOn").checked ? $("themeText").value : "");
   widget.style.setProperty("--c1", c1);
   widget.style.setProperty("--c2", c2);
   widget.style.background = gradient;
@@ -3465,7 +3585,7 @@ function renderPreview() {
   }).join("");
 }
 
-["themeName", "themeColor1", "themeColor2", "themeURL"].forEach(id =>
+["themeName", "themeColor1", "themeColor2", "themeURL", "themeText", "themeTextOn"].forEach(id =>
   document.getElementById(id).addEventListener("input", renderPreview));
 
 // 配布画像一覧(GitHubの同じリポジトリの画像)
@@ -3502,6 +3622,8 @@ function editTheme(index) {
   document.getElementById("themeName").value = draft.name;
   document.getElementById("themeColor1").value = draft.color1;
   document.getElementById("themeColor2").value = draft.color2;
+  document.getElementById("themeTextOn").checked = !!draft.textColor;
+  document.getElementById("themeText").value = draft.textColor || "#ffffff";
   document.getElementById("themeURL").value = draft.imageURL;
   const del = document.getElementById("themeDelete");
   del.hidden = !old;
@@ -3513,6 +3635,7 @@ function readDraft() {
   draft.name = document.getElementById("themeName").value.trim();
   draft.color1 = document.getElementById("themeColor1").value;
   draft.color2 = document.getElementById("themeColor2").value;
+  draft.textColor = document.getElementById("themeTextOn").checked ? document.getElementById("themeText").value : "";
   draft.imageURL = document.getElementById("themeURL").value.trim();
 }
 
@@ -3577,10 +3700,10 @@ function showStatus(message) {
   }, 2200);
 }
 
-const BUILTIN_TILES = [["main","メイン"],["paid","課金"],["rush","ゾンビラッシュ"],["buff","今週のバフ"],["boss","ボスラリー"],["next","メイン（予定）"]];
+const BUILTIN_TILES = [["main","メイン"],["paid","課金"],["rush","ゾンビラッシュ"],["buff","今週のバフ"],["boss","ボスラリー"],["next","メイン（予定）"],["news","お知らせ（自動表示）"]];
 
 function tilePool() {
-  return BUILTIN_TILES.map(x => ({id:x[0], title:x[1]})).concat(DATA.remoteTiles);
+  return BUILTIN_TILES.map(x => ({id:x[0], title:x[1]})).concat(DATA.remoteTiles, settings.myTiles || []);
 }
 
 function renderTileSelect() {
@@ -3590,8 +3713,33 @@ function renderTileSelect() {
     return '<div class="row-item"><div class="grow"><strong>' +
       escapeHTML((t.emoji ? t.emoji + " " : "") + (t.title || "タイル")) +
       '</strong></div><button type="button" data-action="toggleTile" data-id="' +
-      escapeHTML(t.id) + '">' + (n ? n + "番目 ✓" : "選ぶ") + '</button></div>';
+      escapeHTML(t.id) + '">' + (n ? n + "番目 ✓" : "選ぶ") + '</button>' +
+      ((settings.myTiles || []).some(m => m.id === t.id)
+        ? '<button type="button" data-action="deleteTile" data-id="' + escapeHTML(t.id) + '">削除</button>' : "") +
+      '</div>';
   }).join("");
+}
+
+function addMyTile() {
+  const v = id => document.getElementById(id).value.trim();
+  const tile = {
+    id: "my-" + Date.now(), type: v("myType"), title: v("myTitle"),
+    emoji: v("myEmoji"), text: v("myText"), start: v("myStart"),
+    hours: Number(v("myHours")), items: v("myItems")
+  };
+  if (!tile.title) return showStatus("タイトルを入れてね。");
+  if (tile.type !== "text" && !tile.start) return showStatus("日時を入れてね。");
+  if (tile.type === "cycle" && !(tile.items && tile.hours > 0)) return showStatus("切り替える内容と時間を入れてね。");
+  settings.myTiles = (settings.myTiles || []).concat(tile);
+  renderTileSelect();
+  saveSettingsOnly();
+  showStatus("追加したよ。「選ぶ」を押すと表示されます。");
+}
+
+function deleteTile(id) {
+  settings.myTiles = settings.myTiles.filter(t => t.id !== id);
+  renderTileSelect();
+  saveSettingsOnly();
 }
 
 function toggleTile(id) {
@@ -4184,6 +4332,8 @@ document.addEventListener("click", event => {
   const index = Number(button.dataset.index);
 
   if (action === "toggleTile") toggleTile(button.dataset.id);
+  else if (action === "addMyTile") addMyTile();
+  else if (action === "deleteTile") deleteTile(button.dataset.id);
   else if (action === "copyThemes") {
     const json = JSON.stringify({themes: settings.themes, tiles: DATA.remoteTiles}, null, 2);
     window.location.href = "clashsettings://copy?payload=" + encodeURIComponent(json);
@@ -4539,6 +4689,7 @@ async function createWidget() {
   return w;
 }
 
+
 // =====================================================
 // 実行
 // =====================================================
@@ -4579,6 +4730,7 @@ try {
     Script.complete();
 
   } else {
+    {
     const w = await createWidget();
 
     Script.setWidget(w);
@@ -4591,6 +4743,7 @@ try {
 
     Script.complete();
     if (!config.runsInWidget) closeApp();
+    }
   }
 
 } catch (e) {
