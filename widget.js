@@ -1,12 +1,4607 @@
-{
-  "always_run_in_app" : false,
-  "icon" : {
-    "color" : "gray",
-    "glyph" : "sf:wand.and.stars"
-  },
-  "name" : "Clash Of Critters v2.1.0",
-  "script" : "\/\/ Variables used by Scriptable.\n\/\/ These must be at the very top of the file. Do not edit.\n\/\/ icon-color: brown; icon-glyph: sf:wand.and.stars;\n\/\/ Variables used by Scriptable.\n\/\/ These must be at the very top of the file. Do not edit.\n\/\/ icon-color: light-gray; icon-glyph: sf:wand.and.stars;\n\/\/ Variables used by Scriptable.\n\/\/ These must be at the very top of the file. Do not edit.\n\/\/ icon-color: brown; icon-glyph: sf:wand.and.stars;\n\/\/ Variables used by Scriptable.\n\/\/ These must be at the very top of the file. Do not edit.\n\/\/ icon-color: deep-blue; icon-glyph: sf:wand.and.stars;\n\/\/ Variables used by Scriptable.\n\/\/ These must be at the very top of the file. Do not edit.\n\/\/ icon-color: green; icon-glyph: sf:leaf.fill;\n\/\/ Variables used by Scriptable.\n\/\/ These must be at the very top of the file. Do not edit.\n\/\/ icon-color: deep-blue; icon-glyph: sf:wand.and.stars;\n\/\/ Variables used by Scriptable.\n\/\/ These must be at the very top of the file. Do not edit.\n\/\/ icon-color: deep-green; icon-glyph: sf:wand.and.stars;\n\/\/ Variables used by Scriptable.\n\/\/ These must be at the very top of the file. Do not edit.\n\/\/ icon-color: light-gray; icon-glyph: sf:wand.and.stars;\n\/\/ Variables used by Scriptable.\n\/\/ These must be at the very top of the file. Do not edit.\n\/\/ icon-color: red; icon-glyph: sf:wand.and.stars;\n\/\/ Variables used by Scriptable.\n\/\/ These must be at the very top of the file. Do not edit.\n\/\/ icon-color: brown; icon-glyph: sf:wand.and.stars;\n\/\/ Variables used by Scriptable.\n\/\/ These must be at the very top of the file. Do not edit.\n\/\/ icon-color: gray; icon-glyph: sf:wand.and.stars;\n\n\/\/ =====================================================\n\/\/ Clash Of Critters v2.1.0\n\/\/ =====================================================\n\n\/\/ ★GitHubのconfig.jsonで「Raw」を押して開いたURLをここに貼る(空欄なら配信なし)\nconst CONFIG_URL = \"https:\/\/raw.githubusercontent.com\/tianzhongguanger54-debug\/Clash-Of-Critters-widget-updater\/main\/config.json\";\n\nconst SITE = \"https:\/\/monsaba.com\";\nconst HOME = SITE + \"\/\";\nconst ZUKAN = SITE + \"\/wiki\/zukan\";\nconst TOOLS = SITE + \"\/tools\/\";\nconst GUIDE = SITE + \"\/wiki\/\";\nconst EVENTS = SITE + \"\/wiki\/guide\";\nconst CALCULATOR = SITE + \"\/tools\/pinball-planner\";\n\n\/\/ =====================================================\n\/\/ 時間帯・日時テスト設定\n\/\/ =====================================================\nconst TEST_TIME_BAND = null;\/\/ morning \/ day \/ evening \/ night \/ midnight\nconst TEST_DATE = null;           \/\/ 例: \"2026-12-20\"\nconst TEST_CLOCK_TIME = null;   \/\/ null = 実際の時刻\n\nfunction getTestNow() {\n  const now = new Date();\n\n  if (TEST_DATE) {\n    const [y, m, d] = TEST_DATE.split(\"-\").map(Number);\n    now.setFullYear(y, m - 1, d);\n  }\n\n  if (TEST_CLOCK_TIME) {\n    const [h, m] = TEST_CLOCK_TIME.split(\":\").map(Number);\n    now.setHours(h, m, 0, 0);\n  }\n\n  return now;\n}\n\nfunction getThemeHour() {\n  if (TEST_TIME_BAND === \"morning\") return 7;\n  if (TEST_TIME_BAND === \"day\") return 12;\n  if (TEST_TIME_BAND === \"evening\") return 17;\n  if (TEST_TIME_BAND === \"night\") return 21;\n  if (TEST_TIME_BAND === \"midnight\") return 3;\n  return getTestNow().getHours();\n}\n\n\/\/ =====================================================\n\/\/ ウィジェットサイズ\n\/\/ =====================================================\nconst FORCE_WIDGET_SIZE = null;\nconst REF_W = 375;\nconst REF_H = 400;\nconst IPAD_W = 362;\nconst IPAD_H = 342;\n\nfunction getWidgetSize() {\n  if (FORCE_WIDGET_SIZE) return FORCE_WIDGET_SIZE;\n  if (!Device.isPad()) return { w: REF_W, h: REF_H };\n  return { w: IPAD_W, h: IPAD_H };\n}\n\nconst WS = getWidgetSize();\nconst SX = WS.w \/ REF_W;\nconst SY = WS.h \/ REF_H;\nconst SF = Math.min(SX, SY);\nconst X = n => Math.round(n * SX);\nconst Y = n => Math.round(n * SY);\nconst F = n => Math.max(5, Math.round(n * SF * 10) \/ 10);\n\nconst CW = X(334);\nconst TILE_W = X(106);\nconst LINK_W = X(54);\n\n\/\/ =====================================================\n\/\/ 画像URL\n\/\/ =====================================================\nconst ZOMBIE_RUSH_IMAGE_URL =\n  \"https:\/\/raw.githubusercontent.com\/tianzhongguanger54-debug\/Clash-Of-Critters-widget-updater\/main\/images\/023C97CD-6D6C-40E9-9491-3AFAC2071C47.png\";\n\nconst BUFF_IMAGE_URL =\n  \"https:\/\/raw.githubusercontent.com\/tianzhongguanger54-debug\/Clash-Of-Critters-widget-updater\/main\/images\/IMG_5760.png\";\n\nconst TATARI_BACKGROUND_URLS = {\n  morning: \"https:\/\/raw.githubusercontent.com\/tianzhongguanger54-debug\/Clash-Of-Critters-widget-updater\/main\/images\/IMG_5776.png\",\n  day: \"https:\/\/raw.githubusercontent.com\/tianzhongguanger54-debug\/Clash-Of-Critters-widget-updater\/main\/images\/IMG_5779.png\",\n  evening: \"https:\/\/raw.githubusercontent.com\/tianzhongguanger54-debug\/Clash-Of-Critters-widget-updater\/main\/images\/IMG_5780.png\",\n  night: \"https:\/\/raw.githubusercontent.com\/tianzhongguanger54-debug\/Clash-Of-Critters-widget-updater\/main\/images\/IMG_5775.png\",\n  midnight: \"https:\/\/raw.githubusercontent.com\/tianzhongguanger54-debug\/Clash-Of-Critters-widget-updater\/main\/images\/IMG_5781.jpeg\"\n};\n\n\/\/ =====================================================\n\/\/ ファイル管理\n\/\/ =====================================================\nconst fm = FileManager.local();\nconst DOCS = fm.documentsDirectory();\n\nconst CACHE = fm.joinPath(DOCS, \"TatariCache\");\nconst BG = fm.joinPath(DOCS, \"TatariBackgrounds\");\n\nconst SETTINGS_PATH = fm.joinPath(DOCS, \"TatariSettings.json\");\nconst SELECTED_PATH = fm.joinPath(DOCS, \"TatariSelected.json\");\nconst PICK_PATH = fm.joinPath(DOCS, \"TatariPick.json\");\n\nif (!fm.fileExists(CACHE)) fm.createDirectory(CACHE);\nif (!fm.fileExists(BG)) fm.createDirectory(BG);\n\n\/\/ =====================================================\n\/\/ 初期メッセージ\n\/\/ =====================================================\nconst DEFAULT_MESSAGES = {\n  morning: [\n    \"おはよう！今日も頑張ろう！\",\n    \"朝ごはんは食べた？\",\n    \"今日もいいことあるかな？\",\n    \"新しい一日の始まりだ！\",\n    \"朝の空気って気持ちいいね！\"\n  ],\n  day: [\n    \"お昼休みだ〜！\",\n    \"ちょっとひと休み♪\",\n    \"おいしいもの食べたいな！\",\n    \"午後も頑張ろう！\",\n    \"今日は何して遊ぶ？\"\n  ],\n  evening: [\n    \"今日もお疲れさま！\",\n    \"夕焼けがきれいだね\",\n    \"そろそろキャンプの時間！\",\n    \"のんびり過ごそう♪\",\n    \"今日も一日ありがとう！\"\n  ],\n  night: [\n    \"今夜も楽しもう！\",\n    \"みんなでキャンプ！\",\n    \"夜はこれからだよ！\",\n    \"焚き火を囲もう♪\",\n    \"今日の冒険はどうだった？\"\n  ],\n  midnight: [\n    \"そろそろ寝る時間だよ\",\n    \"いい夢を見てね♪\",\n    \"夜更かししすぎないでね\",\n    \"静かな夜だね……\",\n    \"明日も一緒に遊ぼうね！\"\n  ]\n};\n\n\/\/ =====================================================\n\/\/ 初期ショートカット\n\/\/ =====================================================\nconst SHORTCUT_OPTIONS = {\n  \"図鑑\": ZUKAN,\n  \"ツール\": TOOLS,\n  \"攻略\": GUIDE,\n  \"イベント\": EVENTS,\n  \"計算\": CALCULATOR\n};\n\nfunction makeDefaultShortcuts() {\n  return [\n    {\n      id: \"builtin-zukan\",\n      name: \"図鑑\",\n      url: ZUKAN,\n      icon: \"📖\",\n      visible: true\n    },\n    {\n      id: \"builtin-tools\",\n      name: \"ツール\",\n      url: TOOLS,\n      icon: \"🧰\",\n      visible: true\n    },\n    {\n      id: \"builtin-guide\",\n      name: \"攻略\",\n      url: GUIDE,\n      icon: \"🗺️\",\n      visible: true\n    },\n    {\n      id: \"builtin-events\",\n      name: \"イベント\",\n      url: EVENTS,\n      icon: \"📅\",\n      visible: false\n    },\n    {\n      id: \"builtin-calculator\",\n      name: \"計算\",\n      url: CALCULATOR,\n      icon: \"🧮\",\n      visible: false\n    }\n  ];\n}\n\n\/\/ =====================================================\n\/\/ 背景設定\n\/\/ =====================================================\nconst ATTRIBUTE_BACKGROUND_URLS = {\n  \"火\": {\n    morning: \"https:\/\/raw.githubusercontent.com\/tianzhongguanger54-debug\/Clash-Of-Critters-widget-updater\/main\/images\/09659CF9-490C-4F19-ADA6-1C4D6763D5EA.jpeg\",\n    day: \"https:\/\/raw.githubusercontent.com\/tianzhongguanger54-debug\/Clash-Of-Critters-widget-updater\/main\/images\/3703E71C-2DCC-4F74-AE99-E9F9AFEDA380.jpeg\",\n    evening: \"https:\/\/raw.githubusercontent.com\/tianzhongguanger54-debug\/Clash-Of-Critters-widget-updater\/main\/images\/C80EB9A6-0146-40AF-8B4A-97710B703558.jpeg\",\n    night: \"https:\/\/raw.githubusercontent.com\/tianzhongguanger54-debug\/Clash-Of-Critters-widget-updater\/main\/images\/683479ED-C3EA-4B11-9F00-E153A11F9358.jpeg\",\n    midnight: \"https:\/\/raw.githubusercontent.com\/tianzhongguanger54-debug\/Clash-Of-Critters-widget-updater\/main\/images\/85B55046-7A23-489B-9CA2-069931663A8E.jpeg\"\n  },\n  \"水\": {\n    morning: \"https:\/\/raw.githubusercontent.com\/tianzhongguanger54-debug\/Clash-Of-Critters-widget-updater\/main\/images\/95F0AA1B-DA75-4BA2-9664-444BEA5C548F.jpeg\",\n    day: \"https:\/\/raw.githubusercontent.com\/tianzhongguanger54-debug\/Clash-Of-Critters-widget-updater\/main\/images\/5A80778A-0F95-47AA-AAD0-749B62871A89.jpeg\",\n    evening: \"https:\/\/raw.githubusercontent.com\/tianzhongguanger54-debug\/Clash-Of-Critters-widget-updater\/main\/images\/2EAB8165-D430-4743-B3E7-259676D1B265.jpeg\",\n    night: \"https:\/\/raw.githubusercontent.com\/tianzhongguanger54-debug\/Clash-Of-Critters-widget-updater\/main\/images\/52CC8050-36DC-4024-8B2E-F733116710C5.jpeg\",\n    midnight: \"https:\/\/raw.githubusercontent.com\/tianzhongguanger54-debug\/Clash-Of-Critters-widget-updater\/main\/images\/91B4414C-7F3D-449C-BA2C-C7436985293A.jpeg\"\n  },\n  \"草\": {\n    morning: \"https:\/\/raw.githubusercontent.com\/tianzhongguanger54-debug\/Clash-Of-Critters-widget-updater\/main\/images\/392DBD16-C897-45EB-B609-1A0E86854186.jpeg\",\n    day: \"https:\/\/raw.githubusercontent.com\/tianzhongguanger54-debug\/Clash-Of-Critters-widget-updater\/main\/images\/0C09C9A1-D529-4D14-85BA-35BE2890D280.jpeg\",\n    evening: \"https:\/\/raw.githubusercontent.com\/tianzhongguanger54-debug\/Clash-Of-Critters-widget-updater\/main\/images\/99575FF6-C0AC-4DB2-9542-8B6127ED7034.jpeg\",\n    night: \"https:\/\/raw.githubusercontent.com\/tianzhongguanger54-debug\/Clash-Of-Critters-widget-updater\/main\/images\/EED8D4FE-76E0-4C3D-8AA2-2698C9AAFC4A.jpeg\",\n    midnight: \"https:\/\/raw.githubusercontent.com\/tianzhongguanger54-debug\/Clash-Of-Critters-widget-updater\/main\/images\/146ED54A-901B-4141-A49E-50BBD76F4B93.jpeg\"\n  },\n  \"岩\": {\n    morning: \"https:\/\/raw.githubusercontent.com\/tianzhongguanger54-debug\/Clash-Of-Critters-widget-updater\/main\/images\/AA9337B6-4F55-4F1D-8BF3-1B7C575B0564.jpeg\",\n    day: \"https:\/\/raw.githubusercontent.com\/tianzhongguanger54-debug\/Clash-Of-Critters-widget-updater\/main\/images\/7B207C36-7F2A-40EC-BA06-3B690420E138.jpeg\",\n    evening: \"https:\/\/raw.githubusercontent.com\/tianzhongguanger54-debug\/Clash-Of-Critters-widget-updater\/main\/images\/B2A8206E-15B2-44A8-BE19-A05FBCA87EC0.jpeg\",\n    night: \"https:\/\/raw.githubusercontent.com\/tianzhongguanger54-debug\/Clash-Of-Critters-widget-updater\/main\/images\/C9676A94-BC21-4C1F-ABB6-98EE1C13D2C9.jpeg\",\n    midnight: \"https:\/\/raw.githubusercontent.com\/tianzhongguanger54-debug\/Clash-Of-Critters-widget-updater\/main\/images\/0F30416A-58A2-4C8E-9021-9C71830CA7D7.jpeg\"\n  },\n  \"雷\": {\n    morning: \"https:\/\/raw.githubusercontent.com\/tianzhongguanger54-debug\/Clash-Of-Critters-widget-updater\/main\/images\/C3B96762-34F2-439E-8BBA-6FCE74F7EFA5.jpeg\",\n    day: \"https:\/\/raw.githubusercontent.com\/tianzhongguanger54-debug\/Clash-Of-Critters-widget-updater\/main\/images\/0BEAF308-4DD8-4017-8009-94FCE69B1AEE.jpeg\",\n    evening: \"https:\/\/raw.githubusercontent.com\/tianzhongguanger54-debug\/Clash-Of-Critters-widget-updater\/main\/images\/FED4473A-A056-4AE3-9A7A-0D4D99BA8EF3.jpeg\",\n    night: \"https:\/\/raw.githubusercontent.com\/tianzhongguanger54-debug\/Clash-Of-Critters-widget-updater\/main\/images\/7D12A05D-3435-4E90-AD14-2D3C2EB4B369.jpeg\",\n    midnight: \"https:\/\/raw.githubusercontent.com\/tianzhongguanger54-debug\/Clash-Of-Critters-widget-updater\/main\/images\/BAF7DA71-4A2C-4577-BFFA-0F1444348148.jpeg\"\n  }\n};\n\nconst ATTRIBUTE_THEME_NAMES = {\n  \"火\": \"灼熱の溶岩湖\",\n  \"水\": \"潮騒のビーチ\",\n  \"草\": \"木漏れ日草原\",\n  \"岩\": \"琥珀色の荒野\",\n  \"雷\": \"陽だまり雲海\"\n};\n\n\/\/ =====================================================\n\/\/ 共通データ処理\n\/\/ =====================================================\nfunction cloneObject(obj) {\n  return JSON.parse(JSON.stringify(obj));\n}\n\nfunction normalizeMessages(raw) {\n  const result = {};\n\n  for (const key of Object.keys(DEFAULT_MESSAGES)) {\n    result[key] =\n      Array.isArray(raw?.[key])\n        ? raw[key].filter(x => typeof x === \"string\")\n        : cloneObject(DEFAULT_MESSAGES[key]);\n  }\n\n  return result;\n}\n\nfunction normalizeShortcuts(raw) {\n  const defaults = makeDefaultShortcuts();\n\n  if (!Array.isArray(raw)) return defaults;\n\n  if (raw.every(x => typeof x === \"string\")) {\n    const converted = raw\n      .map(name => {\n        const url = SHORTCUT_OPTIONS[name];\n        if (!url) return null;\n\n        const base = defaults.find(x => x.name === name);\n\n        return {\n          id: base ? base.id : \"legacy-\" + name,\n          name,\n          url,\n          icon: base ? base.icon : \"🔗\",\n          visible: true\n        };\n      })\n      .filter(Boolean);\n\n    for (const item of defaults) {\n      if (!converted.some(x => x.url === item.url)) {\n        converted.push({ ...item, visible: false });\n      }\n    }\n\n    return converted;\n  }\n\n  return raw\n    .filter(x => x && typeof x === \"object\")\n    .map((x, i) => ({\n      id: String(x.id || (\"shortcut-\" + i)),\n      name: String(x.name || \"ショートカット\"),\n      url: String(x.url || SITE),\n      icon: String(x.icon || \"🔗\"),\n      visible: !!x.visible\n    }));\n}\n\n\/\/ =====================================================\n\/\/ 追加デザイン\n\/\/ =====================================================\nfunction normalizeThemes(raw) {\n  if (!Array.isArray(raw)) return [];\n  const hex = (c, d) => \/^#[0-9a-f]{6}$\/i.test(c) ? c : d;\n\n  return raw.filter(x => x && typeof x === \"object\").map((x, i) => ({\n    id: String(x.id || \"theme-\" + i),\n    name: String(x.name || \"追加デザイン\"),\n    color1: hex(x.color1, \"#d5f0f1\"),\n    color2: hex(x.color2, hex(x.color1, \"#cde8d7\")),\n    imageURL: String(x.imageURL || \"\").trim(),\n    tatari: Array.isArray(x.tatari) ? x.tatari.map(String) : [],\n    \/\/ 反映する体数(例: [1, 2])。空なら「選んだ数と4の小さい方」\n    counts: Array.isArray(x.counts)\n      ? [...new Set(x.counts.map(Number))].filter(n => [1, 2, 3, 4].includes(n))\n      : []\n  }));\n}\n\n\/\/ 配信デザイン(取得できなければ前回の内容を使う)\nlet REMOTE_THEMES = [];\nlet REMOTE_TILES = [];\n\nfunction customTiles(raw) {\n  return (Array.isArray(raw) ? raw : [])\n    .filter(x => x && [\"cycle\", \"countdown\", \"text\"].includes(x.type))\n    .map((x, i) => ({ ...x, id: String(x.id || \"tile-\" + i) }));\n}\n\nasync function loadRemoteThemes() {\n  if (!CONFIG_URL) return;\n  const path = fm.joinPath(CACHE, \"config.json\");\n\n  try {\n    const text = await getPage(CONFIG_URL);\n    const data = JSON.parse(text);\n    if (!Array.isArray(data.themes)) throw new Error(\"themesがありません\");\n    REMOTE_THEMES = normalizeThemes(data.themes);\n    REMOTE_TILES = customTiles(data.tiles);\n    fm.writeString(path, text);\n  } catch (e) {\n    console.log(\"配信デザインの取得失敗: \" + e);\n    if (fm.fileExists(path)) {\n      const saved = JSON.parse(fm.readString(path));\n      REMOTE_THEMES = normalizeThemes(saved.themes);\n      REMOTE_TILES = customTiles(saved.tiles);\n    }\n  }\n}\n\n\/\/ 4体のうち条件のタタリが出た数が、選んだ体数に含まれれば反映\n\/\/ 優先順: 使用者のデザイン → GitHubのデザイン(なければ属性・通常)\n\/\/ 使用者のデザインもGitHubのデザインも、一覧で上にあるものを優先\nfunction findCustomTheme(four) {\n  const hits = t => four.filter(f =>\n    t.tatari.includes(f.id + \"?\") ||\n    t.tatari.includes(f.id + (f.shiny ? \"*\" : \"\"))\n  ).length;\n\n  const counts = t => {\n    const max = Math.min(t.tatari.length, 4);\n    const valid = (t.counts || []).filter(n => n <= max);\n    return valid.length ? valid : [max];\n  };\n\n  const matches = t => t.tatari.length && counts(t).includes(hits(t));\n  const local = USER_SETTINGS.themes || [];\n  const remote = REMOTE_THEMES.filter(r => !local.some(l => l.id === r.id));\n\n  return local.find(matches) || remote.find(matches) || null;\n}\n\nfunction mixColor(a, b, rate) {\n  const part = (c, i) => parseInt(c.slice(i, i + 2), 16);\n\n  return \"#\" + [1, 3, 5].map(i =>\n    Math.round(part(a, i) * (1 - rate) + part(b, i) * rate)\n      .toString(16).padStart(2, \"0\")\n  ).join(\"\");\n}\n\n\/\/ 背景色の明るさから文字やカードの色を自動で決める\nfunction buildCustomTheme(c) {\n  const mid = mixColor(c.color1, c.color2, 0.5);\n  const [r, g, b] = [1, 3, 5].map(i => parseInt(mid.slice(i, i + 2), 16));\n  const dark = r * 0.299 + g * 0.587 + b * 0.114 < 140;\n  const base = dark ? \"#000000\" : \"#ffffff\";\n  const card = [\n    mixColor(c.color1, base, 0.35),\n    mixColor(c.color2, base, 0.35)\n  ];\n\n  return {\n    name: c.name,\n    campName: c.name,\n    text: dark ? \"#FFFFFF\" : \"#30344D\",\n    sub: dark ? \"#E0E0F0\" : \"#555A70\",\n    border: mixColor(mid, dark ? \"#ffffff\" : \"#000000\", 0.3),\n    badge: mixColor(mid, \"#000000\", 0.35),\n    widget: [c.color1, c.color2],\n    cards: [card, card, card, card, card, card]\n  };\n}\n\n\/\/ 選んだタイルのid(最大6個)\nconst TILE_TYPES = [\"main\", \"paid\", \"rush\", \"buff\", \"boss\", \"next\"];\n\nfunction normalizeTiles(raw) {\n  if (!Array.isArray(raw)) return TILE_TYPES.slice();\n  return [...new Set(raw.map(String))].slice(0, 6);\n}\n\nfunction loadSettings() {\n  try {\n    if (fm.fileExists(SETTINGS_PATH)) {\n      const saved = JSON.parse(fm.readString(SETTINGS_PATH));\n\n      return {\n        messages: normalizeMessages(saved.messages),\n        shortcuts: normalizeShortcuts(saved.shortcuts),\n        themes: normalizeThemes(saved.themes),\n        tiles: normalizeTiles(saved.tiles)\n      };\n    }\n  } catch (e) {\n    console.log(\"設定読み込みエラー: \" + e);\n  }\n\n  return {\n    messages: cloneObject(DEFAULT_MESSAGES),\n    shortcuts: makeDefaultShortcuts(),\n    themes: [],\n    tiles: normalizeTiles()\n  };\n}\n\nfunction saveSettings(settings) {\n  const safe = {\n    messages: normalizeMessages(settings.messages),\n    shortcuts: normalizeShortcuts(settings.shortcuts),\n    themes: normalizeThemes(settings.themes),\n    tiles: normalizeTiles(settings.tiles)\n  };\n\n  fm.writeString(SETTINGS_PATH, JSON.stringify(safe));\n  USER_SETTINGS = safe;\n}\n\nfunction loadSelected() {\n  try {\n    if (!fm.fileExists(SELECTED_PATH)) return [];\n\n    const data = JSON.parse(fm.readString(SELECTED_PATH));\n    return Array.isArray(data) ? data.slice(0, 4) : [];\n  } catch (e) {\n    return [];\n  }\n}\n\nfunction saveSelected(ids) {\n  fm.writeString(\n    SELECTED_PATH,\n    JSON.stringify(ids.slice(0, 4))\n  );\n}\n\nlet USER_SETTINGS = loadSettings();\n\n\/\/ =====================================================\n\/\/ 時間帯別テーマ\n\/\/ =====================================================\nfunction getTheme() {\n  const h = getThemeHour();\n\n  if (h >= 6 && h < 10) return {\n    name: \"朝\",\n    campName: \"☕️ 朝のキャンプ\",\n    text: \"#493C52\",\n    sub: \"#66566B\",\n    border: \"#F2B9A6\",\n    badge: \"#D9AFAF\",\n    widget: [\"#FCE5D6\", \"#E8DDF5\"],\n    cards: [\n      [\"#FFF2E6\", \"#F7D8D2\"], [\"#F8E9F4\", \"#E8DDF5\"],\n      [\"#FFF0D8\", \"#F5D8C7\"], [\"#EDE5F8\", \"#F8E2E8\"],\n      [\"#E4F3F2\", \"#CDE8E5\"], [\"#FCE9D8\", \"#F2D0B8\"]\n    ]\n  };\n\n  if (h >= 10 && h < 16) return {\n    name: \"昼\",\n    campName: \"🍽 昼のキャンプ\",\n    text: \"#263F4C\",\n    sub: \"#526C73\",\n    border: \"#9DD8D0\",\n    badge: \"#83BDB5\",\n    widget: [\"#D5F0F1\", \"#CDE8D7\"],\n    cards: [\n      [\"#E5F7F8\", \"#CDEBEA\"], [\"#E4F5E9\", \"#CBE7D6\"],\n      [\"#E4EFFB\", \"#D4E9F0\"], [\"#E7F4E8\", \"#D6EADB\"],\n      [\"#F9EBD8\", \"#F0D9B9\"], [\"#F2E4F6\", \"#E2D2ED\"]\n    ]\n  };\n\n  if (h >= 16 && h < 19) return {\n    name: \"夕\",\n    campName: \"🏕 夕のキャンプ\",\n    text: \"#513B4B\",\n    sub: \"#765766\",\n    border: \"#E9A18F\",\n    badge: \"#C98572\",\n    widget: [\"#F5C7A8\", \"#D9B9DC\"],\n    cards: [\n      [\"#FFE0C8\", \"#F3C2B5\"], [\"#F6D7DC\", \"#DCC6E8\"],\n      [\"#FFE1C2\", \"#E9C5D5\"], [\"#E8D4ED\", \"#F5C9BC\"],\n      [\"#D9E9E7\", \"#C5DCD9\"], [\"#F6E1C9\", \"#EAC8B9\"]\n    ]\n  };\n\n  if (h >= 19 && h < 24) return {\n    name: \"夜\",\n    campName: \"🎉 夜のキャンプ\",\n    text: \"#FFFFFF\",\n    sub: \"#D9D7F0\",\n    border: \"#887DC5\",\n    badge: \"#514477\",\n    widget: [\"#20264D\", \"#392C60\"],\n    cards: [\n      [\"#343B70\", \"#514477\"], [\"#3A416F\", \"#51416C\"],\n      [\"#354C70\", \"#493D69\"], [\"#493D70\", \"#653E69\"],\n      [\"#31565C\", \"#3E6468\"], [\"#62445D\", \"#754B62\"]\n    ]\n  };\n\n  return {\n    name: \"深夜\",\n    campName: \"💤 深夜のキャンプ\",\n    text: \"#E8ECFF\",\n    sub: \"#AEBBE8\",\n    border: \"#53649B\",\n    badge: \"#29345F\",\n    widget: [\"#0B1028\", \"#171D3D\"],\n    cards: [\n      [\"#202B50\", \"#29345F\"], [\"#252B4D\", \"#34345E\"],\n      [\"#1D3652\", \"#294365\"], [\"#30294F\", \"#44335F\"],\n      [\"#1C414B\", \"#28535A\"], [\"#40304F\", \"#55375E\"]\n    ]\n  };\n}\n\nconst ATTRIBUTE_PALETTES = {\n  \"火\": {\n    morning: { text: \"#56352F\", sub: \"#795044\", border: \"#D98B62\", widget: [\"#F8D9B8\", \"#F4B982\"], badge: \"#D98759\", cards: [[\"#FFE8D0\",\"#F7CBA7\"], [\"#F9DCC7\",\"#EFB89B\"], [\"#FFF0D5\",\"#F4D0A0\"], [\"#F5D9C2\",\"#E9B18C\"], [\"#F8E4D4\",\"#E8C0A5\"], [\"#FCEBD9\",\"#F1C7A1\"]] },\n    day: { text: \"#4D3028\", sub: \"#765043\", border: \"#D47B42\", widget: [\"#F6D0A0\", \"#EBA45F\"], badge: \"#C96D36\", cards: [[\"#FFE5BD\",\"#F7BC7C\"], [\"#F9D5A6\",\"#EFA66C\"], [\"#FFF0D0\",\"#F3C58D\"], [\"#F6D9B5\",\"#E9A978\"], [\"#F9E1C1\",\"#E9B98A\"], [\"#FBEAD0\",\"#E8B17A\"]] },\n    evening: { text: \"#4B2E2B\", sub: \"#76504A\", border: \"#C86D4E\", widget: [\"#EFC1A5\", \"#D98461\"], badge: \"#B85B45\", cards: [[\"#F9D0B5\",\"#E9A07D\"], [\"#F4C1B1\",\"#D98270\"], [\"#FBE0BD\",\"#E9A66F\"], [\"#EBC0B1\",\"#D98C83\"], [\"#F2D5C2\",\"#DFA58C\"], [\"#F6D7B8\",\"#D98B61\"]] },\n    night: { text: \"#FFF0E5\", sub: \"#E9B9A3\", border: \"#A94E3F\", widget: [\"#482A32\", \"#67313A\"], badge: \"#9B4B3B\", cards: [[\"#754047\",\"#9B5144\"], [\"#653A45\",\"#8A4B4B\"], [\"#744334\",\"#A45A3E\"], [\"#583747\",\"#82455A\"], [\"#4A5554\",\"#55766B\"], [\"#75433B\",\"#A65A43\"]] },\n    midnight: { text: \"#F4E8E3\", sub: \"#C9A9A3\", border: \"#744B50\", widget: [\"#201D2D\", \"#392635\"], badge: \"#684047\", cards: [[\"#352A3B\",\"#59404A\"], [\"#3C2B3B\",\"#64404A\"], [\"#45313A\",\"#70483F\"], [\"#302B43\",\"#51405A\"], [\"#263D42\",\"#3C5B58\"], [\"#4C303A\",\"#75434A\"]] }\n  },\n  \"水\": {\n    morning: { text: \"#294B5A\", sub: \"#557C86\", border: \"#83B9C2\", widget: [\"#D7F0F0\", \"#8FCBD0\"], badge: \"#5D9EAC\", cards: [[\"#E4F7F5\",\"#B9E2E2\"], [\"#D9F0F4\",\"#A9D7E2\"], [\"#E9F5F7\",\"#C2E2EA\"], [\"#D7ECEB\",\"#A9D4D5\"], [\"#E4F4EF\",\"#B9DED3\"], [\"#E5F0F8\",\"#B8D4E8\"]] },\n    day: { text: \"#214653\", sub: \"#4B7180\", border: \"#56A8B5\", widget: [\"#BDE8E8\", \"#61B9C3\"], badge: \"#398B9C\", cards: [[\"#D7F5F2\",\"#A3DCD9\"], [\"#D2EFF5\",\"#9DD2E2\"], [\"#E1F4F8\",\"#B6DDE8\"], [\"#D4F0E8\",\"#A6D8C9\"], [\"#E4F2F2\",\"#BBDDDD\"], [\"#D9EAF4\",\"#AFCFE4\"]] },\n    evening: { text: \"#344B5B\", sub: \"#617D89\", border: \"#699AA5\", widget: [\"#C6DDE2\", \"#7EADB8\"], badge: \"#527E91\", cards: [[\"#DCECF0\",\"#B1D0D9\"], [\"#D8E7F1\",\"#B1C9DD\"], [\"#E7E9F1\",\"#C9CDE0\"], [\"#D4E8E8\",\"#A9D0D0\"], [\"#DCEDE7\",\"#B7D8CD\"], [\"#E5E5F0\",\"#C5C7DE\"]] },\n    night: { text: \"#EAF5FA\", sub: \"#B8D5E5\", border: \"#4D7898\", widget: [\"#1C344C\", \"#294E69\"], badge: \"#477E99\", cards: [[\"#294B63\",\"#3D7185\"], [\"#263F5C\",\"#3E6480\"], [\"#2D526B\",\"#4B8092\"], [\"#343F66\",\"#4E5E83\"], [\"#245B60\",\"#397C7B\"], [\"#3B4F72\",\"#5B7190\"]] },\n    midnight: { text: \"#E3F0F8\", sub: \"#A9C8DF\", border: \"#355C7A\", widget: [\"#101D34\", \"#1D3550\"], badge: \"#345D78\", cards: [[\"#1A304A\",\"#294C66\"], [\"#1B3651\",\"#2D5A72\"], [\"#203B55\",\"#365E76\"], [\"#282D50\",\"#3C416B\"], [\"#19434B\",\"#28616A\"], [\"#303A5A\",\"#4B5878\"]] }\n  },\n  \"草\": {\n    morning: { text: \"#35513A\", sub: \"#64815C\", border: \"#9DBB78\", widget: [\"#E7F0C9\", \"#B8D49A\"], badge: \"#7EAA70\", cards: [[\"#F0F5D9\",\"#D4E5B5\"], [\"#E4F1D5\",\"#C1DFAE\"], [\"#F6F0D4\",\"#E3D9A8\"], [\"#E1EEDB\",\"#BFD8B9\"], [\"#E3F2E8\",\"#B9DED0\"], [\"#F2EBD5\",\"#DCCB9E\"]] },\n    day: { text: \"#284A36\", sub: \"#55785A\", border: \"#77A96E\", widget: [\"#CFE9B9\", \"#8FBE7D\"], badge: \"#5C965F\", cards: [[\"#DDF1C8\",\"#B6D99B\"], [\"#D1EBCB\",\"#A9D5A8\"], [\"#EEF0C8\",\"#D7D99C\"], [\"#D3E9D7\",\"#A9D0B2\"], [\"#D4EFE3\",\"#A8D8C6\"], [\"#E8EACB\",\"#C9D19B\"]] },\n    evening: { text: \"#3F4D3D\", sub: \"#71805D\", border: \"#A2A66A\", widget: [\"#E3D9B2\", \"#B8B47C\"], badge: \"#8C9564\", cards: [[\"#F0E4C5\",\"#D8C99A\"], [\"#E7D9B9\",\"#C9C39A\"], [\"#F3E2B7\",\"#D9B77D\"], [\"#D9DDBF\",\"#B9C49B\"], [\"#D5E5D3\",\"#B0CEB8\"], [\"#EAD9C1\",\"#D1B28E\"]] },\n    night: { text: \"#EDF3D9\", sub: \"#B8C9A6\", border: \"#617C5A\", widget: [\"#1C342B\", \"#2B4B37\"], badge: \"#4D704B\", cards: [[\"#2B4935\",\"#41654A\"], [\"#304E3C\",\"#4C7253\"], [\"#3F4E35\",\"#65704A\"], [\"#293F3B\",\"#41635A\"], [\"#244B4B\",\"#36706B\"], [\"#4B4B35\",\"#6D6948\"]] },\n    midnight: { text: \"#E6F0E0\", sub: \"#AFC6B0\", border: \"#48664F\", widget: [\"#14251F\", \"#20382B\"], badge: \"#3D614A\", cards: [[\"#20372C\",\"#315340\"], [\"#263E31\",\"#3C6149\"], [\"#394331\",\"#596344\"], [\"#243B39\",\"#385B53\"], [\"#1F4543\",\"#30645E\"], [\"#3A4433\",\"#59684A\"]] }\n  },\n  \"岩\": {\n    morning: { text: \"#594634\", sub: \"#816B4E\", border: \"#C1A16D\", widget: [\"#F1E1BF\", \"#D6B77D\"], badge: \"#A98853\", cards: [[\"#F8EACD\",\"#E5D0A2\"], [\"#F0DFC0\",\"#D9C094\"], [\"#F7E7C6\",\"#E7C68C\"], [\"#E9DFC9\",\"#D1C2A1\"], [\"#E5E8D7\",\"#C8D2B4\"], [\"#F4E2C6\",\"#DCC09A\"]] },\n    day: { text: \"#4C3D2D\", sub: \"#78634A\", border: \"#AE8C54\", widget: [\"#E8D4A5\", \"#C5A05C\"], badge: \"#987541\", cards: [[\"#F2E1B4\",\"#DCC28A\"], [\"#EAD8B5\",\"#D0B17C\"], [\"#F5E7C2\",\"#E0C27F\"], [\"#E4D8C0\",\"#CDBA96\"], [\"#E1E4D1\",\"#BEC9AC\"], [\"#EBD8B7\",\"#D4B083\"]] },\n    evening: { text: \"#514034\", sub: \"#80634B\", border: \"#B98257\", widget: [\"#E5C3A0\", \"#C9966B\"], badge: \"#986B4B\", cards: [[\"#F0D2B0\",\"#D9A77E\"], [\"#E9C8B0\",\"#D19B83\"], [\"#F3D6AD\",\"#DCA875\"], [\"#E4CBB6\",\"#C9A28A\"], [\"#DCE0D0\",\"#B8C3A7\"], [\"#EBD0B1\",\"#CE9B6D\"]] },\n    night: { text: \"#F3E9D8\", sub: \"#C8B49A\", border: \"#8C704F\", widget: [\"#302A28\", \"#494039\"], badge: \"#70583F\", cards: [[\"#493B31\",\"#66523E\"], [\"#514033\",\"#765C43\"], [\"#5A4632\",\"#826345\"], [\"#40383A\",\"#625052\"], [\"#344745\",\"#4B6259\"], [\"#5B4435\",\"#806044\"]] },\n    midnight: { text: \"#E8E0D2\", sub: \"#B9AA96\", border: \"#6E5A45\", widget: [\"#1E1C1B\", \"#302B26\"], badge: \"#514333\", cards: [[\"#302A25\",\"#4B4034\"], [\"#383027\",\"#594735\"], [\"#403427\",\"#66503A\"], [\"#302D30\",\"#4A4247\"], [\"#293C3B\",\"#405752\"], [\"#49372B\",\"#6B5039\"]] }\n  },\n  \"雷\": {\n    morning: { text: \"#4A4566\", sub: \"#77749A\", border: \"#B0A5D8\", widget: [\"#E8E4FA\", \"#BDB5E9\"], badge: \"#8E85C7\", cards: [[\"#F0EDFF\",\"#D8D1F5\"], [\"#E5E8FC\",\"#C8D3F0\"], [\"#F7E9F8\",\"#E5CFF0\"], [\"#E6E0F8\",\"#CFC5EB\"], [\"#E0F1F3\",\"#BBDDE0\"], [\"#F4E7F5\",\"#DCC9E9\"]] },\n    day: { text: \"#3D4567\", sub: \"#697B9B\", border: \"#829BD0\", widget: [\"#D6E5FA\", \"#9FBCEB\"], badge: \"#6F8FC7\", cards: [[\"#E2ECFF\",\"#BDD3F5\"], [\"#DCEBFA\",\"#B5D9EC\"], [\"#E8E5FC\",\"#C9C9F0\"], [\"#DDE2F8\",\"#BFC9EB\"], [\"#D7F0F1\",\"#B1DEDF\"], [\"#EDE4FA\",\"#D2C6ED\"]] },\n    evening: { text: \"#49425F\", sub: \"#776C91\", border: \"#A69BC8\", widget: [\"#DDD4F0\", \"#B5A6D5\"], badge: \"#8875B2\", cards: [[\"#E9DFF5\",\"#CDBDE5\"], [\"#DDE2F3\",\"#BAC8E5\"], [\"#F0DDF0\",\"#D8BBDD\"], [\"#D8D9EF\",\"#B8BCE0\"], [\"#D4E9E9\",\"#AED2D4\"], [\"#EADCF0\",\"#CDB8DE\"]] },\n    night: { text: \"#F0EEFF\", sub: \"#C2C2E8\", border: \"#7774B5\", widget: [\"#202342\", \"#343765\"], badge: \"#5B5D9B\", cards: [[\"#34375F\",\"#4C5790\"], [\"#2D4568\",\"#466B96\"], [\"#453A70\",\"#66518F\"], [\"#39345F\",\"#5B4E85\"], [\"#244F5A\",\"#397681\"], [\"#4C3C6C\",\"#70558E\"]] },\n    midnight: { text: \"#E9E8FF\", sub: \"#B7B8E3\", border: \"#5E609D\", widget: [\"#11152C\", \"#202747\"], badge: \"#3C4C82\", cards: [[\"#1D2544\",\"#303D68\"], [\"#1E304C\",\"#315575\"], [\"#2D2852\",\"#494176\"], [\"#282647\",\"#45406D\"], [\"#183C48\",\"#2B5A6A\"], [\"#343052\",\"#514A7A\"]] }\n  }\n};\n\nfunction getThemeForFour(four) {\n  const mixed = getTheme();\n  const elements = (four || []).map(t => String(t.element || \"\").trim());\n\n  if (\n    elements.length === 4 &&\n    elements[0] &&\n    elements.every(el => el === elements[0]) &&\n    ATTRIBUTE_PALETTES[elements[0]]\n  ) {\n    const key = getBackgroundKey();\n    const timeName = mixed.name;\n    const themeName = ATTRIBUTE_THEME_NAMES[elements[0]];\n    const palette = ATTRIBUTE_PALETTES[elements[0]][key];\n\n    return {\n      ...palette,\n      name: themeName + \"（\" + timeName + \"）\",\n      campName: themeName + \"（\" + timeName + \"）\"\n    };\n  }\n\n  return mixed;\n}\n\nlet T = getTheme();\n\n\/\/ =====================================================\n\/\/ 共通処理\n\/\/ =====================================================\nfunction gradient(colors) {\n  const g = new LinearGradient();\n  g.colors = colors.map(c => new Color(c));\n  g.locations = [0, 1];\n  g.startPoint = new Point(0, 0);\n  g.endPoint = new Point(1, 1);\n  return g;\n}\n\nfunction addText(parent, value, size, color, bold = false) {\n  const t = parent.addText(String(value ?? \"\"));\n  t.font = bold\n    ? Font.blackRoundedSystemFont(size)\n    : Font.regularRoundedSystemFont(size);\n  t.textColor = new Color(color);\n  t.lineLimit = 2;\n  t.minimumScaleFactor = 0.6;\n  return t;\n}\n\nfunction attr(tag, name) {\n  const escaped = name.replace(\/[.*+?^${}()|[\\]\\\\]\/g, \"\\\\$&\");\n  const re = new RegExp(\n    \"(?:^|\\\\s)\" + escaped + \"\\\\s*=\\\\s*[\\\\x22\\\\x27]([^\\\\x22\\\\x27]*)[\\\\x22\\\\x27]\",\n    \"i\"\n  );\n  const m = tag.match(re);\n  return m ? m[1] : \"\";\n}\n\nfunction decodeHTML(s) {\n  return String(s || \"\")\n    .replace(\/&amp;\/g, \"&\")\n    .replace(\/&quot;\/g, '\"')\n    .replace(\/&#39;\/g, \"'\")\n    .replace(\/&lt;\/g, \"<\")\n    .replace(\/&gt;\/g, \">\");\n}\n\nfunction normalizeURL(src) {\n  if (!src) return \"\";\n\n  src = decodeHTML(String(src).trim());\n\n  if (\n    !src ||\n    src.startsWith(\"data:\") ||\n    src.startsWith(\"blob:\")\n  ) return \"\";\n\n  src = src.replace(\/\\s*\\\/\\s*\/g, \"\/\");\n\n  if (\/^https?:\\\/\\\/\/i.test(src)) {\n    return encodeURI(src);\n  }\n\n  src = src.replace(\/^(\\.\\.\\\/)+\/, \"\");\n  src = src.replace(\/^\\.?\\\/\/, \"\");\n  src = src.replace(\/^\\\/+\/, \"\");\n\n  return SITE + \"\/\" + encodeURI(src);\n}\n\nasync function getPage(url) {\n  const req = new Request(url);\n  req.headers = { \"User-Agent\": \"Mozilla\/5.0\" };\n  req.timeoutInterval = 10;\n  return await req.loadString();\n}\n\nasync function loadImage(url) {\n  if (!url) return null;\n\n  const referers = [ZUKAN, HOME];\n\n  for (let attempt = 0; attempt < 3; attempt++) {\n    try {\n      const req = new Request(url);\n\n      req.headers = {\n        \"User-Agent\":\n          \"Mozilla\/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit\/605.1.15 (KHTML, like Gecko) Version\/18.0 Mobile\/15E148 Safari\/604.1\",\n        \"Referer\": referers[attempt % referers.length],\n        \"Accept\":\n          \"image\/avif,image\/webp,image\/apng,image\/svg+xml,image\/*,*\/*;q=0.8\"\n      };\n\n      const img = await req.loadImage();\n      if (img) return img;\n    } catch (e) {\n      console.log(\"画像取得失敗: \" + e);\n    }\n  }\n\n  return null;\n}\n\nfunction jstDate(y, m, d, h = 0) {\n  return new Date(y, m - 1, d, h, 0, 0);\n}\n\nfunction fmtDate() {\n  return getTestNow().toLocaleDateString(\"ja-JP\", {\n    month: \"numeric\",\n    day: \"numeric\",\n    weekday: \"short\"\n  });\n}\n\nfunction countdown(target, now = getTestNow()) {\n  const ms = target.getTime() - now.getTime();\n\n  if (ms <= 0) return \"まもなく\";\n\n  const d = Math.floor(ms \/ 86400000);\n  const h = Math.floor((ms % 86400000) \/ 3600000);\n  const m = Math.floor((ms % 3600000) \/ 60000);\n\n  if (d > 0) return \"あと\" + d + \"日\" + h + \"時間\";\n  return \"あと\" + h + \"時間\" + m + \"分\";\n}\n\n\/\/ =====================================================\n\/\/ 画像キャッシュ\n\/\/ =====================================================\nasync function cachedImage(url) {\n  if (!url) return null;\n\n  let hash = 0;\n  for (const ch of url) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;\n  const path = fm.joinPath(CACHE, \"img-\" + hash + \".png\");\n\n  if (fm.fileExists(path)) {\n    const saved = fm.readImage(path);\n    if (saved) return saved;\n  }\n\n  const img = await loadImage(url);\n  if (img) fm.writeImage(path, img);\n  return img;\n}\n\n\/\/ =====================================================\n\/\/ タタリ図鑑データ\n\/\/ =====================================================\nfunction getImageSource(imgTag) {\n  if (!imgTag) return \"\";\n\n  let src =\n    attr(imgTag, \"data-src\") ||\n    attr(imgTag, \"data-lazy-src\") ||\n    attr(imgTag, \"data-original\") ||\n    attr(imgTag, \"src\");\n\n  if (src) return src;\n\n  const srcset =\n    attr(imgTag, \"data-srcset\") ||\n    attr(imgTag, \"srcset\");\n\n  if (srcset) {\n    const candidates = srcset.split(\",\");\n    const last = candidates[candidates.length - 1].trim();\n    return last.split(\/\\s+\/)[0];\n  }\n\n  return \"\";\n}\n\n\nfunction normalizeTatariStage(unit) {\n  const value = String(unit || \"\").trim();\n\n  \/\/ data-unit のハイフン後ろの数字を進化段階として取得\n  const match = value.match(\/^\\d+-([1-4])$\/);\n\n  if (!match) return \"\";\n\n  return \"T\" + match[1];\n}\n\nasync function getTatariList() {\n  const path = fm.joinPath(CACHE, \"zukan.json\");\n\n  try {\n    const list = await fetchTatariList();\n    fm.writeString(path, JSON.stringify(list));\n    return list;\n  } catch (e) {\n    if (!fm.fileExists(path)) throw e;\n    console.log(\"保存済みの図鑑を使用: \" + e);\n    return JSON.parse(fm.readString(path));\n  }\n}\n\nasync function fetchTatariList() {\n  let html = \"\";\n\n  for (let attempt = 0; attempt < 2; attempt++) {\n    try {\n      html = await getPage(ZUKAN);\n      if (html && html.length > 1000) break;\n    } catch (e) {\n      console.log(\"図鑑取得失敗: \" + e);\n    }\n  }\n\n  if (!html) {\n    throw new Error(\"図鑑ページを取得できません\");\n  }\n\n  const tags = [\n    ...html.matchAll(\n      \/<a\\b(?=[^>]*\\bclass=[\"'][^\"']*\\bf1-card\\b)[^>]*>[\\s\\S]*?<\\\/a>\/gi\n    )\n  ].map(x => x[0]);\n\n  const list = [];\n  const seen = new Set();\n\n  for (const tag of tags) {\n    const slug = attr(tag, \"data-slug\");\n    const jp = attr(tag, \"data-jp\");\n    const en = attr(tag, \"data-en\");\n    const element = attr(tag, \"data-el\");\n    const unit = attr(tag, \"data-unit\");\n    const finalFlag = attr(tag, \"data-final\");\n    const family = (attr(tag, \"href\").match(\/tata[\/]([a-z0-9_-]+)\/i) || [])[1] || slug;\n    const img = tag.match(\/<img\\b[^>]*>\/i);\n\n    if (!slug || !jp || !img) continue;\n\n    const src = getImageSource(img[0]);\n    if (!src) continue;\n\n    const image = normalizeURL(src);\n    if (!image) continue;\n\n    if (seen.has(slug)) continue;\n    seen.add(slug);\n\n    list.push({\n      id: slug,\n      slug,\n      family,\n      jp: decodeHTML(jp),\n      en: decodeHTML(en),\n      element: decodeHTML(element),\n      unit: decodeHTML(unit),\n      stage: normalizeTatariStage(unit),\n      finalFlag: decodeHTML(finalFlag),\n      image\n    });\n  }\n\n  console.log(\"タタリ取得数: \" + list.length);\n\n  if (list.length < 4) {\n    throw new Error(\n      \"タタリ図鑑の取得数が不足しています: \" + list.length\n    );\n  }\n\n  return list;\n}\n\n\/\/ =====================================================\n\/\/ タタリ画像\n\/\/ =====================================================\n\/\/ 詳細ページの「名前（ピカピカ）」の画像を探す\nasync function getShinyImage(t) {\n  const path = fm.joinPath(CACHE, t.slug + \"-shiny.png\");\n  if (fm.fileExists(path)) return fm.readImage(path);\n\n  const html = await getPage(SITE + \"\/wiki\/tata\/\" + (t.family || t.slug));\n  const tag = (html.match(\/<img\\b[^>]*>\/gi) || [])\n    .find(x => decodeHTML(attr(x, \"alt\")) === t.jp + \"（ピカピカ）\");\n  if (!tag) return null;\n\n  const img = await loadImage(normalizeURL(getImageSource(tag)));\n  if (img) fm.writeImage(path, img);\n  return img;\n}\n\nasync function getTatariImage(t) {\n  if (t.shiny) {\n    try {\n      const shiny = await getShinyImage(t);\n      if (shiny) return shiny;\n    } catch (e) {\n      console.log(\"ピカピカ画像の取得失敗: \" + e);\n    }\n  }\n\n  const path = fm.joinPath(CACHE, t.slug + \".png\");\n\n  if (fm.fileExists(path)) {\n    try {\n      return fm.readImage(path);\n    } catch (e) {\n      try {\n        fm.remove(path);\n      } catch (e2) {}\n    }\n  }\n\n  if (!t.image) return null;\n\n  const img = t.image.startsWith(\"data:\")\n    ? Image.fromData(Data.fromBase64String(t.image.split(\",\")[1]))\n    : await loadImage(t.image);\n\n  if (img) {\n    try {\n      fm.writeImage(path, img);\n    } catch (e) {}\n\n    return img;\n  }\n\n  return null;\n}\n\n\/\/ =====================================================\n\/\/ ゾンビ（手動で選んだ時だけ表示。ランダムには出ない）\n\/\/ [名前, 属性, 英語名, ボス, 予備の画像番号]\n\/\/ =====================================================\nconst ZOMBIE_PAGE = SITE + \"\/wiki\/zobo\";\n\n\/\/ 図鑑に画像がない2体は、並び順から推定した画像番号を使う\nconst EXTRA_IMAGE_NO = { \"Psycho\": \"1102\", \"Hanger-On\": \"1119\" };\n\nconst ZOMBIES = [\n  [\"ふつうゾンビ\", \"無\", \"Ordinary\", 0, \"1101\"],\n  [\"Psycho Zobo\", \"無\", \"Psycho\", 0, \"\"],\n  [\"釣りバカゾンビ\", \"水\", \"Fisherman\", 0, \"1103\"],\n  [\"マッチゾンビ\", \"火\", \"Matchstick\", 0, \"1104\"],\n  [\"八百屋ゾンビ\", \"草\", \"Plant\", 0, \"1105\"],\n  [\"シャベルゾンビ\", \"岩\", \"Miner\", 0, \"1106\"],\n  [\"ロックゾンビ\", \"雷\", \"Rocker\", 0, \"1107\"],\n  [\"枯れ草ゾンビ\", \"草\", \"Tumbleweed\", 0, \"1108\"],\n  [\"カウボーイゾンビ\", \"岩\", \"Cowboy\", 0, \"1110\"],\n  [\"ドアゾンビ\", \"水\", \"Junker\", 0, \"1111\"],\n  [\"大家ゾンビ\", \"火\", \"Landlady\", 0, \"1112\"],\n  [\"看護師ゾンビ\", \"雷\", \"Nurse\", 0, \"1113\"],\n  [\"点滴ゾンビ\", \"水\", \"Patient\", 0, \"1114\"],\n  [\"バーニングゾンビ\", \"火\", \"Firehead\", 0, \"1115\"],\n  [\"転職ゾンビ\", \"草\", \"Clerk\", 0, \"1116\"],\n  [\"ピッケルゾンビ\", \"岩\", \"Digger\", 0, \"1117\"],\n  [\"スケートゾンビ\", \"雷\", \"Hockey\", 0, \"1118\"],\n  [\"Hanger-On Zobo\", \"草\", \"Hanger-On\", 0, \"\"],\n  [\"散弾銃ゾンビ\", \"草\", \"Shotgun\", 0, \"1120\"],\n  [\"レンガゾンビ\", \"岩\", \"Brick\", 0, \"1121\"],\n  [\"バッテリーゾンビ\", \"雷\", \"Battery\", 0, \"1122\"],\n  [\"火打石ゾンビ\", \"火\", \"Kindling\", 0, \"1123\"],\n  [\"ホーンゾンビ\", \"水\", \"Bugler\", 0, \"1124\"],\n  [\"ナイフゾンビ\", \"雷\", \"Dagger\", 0, \"\"],\n  [\"登山ゾンビ\", \"岩\", \"Trekker\", 0, \"\"],\n  [\"ケミストゾンビ\", \"草\", \"Chemist\", 0, \"\"],\n  [\"ドラム缶ゾンビ\", \"火\", \"Barrel\", 0, \"\"],\n  [\"サーフゾンビ\", \"水\", \"Surfer\", 0, \"\"],\n  [\"雷拳ゾンビ\", \"雷\", \"Arc-Punch\", 0, \"\"],\n  [\"噛みつきゾンビ\", \"岩\", \"Ripper\", 0, \"\"],\n  [\"パチンコゾンビ\", \"草\", \"Slingshot\", 0, \"\"],\n  [\"爆弾ゾンビ\", \"火\", \"Bombard\", 0, \"\"],\n  [\"水鉄砲ゾンビ\", \"水\", \"Spritz\", 0, \"\"],\n  [\"キャディーゾンビ\", \"雷\", \"Retriever\", 0, \"\"],\n  [\"奴隷ゾンビ\", \"岩\", \"Laborer\", 0, \"\"],\n  [\"イバラゾンビ\", \"草\", \"Thorn\", 0, \"\"],\n  [\"ウェイターゾンビ\", \"火\", \"Waitress\", 0, \"\"],\n  [\"カーリングゾンビ\", \"水\", \"Curling\", 0, \"\"],\n  [\"爆走ゾンビ\", \"火\", \"Biker\", 0, \"\"],\n  [\"葉っぱゾンビ\", \"草\", \"Bush\", 0, \"\"],\n  [\"幽霊ゾンビ\", \"水\", \"Genie\", 0, \"\"],\n  [\"標識ゾンビ\", \"雷\", \"Sign\", 0, \"\"],\n  [\"補修ゾンビ\", \"岩\", \"Welder\", 0, \"\"],\n  [\"Wヘッドゾンビ\", \"無\", \"Two-Headed\", 1, \"\"],\n  [\"怪魚ゾンビ\", \"水\", \"Goonch\", 1, \"2002\"],\n  [\"スターゾンビ\", \"雷\", \"Popstar\", 1, \"2003\"],\n  [\"タイヤゾンビ\", \"岩\", \"Roadhog\", 1, \"2004\"],\n  [\"酔っ払いゾンビ\", \"火\", \"Tipsy\", 1, \"2005\"],\n  [\"社長ゾンビ\", \"草\", \"Manager\", 1, \"2006\"],\n  [\"電撃ゾンビ\", \"雷\", \"Shocker\", 1, \"\"],\n  [\"シャーマンゾンビ\", \"草\", \"Shaman\", 1, \"\"],\n  [\"ワームゾンビ\", \"岩\", \"Sandworm\", 1, \"\"],\n  [\"火山ゾンビ\", \"火\", \"Volcano\", 1, \"\"],\n  [\"イエティゾンビ\", \"水\", \"Yeti\", 1, \"\"],\n  [\"ピエロゾンビ\", \"雷\", \"Clown\", 1, \"\"],\n  [\"船乗りゾンビ\", \"水\", \"Sailor\", 1, \"\"],\n  [\"クライムゾンビ\", \"岩\", \"Climber\", 1, \"\"],\n  [\"ガーデンゾンビ\", \"草\", \"Garden\", 1, \"\"],\n  [\"溶鉱炉ゾンビ\", \"火\", \"Forge\", 1, \"\"],\n  [\"騎士ゾンビ\", \"草\", \"Knight\", 1, \"\"],\n  [\"ファラオゾンビ\", \"岩\", \"Pharaoh\", 1, \"\"],\n  [\"船長ゾンビ\", \"火\", \"Captain\", 1, \"\"],\n  [\"水鉄砲ゾンビ\", \"水\", \"Hydro\", 1, \"\"],\n  [\"レーザーゾンビ\", \"雷\", \"Laser\", 1, \"\"],\n  [\"魚銛ゾンビ\", \"水\", \"Harpoon\", 1, \"\"],\n  [\"ゴルフゾンビ\", \"雷\", \"Golf\", 1, \"\"],\n  [\"石像ゾンビ\", \"岩\", \"Totem\", 1, \"\"],\n  [\"ビッグプラントゾンビ\", \"草\", \"Botanical\", 1, \"\"],\n  [\"シェフゾンビ\", \"火\", \"Chef\", 1, \"\"],\n  [\"フロストゾンビ\", \"水\", \"Brainfreeze\", 1, \"\"],\n  [\"重機ゾンビ\", \"雷\", \"Driver\", 1, \"\"],\n  [\"鉱主ゾンビ\", \"岩\", \"Baron\", 1, \"\"],\n  [\"草車ゾンビ\", \"草\", \"Tire\", 1, \"\"],\n  [\"ハンマーゾンビ\", \"火\", \"Hammer\", 1, \"\"]\n].map(([jp, element, en, boss, no]) => {\n  const key = no || en.toLowerCase();\n  return {\n    id: \"zombie-\" + key,\n    slug: \"zombie-v2-\" + key,\n    jp,\n    en: en + \" Zobo\",\n    element,\n    stage: \"\",\n    boss: !!boss,\n    zombie: true,\n    image: no || EXTRA_IMAGE_NO[en]\n      ? SITE + \"\/assets\/ui-a011\/\" + (no || EXTRA_IMAGE_NO[en]) + \".webp\"\n      : \"\"\n  };\n});\n\n\/\/ 図鑑ページの画像（altが名前と一致するもの）を各ゾンビに割り当てる\nasync function loadZombieImages() {\n  const path = fm.joinPath(CACHE, \"zobo-images.json\");\n  let found = {};\n\n  try {\n    const html = await getPage(ZOMBIE_PAGE);\n    const tags = html.match(\/<img\\b[^>]*>\/gi) || [];\n    const used = new Set();\n\n    for (const z of ZOMBIES) {\n      const names = [z.jp, z.en, z.jp + z.en];\n      const index = tags.findIndex((tag, i) =>\n        !used.has(i) &&\n        names.includes(decodeHTML(attr(tag, \"alt\")).trim()) &&\n        getImageSource(tag)\n      );\n      if (index < 0) continue;\n\n      used.add(index);\n      const src = getImageSource(tags[index]);\n      found[z.id] = src.startsWith(\"data:\") ? src : normalizeURL(src);\n    }\n\n    console.log(\"ゾンビ画像の取得数: \" + Object.keys(found).length);\n    if (Object.keys(found).length) {\n      fm.writeString(path, JSON.stringify(found));\n    }\n  } catch (e) {\n    console.log(\"ゾンビ図鑑の取得失敗: \" + e);\n  }\n\n  if (!Object.keys(found).length && fm.fileExists(path)) {\n    found = JSON.parse(fm.readString(path));\n  }\n\n  for (const z of ZOMBIES) {\n    if (found[z.id]) z.image = found[z.id];\n  }\n}\n\n\/\/ =====================================================\n\/\/ 固定タタリ＋ランダムタタリ\n\/\/ =====================================================\nfunction chooseFour(list) {\n  const selectedIds = loadSelected();\n\n  const fixed = selectedIds\n    .map(key => {\n      const id = key.replace(\/[*?]$\/, \"\");\n      const t = list.concat(ZOMBIES).find(x => x.id === id || x.slug === id);\n      return t ? { ...t, shiny: key.endsWith(\"*\") } : null;\n    })\n    .filter(Boolean)\n    .slice(0, 4);\n\n  const fixedIds = new Set(fixed.map(t => t.id));\n  const randomPool = list.filter(t => !fixedIds.has(t.id));\n\n  while (fixed.length < 4 && randomPool.length > 0) {\n    const index = Math.floor(Math.random() * randomPool.length);\n    fixed.push(randomPool.splice(index, 1)[0]);\n  }\n\n  return fixed;\n}\n\n\/\/ =====================================================\n\/\/ 時間帯判定\n\/\/ =====================================================\nfunction getBackgroundKey() {\n  const h = getThemeHour();\n\n  if (h >= 6 && h < 10) return \"morning\";\n  if (h >= 10 && h < 16) return \"day\";\n  if (h >= 16 && h < 19) return \"evening\";\n  if (h >= 19 && h < 24) return \"night\";\n\n  return \"midnight\";\n}\n\n\/\/ =====================================================\n\/\/ 背景画像\n\/\/ =====================================================\nasync function getBackgroundImage(four) {\n  const elements = (four || []).map(t => String(t.element || \"\").trim());\n  const key = getBackgroundKey();\n  let url = \"\";\n  let cacheName = \"\";\n\n  if (\n    elements.length === 4 &&\n    elements[0] &&\n    elements.every(el => el === elements[0]) &&\n    ATTRIBUTE_BACKGROUND_URLS[elements[0]]\n  ) {\n    url = ATTRIBUTE_BACKGROUND_URLS[elements[0]][key] || \"\";\n    cacheName = \"tatari-background-v3-\" + elements[0] + \"-\" + key + \".png\";\n  }\n\n  \/\/ 属性が混在している場合、または属性別画像の取得に失敗した場合は\n  \/\/ 従来の時間帯別キャンプ背景を使用する。\n  if (url) {\n    const cachePath = fm.joinPath(BG, cacheName);\n    if (fm.fileExists(cachePath)) {\n      try { return fm.readImage(cachePath); } catch (e) {}\n    }\n\n    try {\n      const img = await loadImage(url);\n      if (img) {\n        fm.writeImage(cachePath, img);\n        return img;\n      }\n    } catch (e) {\n      console.log(\"属性別背景取得エラー: \" + e);\n    }\n  }\n\n  const mixedCachePath = fm.joinPath(\n    BG,\n    \"tatari-background-v2-\" + key + \".png\"\n  );\n\n  if (fm.fileExists(mixedCachePath)) {\n    try { return fm.readImage(mixedCachePath); } catch (e) {}\n  }\n\n  try {\n    const img = await loadImage(TATARI_BACKGROUND_URLS[key]);\n    if (img) {\n      fm.writeImage(mixedCachePath, img);\n      return img;\n    }\n  } catch (e) {\n    console.log(\"キャンプ背景取得エラー: \" + e);\n  }\n\n  return null;\n}\n\n\/\/ =====================================================\n\/\/ タタリ抽選\n\/\/ =====================================================\nasync function getPick() {\n  const key = getBackgroundKey();\n  let list = [];\n\n  try {\n    list = await getTatariList();\n  } catch (e) {\n    console.log(\"図鑑なしで表示: \" + e);\n  }\n\n  if (loadSelected().some(k => k.startsWith(\"zombie-\"))) {\n    await loadZombieImages();\n  }\n\n  const four = chooseFour(list);\n\n  const messages =\n    USER_SETTINGS.messages[key] || DEFAULT_MESSAGES[key];\n\n  const message = messages.length\n    ? messages[Math.floor(Math.random() * messages.length)]\n    : \"\";\n\n  const pick = {\n    time: Date.now(),\n    key,\n    four,\n    message\n  };\n\n  fm.writeString(PICK_PATH, JSON.stringify(pick));\n\n  return pick;\n}\n\/\/ =====================================================\n\/\/ タタリ表示\n\/\/ =====================================================\nasync function addTatariArea(widget, pick) {\n  const badgeColor = new Color(T.badge || T.border, 0.72);\n  const four = pick.four;\n\n  const outer = widget.addStack();\n  outer.layoutHorizontally();\n  outer.addSpacer();\n\n  const box = outer.addStack();\n  box.size = new Size(CW, Y(155));\n  box.layoutVertically();\n  box.spacing = 0;\n  box.cornerRadius = 14;\n  box.borderWidth = 1;\n  box.borderColor = new Color(T.border);\n  box.setPadding(0, X(7), 0, X(7));\n\n  let bg = null;\n\n  try {\n    if (pick.custom) bg = await cachedImage(pick.custom.imageURL);\n  } catch (e) {\n    console.log(\"追加背景の取得エラー: \" + e);\n  }\n\n  if (!bg) bg = await getBackgroundImage(four);\n\n  if (bg) {\n    box.backgroundImage = bg;\n  } else {\n    box.backgroundGradient = gradient(T.cards[0]);\n  }\n\n  const labelRow = box.addStack();\n  labelRow.layoutHorizontally();\n\n  const campBadge = labelRow.addStack();\n  campBadge.layoutHorizontally();\n  campBadge.backgroundColor = badgeColor;\n  campBadge.cornerRadius = 7;\n  campBadge.borderWidth = 3;\n  campBadge.borderColor = new Color(\"#FFFFFF\", 0.9);\n  campBadge.setPadding(2, 8, 2, 8);\n\n  addText(campBadge, T.campName, F(12), \"#FFFFFF\", true);\n\n  labelRow.addSpacer();\n  box.addSpacer();\n\n  const row = box.addStack();\n  row.layoutHorizontally();\n  row.centerAlignContent();\n  row.size = new Size(CW - 2 * X(7), Y(92));\n  row.addSpacer();\n\n  for (let i = 0; i < four.length; i++) {\n    const t = four[i];\n\n    const cell = row.addStack();\n    cell.layoutVertically();\n    cell.centerAlignContent();\n    cell.size = new Size(X(62), Y(90));\n\n    const img = await getTatariImage(t);\n\n    if (img) {\n      const iv = cell.addImage(img);\n      iv.imageSize = new Size(Y(66), Y(66));\n      iv.centerAlignImage();\n    } else {\n      const fallback = addText(cell, \"🐾\", F(28), \"#FFFFFF\");\n      fallback.centerAlignText();\n    }\n\n    cell.addSpacer(2);\n\n    const nameRow = cell.addStack();\n    nameRow.layoutHorizontally();\n    nameRow.centerAlignContent();\n    nameRow.backgroundColor = badgeColor;\n    nameRow.cornerRadius = 5;\n    nameRow.borderWidth = 3;\n    nameRow.borderColor = new Color(\"#FFFFFF\", 0.9);\n    nameRow.setPadding(1, 3, 1, 3);\n    nameRow.size = new Size(X(62), Y(16));\n    nameRow.addSpacer();\n\n    const name = nameRow.addText((t.shiny ? \"✨\" : \"\") + t.jp);\n    name.font = Font.blackRoundedSystemFont(F(9));\n    name.textColor = new Color(\"#FFFFFF\");\n    name.centerAlignText();\n    name.lineLimit = 1;\n    name.minimumScaleFactor = 0.5;\n\n    nameRow.addSpacer();\n\n    if (i < four.length - 1) row.addSpacer(X(18));\n  }\n\n  row.addSpacer();\n  box.addSpacer();\n\n  const messageRow = box.addStack();\n  messageRow.layoutHorizontally();\n  messageRow.addSpacer();\n\n  if (pick.message) {\n    const messageBadge = messageRow.addStack();\n    messageBadge.layoutHorizontally();\n    messageBadge.centerAlignContent();\n    messageBadge.backgroundColor = badgeColor;\n    messageBadge.cornerRadius = 7;\n    messageBadge.borderWidth = 3;\n    messageBadge.borderColor = new Color(\"#FFFFFF\", 0.9);\n    messageBadge.setPadding(2, 8, 2, 8);\n\n    const messageText = addText(\n      messageBadge,\n      pick.message,\n      F(10),\n      \"#FFFFFF\",\n      true\n    );\n\n    messageText.lineLimit = 1;\n    messageText.minimumScaleFactor = 0.65;\n  }\n\n  outer.addSpacer();\n}\n\n\/\/ =====================================================\n\/\/ メインイベント\n\/\/ =====================================================\nconst MAIN_EVENTS = [\n  \"ラフトレース\",\n  \"遺跡探索\",\n  \"ゾンビ包囲戦\",\n  \"魔法の農場\",\n  \"釣り大会\",\n  \"お宝探し\"\n];\n\nconst MAIN_ANCHOR = jstDate(2026, 12, 14, 9);\nconst MAIN_ANCHOR_INDEX = 5;\n\nfunction getMainInfo() {\n  const now = getTestNow();\n  const diff = now.getTime() - MAIN_ANCHOR.getTime();\n  const cycle = Math.floor(diff \/ (3 * 86400000));\n\n  const index =\n    ((MAIN_ANCHOR_INDEX + cycle) % MAIN_EVENTS.length +\n      MAIN_EVENTS.length) % MAIN_EVENTS.length;\n\n  const nextIndex = (index + 1) % MAIN_EVENTS.length;\n\n  const nextStart = new Date(\n    MAIN_ANCHOR.getTime() + (cycle + 1) * 3 * 86400000\n  );\n\n  return {\n    current: MAIN_EVENTS[index],\n    next: MAIN_EVENTS[nextIndex],\n    nextStart,\n    remaining: countdown(nextStart, now)\n  };\n}\n\n\/\/ =====================================================\n\/\/ ヘッダー警告\n\/\/ =====================================================\nfunction getHeaderAlert() {\n  const now = getTestNow();\n  const secondsNow =\n    now.getHours() * 3600 +\n    now.getMinutes() * 60 +\n    now.getSeconds();\n\n  const main = getMainInfo();\n  const next = main.nextStart;\n\n  const isMainEndDay =\n    next.getFullYear() === now.getFullYear() &&\n    next.getMonth() === now.getMonth() &&\n    next.getDate() === now.getDate() &&\n    next.getHours() === 9;\n\n  const eventPrefix = isMainEndDay ? \"イベント・\" : \"\";\n\n  const alerts = [\n    {\n      start: 8 * 3600,\n      end: 8 * 3600 + 45 * 60,\n      countdownEnd: 9 * 3600,\n      text: \"⚠️\" + eventPrefix + \"ボスラリー・デイリー・餌やり\"\n    },\n    {\n      start: 8 * 3600 + 45 * 60,\n      end: 9 * 3600,\n      countdownEnd: 9 * 3600,\n      text: \"⚠️\" + eventPrefix + \"ゾンラ・ボスラリー・デイリー・餌やり\"\n    },\n    {\n      start: 12 * 3600 + 45 * 60,\n      end: 13 * 3600,\n      countdownEnd: 13 * 3600,\n      text: \"⚠️ゾンラ\"\n    },\n    {\n      start: 16 * 3600 + 45 * 60,\n      end: 17 * 3600,\n      countdownEnd: 17 * 3600,\n      text: \"⚠️ゾンラ\"\n    },\n    {\n      start: 20 * 3600 + 45 * 60,\n      end: 21 * 3600,\n      countdownEnd: 21 * 3600,\n      text: \"⚠️ゾンラ\"\n    },\n    {\n      start: 45 * 60,\n      end: 60 * 60,\n      countdownEnd: 60 * 60,\n      text: \"⚠️ゾンラ\"\n    },\n    {\n      start: 4 * 3600 + 45 * 60,\n      end: 5 * 3600,\n      countdownEnd: 5 * 3600,\n      text: \"⚠️ゾンラ\"\n    }\n  ];\n\n  for (const alert of alerts) {\n    if (\n      secondsNow >= alert.start &&\n      secondsNow < alert.end\n    ) {\n      return {\n        text: alert.text,\n        remaining: (alert.countdownEnd \/ 3600) + \":00まで\"\n      };\n    }\n  }\n\n  return null;\n}\n\n\/\/ =====================================================\n\/\/ 課金イベント\n\/\/ =====================================================\nconst PAID_EVENTS = [\n  \"餌付け\",\n  \"貯金箱\",\n  \"フェス\",\n  \"ルーレット\"\n];\n\nconst PAID_ANCHOR = jstDate(2026, 12, 15, 9);\n\nfunction getPaidEvent() {\n  const now = getTestNow();\n\n  const days = Math.floor(\n    (now.getTime() - PAID_ANCHOR.getTime()) \/ 86400000\n  );\n\n  const cycle = Math.floor(days \/ 3);\n\n  const index =\n    ((cycle % PAID_EVENTS.length) + PAID_EVENTS.length) %\n    PAID_EVENTS.length;\n\n  const nextStart = new Date(\n    PAID_ANCHOR.getTime() + (cycle + 1) * 3 * 86400000\n  );\n\n  return {\n    name: PAID_EVENTS[index],\n    nextStart,\n    endRemaining: countdown(nextStart, now)\n  };\n}\n\n\/\/ =====================================================\n\/\/ 今週のバフ\n\/\/ =====================================================\nfunction getBuff() {\n  const weeks = [\n    \"弁当2倍・与ダメージ増加\",\n    \"ピカピカ2倍・ボスダメージ増加\",\n    \"餌付け2倍・ドリンク割引\"\n  ];\n\n  const anchor = jstDate(2026, 12, 14, 0);\n\n  const week = Math.floor(\n    (getTestNow().getTime() - anchor.getTime()) \/\n    (7 * 86400000)\n  );\n\n  return weeks[((week % 3) + 3) % 3];\n}\n\n\/\/ =====================================================\n\/\/ ゾンビラッシュ\n\/\/ =====================================================\nfunction getZombieRush() {\n  const now = getTestNow();\n  const hours = [2, 6, 10, 14, 18, 22];\n\n  let active = null;\n  let next = null;\n\n  for (let offset = -1; offset <= 2; offset++) {\n    for (const hour of hours) {\n      const start = new Date(now);\n      start.setDate(start.getDate() + offset);\n      start.setHours(hour, 0, 0, 0);\n\n      const end = new Date(start.getTime() + 3 * 3600000);\n\n      if (start <= now && now < end) {\n        active = { start, end };\n      }\n\n      if (start > now && (!next || start < next)) {\n        next = start;\n      }\n    }\n  }\n\n  if (active) {\n    return {\n      title: \"開催中\",\n      value: \"終了まで \" + countdown(active.end, now),\n      endAt: active.end\n    };\n  }\n\n  return {\n    title: \"次回開催\",\n    value: next\n      ? \"開始まで \" + countdown(next, now)\n      : \"確認中\",\n    endAt: null\n  };\n}\n\n\/\/ =====================================================\n\/\/ ボスラリー\n\/\/ =====================================================\nconst BOSSES = [\n  { key: \"President Zombie\", jp: \"社長ゾンビ\" },\n  { key: \"Monster Fish Zombie\", jp: \"怪魚ゾンビ\" },\n  { key: \"Rockstar Zombie\", jp: \"スターゾンビ\" },\n  { key: \"Tire Zombie\", jp: \"タイヤゾンビ\" },\n  { key: \"Drunk Zombie\", jp: \"酔っぱらいゾンビ\" }\n];\n\nconst BOSS_ANCHOR = jstDate(2026, 12, 2, 9);\n\nconst BOSS_IMAGE_URLS = {\n  \"President Zombie\": SITE + \"\/assets\/ui-a011\/2006.webp\",\n  \"Monster Fish Zombie\": SITE + \"\/assets\/ui-a011\/2002.webp\",\n  \"Rockstar Zombie\": SITE + \"\/assets\/ui-a011\/2003.webp\",\n  \"Tire Zombie\": SITE + \"\/assets\/ui-a011\/2004.webp\",\n  \"Drunk Zombie\": SITE + \"\/assets\/ui-a011\/2005.webp\"\n};\n\nfunction getBossInfo() {\n  const now = getTestNow();\n\n  const day = Math.floor(\n    (now.getTime() - BOSS_ANCHOR.getTime()) \/ 86400000\n  );\n\n  const cycle = Math.floor(day \/ 2);\n\n  const index =\n    ((cycle % BOSSES.length) + BOSSES.length) % BOSSES.length;\n\n  const start = new Date(\n    BOSS_ANCHOR.getTime() + cycle * 2 * 86400000\n  );\n\n  const end = new Date(start.getTime() + 2 * 86400000);\n\n  return {\n    boss: BOSSES[index],\n    next: BOSSES[(index + 1) % BOSSES.length],\n    end\n  };\n}\n\nasync function getBossImage(bossKey) {\n  const cachePath = fm.joinPath(\n    CACHE,\n    \"boss-zobo-\" + bossKey.replace(\/\\s\/g, \"-\") + \".png\"\n  );\n\n  if (fm.fileExists(cachePath)) {\n    try {\n      return fm.readImage(cachePath);\n    } catch (e) {}\n  }\n\n  try {\n    const url = BOSS_IMAGE_URLS[bossKey];\n    if (!url) return null;\n\n    const img = await loadImage(url);\n\n    if (img) {\n      fm.writeImage(cachePath, img);\n      return img;\n    }\n  } catch (e) {\n    console.log(\"ボス画像取得エラー: \" + e);\n  }\n\n  return null;\n}\n\n\/\/ =====================================================\n\/\/ タイル画像\n\/\/ =====================================================\nconst CALENDAR_EVENT_IMAGES = {\n  \"ラフトレース\": SITE + \"\/assets\/home\/events\/trial-raft.webp\",\n  \"遺跡探索\": SITE + \"\/assets\/home\/events\/torch-1.webp\",\n  \"ゾンビ包囲戦\": SITE + \"\/assets\/home\/events\/trial-shooter.webp\",\n  \"魔法の農場\": SITE + \"\/assets\/home\/events\/cozyfarm.png\",\n  \"釣り大会\": SITE + \"\/assets\/home\/events\/fishingcontest.png\",\n  \"お宝探し\": SITE + \"\/assets\/home\/events\/pickaxe.png\",\n  \"餌付け\": SITE + \"\/assets\/home\/events\/popup-food.png\",\n  \"貯金箱\": SITE + \"\/assets\/home\/events\/popup-piggy.png\",\n  \"フェス\": SITE + \"\/assets\/home\/events\/popup-feast.png\",\n  \"ルーレット\": SITE + \"\/assets\/home\/events\/popup-spin.png\"\n};\n\nasync function getTileImage(type, value) {\n  try {\n    if (\n      type === \"main\" ||\n      type === \"next\" ||\n      type === \"paid\"\n    ) {\n      const url = CALENDAR_EVENT_IMAGES[value];\n      if (!url) return null;\n      return await cachedImage(url);\n    }\n\n    return null;\n  } catch (e) {\n    console.log(\"タイル画像取得エラー: \" + e);\n    return null;\n  }\n}\n\n\/\/ =====================================================\n\/\/ タイル本体\n\/\/ =====================================================\nfunction makeTile(\n  parent,\n  title,\n  value,\n  colors,\n  emoji,\n  image = null,\n  highlight = false\n) {\n  const frame = parent.addStack();\n  frame.layoutVertically();\n  frame.backgroundColor = new Color(\n    highlight ? \"#FF3333\" : T.border\n  );\n  frame.cornerRadius = 12;\n  frame.setPadding(1, 1, 1, 1);\n  frame.size = new Size(TILE_W, Y(57));\n\n  const card = frame.addStack();\n  card.layoutHorizontally();\n  card.backgroundGradient = gradient(\n    highlight\n      ? [\"#FFE1E1\", \"#FFC4C4\"]\n      : colors\n  );\n  card.cornerRadius = 11;\n  card.setPadding(5, 5, 5, 5);\n  card.size = new Size(TILE_W - 2, Y(55));\n\n  if (image) {\n    const iv = card.addImage(image);\n    iv.imageSize = new Size(Y(29), Y(29));\n    iv.centerAlignImage();\n  } else {\n    const icon = card.addText(emoji);\n    icon.font = Font.systemFont(F(23));\n    icon.centerAlignText();\n  }\n\n  card.addSpacer(4);\n\n  const info = card.addStack();\n  info.layoutVertically();\n  info.centerAlignContent();\n\n  const head = addText(\n    info,\n    title,\n    F(9),\n    highlight ? \"#C00000\" : T.sub,\n    true\n  );\n\n  head.lineLimit = 1;\n  info.addSpacer(3);\n\n  const body = addText(\n    info,\n    value,\n    F(10),\n    highlight ? \"#C00000\" : T.text,\n    true\n  );\n\n  body.lineLimit = 3;\n  body.minimumScaleFactor = 0.55;\n\n  return card;\n}\n\n\/\/ =====================================================\n\/\/ タイル行\n\/\/ =====================================================\nfunction addTileRow(parent, items) {\n  const outerRow = parent.addStack();\n  outerRow.layoutHorizontally();\n  outerRow.centerAlignContent();\n  outerRow.addSpacer();\n\n  const row = outerRow.addStack();\n  row.layoutHorizontally();\n  row.centerAlignContent();\n  row.size = new Size(CW, Y(57));\n\n  for (let i = 0; i < items.length; i++) {\n    const item = items[i];\n\n    makeTile(\n      row,\n      item.title,\n      item.value,\n      item.colors,\n      item.emoji,\n      item.image,\n      item.highlight || false\n    );\n\n    if (i < items.length - 1) row.addSpacer();\n  }\n\n  outerRow.addSpacer();\n}\n\n\/\/ =====================================================\n\/\/ 6タイル表示\n\/\/ =====================================================\nasync function addTiles(widget) {\n  const main = getMainInfo();\n  const paid = getPaidEvent();\n  const rush = getZombieRush();\n  const boss = getBossInfo();\n  const buff = getBuff();\n\n  const mainImage = await getTileImage(\"main\", main.current);\n  const paidImage = await getTileImage(\"paid\", paid.name);\n  const nextImage = await getTileImage(\"next\", main.next);\n\n  const rushImage = await cachedImage(ZOMBIE_RUSH_IMAGE_URL);\n  const buffImage = await cachedImage(BUFF_IMAGE_URL);\n\n  let bossImage = null;\n\n  try {\n    bossImage = await getBossImage(boss.boss.key);\n  } catch (e) {}\n\n  const now = getTestNow();\n  const h = now.getHours();\n\n  const mainDiff =\n    main.nextStart.getTime() - now.getTime();\n\n  const mainAlert =\n    mainDiff > 0 &&\n    mainDiff <= 60 * 60 * 1000;\n\n  const rushDiff = rush.endAt\n    ? rush.endAt.getTime() - now.getTime()\n    : 0;\n\n  const rushAlert =\n    rushDiff > 0 &&\n    rushDiff <= 30 * 60 * 1000;\n\n  const bossAlert = h >= 8 && h < 9;\n\n  const paidDiff =\n    paid.nextStart.getTime() - now.getTime();\n\n  const paidAlert =\n    paidDiff > 0 &&\n    paidDiff <= 60 * 60 * 1000;\n\n  const defaults = [\n    {\n      title: \"メイン\",\n      value: main.current + \"\\n終了まで \" + main.remaining,\n      colors: T.cards[0],\n      emoji: \"🎯\",\n      image: mainImage,\n      highlight: mainAlert\n    },\n    {\n      title: \"課金\",\n      value: paid.name + \"\\n終了まで \" + paid.endRemaining,\n      colors: T.cards[1],\n      emoji: \"🎁\",\n      image: paidImage,\n      highlight: paidAlert\n    },\n    {\n      title: \"ゾンビラッシュ\",\n      value: rush.title + \"\\n\" + rush.value,\n      colors: T.cards[2],\n      emoji: \"⚔️\",\n      image: rushImage,\n      highlight: rushAlert\n    },\n    {\n      title: \"今週のバフ\",\n      value: buff,\n      colors: T.cards[3],\n      emoji: \"✨\",\n      image: buffImage\n    },\n    {\n      title: bossAlert ? \"ボスラリー！\" : \"ボスラリー\",\n      value: bossAlert\n        ? \"まもなく更新\"\n        : \"交代まで\\n\" + countdown(boss.end, now),\n      colors: bossAlert\n        ? [\"#FFD36A\", \"#FF9B4A\"]\n        : T.cards[4],\n      emoji: \"👾\",\n      image: bossImage,\n      highlight: bossAlert\n    },\n    {\n      title: \"メイン（予定）\",\n      value: main.next + \"\\n\" + main.remaining,\n      colors: T.cards[5],\n      emoji: \"⏭️\",\n      image: nextImage\n    }\n  ];\n\n  const items = await pickTiles(defaults);\n  addTileRow(widget, items.slice(0, 3));\n  addTileRow(widget, items.slice(3, 6));\n}\n\n\/\/ 選んだ6個を並べる。足りない分や配信終了分は標準で埋める\nasync function pickTiles(defaults) {\n  const exists = id =>\n    TILE_TYPES.includes(id) || REMOTE_TILES.some(t => t.id === id);\n  const ids = loadSettings().tiles.filter(exists);\n\n  for (const id of TILE_TYPES) {\n    if (ids.length < 6 && !ids.includes(id)) ids.push(id);\n  }\n\n  const result = [];\n\n  for (let i = 0; i < 6; i++) {\n    const builtin = TILE_TYPES.indexOf(ids[i]);\n\n    if (builtin >= 0) {\n      result.push({ ...defaults[builtin], colors: defaults[i].colors });\n      continue;\n    }\n\n    const c = REMOTE_TILES.find(t => t.id === ids[i]);\n    let image = null;\n\n    try {\n      image = await cachedImage(c.imageURL);\n    } catch (e) {\n      console.log(\"タイル画像取得エラー: \" + e);\n    }\n\n    result.push({\n      title: c.title || \"タイル\",\n      value: tileValue(c),\n      colors: defaults[i].colors,\n      emoji: c.emoji || \"⭐️\",\n      image\n    });\n  }\n\n  return result;\n}\n\nfunction tileValue(c) {\n  if (c.type === \"text\") return c.text || \"\";\n\n  const now = getTestNow();\n  const start = new Date(c.start);\n  if (isNaN(start.getTime())) return \"日時を確認\";\n\n  if (c.type === \"countdown\") {\n    return (c.text ? c.text + \"\\n\" : \"\") +\n      (start > now ? countdown(start, now) : \"終了\");\n  }\n\n  const list = String(c.items || \"\").split(\"\\n\").filter(x => x.trim());\n  const span = Number(c.hours) * 3600000;\n  if (!list.length || !(span > 0)) return \"設定を確認\";\n\n  const n = Math.floor((now - start) \/ span);\n  const next = new Date(start.getTime() + (n + 1) * span);\n  return list[((n % list.length) + list.length) % list.length] +\n    \"\\n切替まで \" + countdown(next, now);\n}\n\/\/ =====================================================\n\/\/ WebView設定画面\n\/\/ =====================================================\n\nfunction jsonForHTML(value) {\n  return JSON.stringify(value)\n    .replace(\/<\/g, \"\\\\u003c\")\n    .replace(\/>\/g, \"\\\\u003e\")\n    .replace(\/&\/g, \"\\\\u0026\");\n}\n\n\/\/ CONFIG_URLと同じリポジトリの画像を一覧にする(フォルダ内も含む)\nasync function getImages() {\n  const g = CONFIG_URL.match(\n    \/githubusercontent\\.com\\\/([^\/]+)\\\/([^\/]+)\\\/(?:refs\\\/heads\\\/)?([^\/]+)\\\/\/\n  );\n  if (!g) return { list: [], error: \"CONFIG_URLを確認してください\" };\n\n  const [, owner, repo, branch] = g;\n\n  try {\n    const tree = JSON.parse(await getPage(\n      \"https:\/\/api.github.com\/repos\/\" + owner + \"\/\" + repo +\n      \"\/git\/trees\/\" + branch + \"?recursive=1\"\n    )).tree;\n\n    return {\n      list: tree\n        .filter(f => f.type === \"blob\" && \/\\.(png|jpe?g|webp|gif)$\/i.test(f.path))\n        .map(f => ({\n          path: f.path,\n          url: \"https:\/\/raw.githubusercontent.com\/\" + owner + \"\/\" + repo + \"\/\" +\n            branch + \"\/\" + f.path.split(\"\/\").map(encodeURIComponent).join(\"\/\")\n        })),\n      error: \"\"\n    };\n  } catch (e) {\n    return { list: [], error: \"配布画像一覧を取得できませんでした（\" + e.message + \"）\" };\n  }\n}\n\n\/\/ =====================================================\n\/\/ お知らせ\n\/\/ =====================================================\n\/\/ ★今後スクリプトを更新するときは、この一覧の一番上に追加する(idは毎回変える)\nconst APP_NEWS = [{\n  id: \"app-2026-12-23\",\n  date: \"12\/23\",\n  title: \"更新のお知らせ\",\n  body: \"12\/23に更新されました！変更点は次のとおりです。\\n\\n\" +\n    \"・デザイン一覧を追加。自作デザインの優先順位を変えられます\\n\" +\n    \"・配信デザインも一覧で確認できます\\n\" +\n    \"・設定メニューに「デザイン管理」を追加\\n\" +\n    \"・「一言メッセージ編集」に名前を変更\\n\" +\n    \"・お知らせ機能を追加\"\n}];\n\nfunction loadNews() {\n  const path = fm.joinPath(fm.documentsDirectory(), \"ClashNews.json\");\n  let data = { items: [], knownThemes: null };\n\n  try {\n    if (fm.fileExists(path)) data = JSON.parse(fm.readString(path));\n  } catch (e) {\n    console.log(\"お知らせ読み込みエラー: \" + e);\n  }\n\n  \/\/ 一度受け取ったidは覚えておき、消えた古いお知らせが復活しないようにする\n  const seen = data.seen || data.items.map(x => x.id);\n  const fresh = APP_NEWS.filter(n => !seen.includes(n.id));\n  data.seen = seen.concat(fresh.map(n => n.id));\n  data.items = fresh.map(n => ({ ...n, read: false }))\n    .concat(data.items).slice(0, 10);\n  return data;\n}\n\nfunction saveNews(data) {\n  const path = fm.joinPath(fm.documentsDirectory(), \"ClashNews.json\");\n  data.items = data.items.slice(0, 10);\n  fm.writeString(path, JSON.stringify(data));\n}\n\n\/\/ 配信デザインに新しいidが増えたら、お知らせを作る\nfunction syncNews() {\n  const data = loadNews();\n\n  \/\/ 配信内容を一度も取得できていないときは比較しない\n  if (fm.fileExists(fm.joinPath(CACHE, \"config.json\"))) {\n    const known = data.knownThemes;\n    const added = known ? REMOTE_THEMES.filter(t => !known.includes(t.id)) : [];\n\n    if (added.length) {\n      const now = getTestNow();\n      const date = (now.getMonth() + 1) + \"\/\" + now.getDate();\n      data.items.unshift({\n        id: \"design-\" + Date.now(),\n        date,\n        title: \"新デザインのお知らせ\",\n        body: date + \"に新しいデザインが配信されました！\\n\\n\" +\n          added.map(t => \"・\" + t.name).join(\"\\n\"),\n        read: false\n      });\n    }\n\n    data.knownThemes = [...new Set([...(known || []), ...REMOTE_THEMES.map(t => t.id)])];\n  }\n\n  saveNews(data);\n  return data;\n}\n\nfunction markNewsRead(ids) {\n  const data = loadNews();\n  data.items.forEach(x => {\n    if (ids.includes(x.id)) x.read = true;\n  });\n  saveNews(data);\n}\n\n\/\/ ヘッダーの[お知らせ]をタップしたとき\nasync function showUnreadNews() {\n  await loadRemoteThemes();\n  const unread = syncNews().items.filter(x => !x.read);\n\n  const a = new Alert();\n  a.title = \"お知らせ\";\n  a.message = unread.length\n    ? unread.map(x => \"【\" + x.title + \" \" + x.date + \"】\\n\" + x.body).join(\"\\n\\n\")\n    : \"新しいお知らせはありません\";\n  a.addCancelAction(\"閉じる\");\n  await a.presentAlert();\n\n  markNewsRead(unread.map(x => x.id));\n}\n\nfunction makeSettingsHTML(tatariList, images) {\n  const initialData = {\n    selected: loadSelected(),\n    settings: loadSettings(),\n    tatari: tatariList,\n    zombies: ZOMBIES,\n    remoteTiles: REMOTE_TILES,\n    remoteThemes: REMOTE_THEMES,\n    news: syncNews().items,\n    images: images,\n    normalBg: TATARI_BACKGROUND_URLS[getBackgroundKey()]\n  };\n\n  const dataJSON = jsonForHTML(initialData);\n\n  return `<!DOCTYPE html>\n<html lang=\"ja\">\n<head>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no\">\n<meta charset=\"UTF-8\">\n<title>Clash Of Critters 設定<\/title>\n\n<style>\n:root {\n  --bg:#f4f5fb;\n  --panel:#ffffff;\n  --ink:#30344d;\n  --sub:#777d98;\n  --accent:#8275c8;\n  --accent2:#a99bdf;\n  --line:#e5e4f0;\n  --soft:#f0edfb;\n  --danger:#dc6b79;\n  --shadow:0 5px 18px rgba(52,45,94,.08);\n}\n\n* {\n  box-sizing:border-box;\n  -webkit-tap-highlight-color:transparent;\n}\n\nbody {\n  margin:0;\n  padding:0 0 35px;\n  background:var(--bg);\n  color:var(--ink);\n  font-family:-apple-system,BlinkMacSystemFont,\"Helvetica Neue\",sans-serif;\n}\n\nheader {\n  padding:25px 20px 20px;\n  color:white;\n  background:linear-gradient(135deg,#7167b8,#a69bd8);\n  border-radius:0 0 25px 25px;\n}\n\nheader .small {\n  font-size:11px;\n  opacity:.8;\n  letter-spacing:1px;\n}\n\nheader h1 {\n  margin:7px 0 4px;\n  font-size:23px;\n  font-weight:850;\n}\n\nheader p {\n  margin:0;\n  font-size:12px;\n  opacity:.9;\n}\n\nmain {\n  padding:18px 15px;\n}\n\n.page { display:none; }\n.page.active { display:block; }\n\n.section-title {\n  font-size:17px;\n  font-weight:850;\n  margin:4px 2px 12px;\n}\n\n.section-sub {\n  font-size:12px;\n  color:var(--sub);\n  line-height:1.6;\n  margin:-5px 2px 14px;\n}\n\n.home-grid {\n  display:grid;\n  grid-template-columns:1fr 1fr;\n  gap:12px;\n}\n\nbutton {\n  font:inherit;\n  border:0;\n  cursor:pointer;\n  -webkit-appearance:none;\n  appearance:none;\n  touch-action:manipulation;\n  -webkit-tap-highlight-color:transparent;\n}\n\n.home-tile {\n  height:120px;\n  min-height:120px;\n  display:flex;\n  flex-direction:column;\n  justify-content:center;\n  border:1px solid var(--line);\n  border-radius:18px;\n  background:white;\n  box-shadow:var(--shadow);\n  padding:16px 14px;\n  text-align:left;\n  color:var(--ink);\n}\n\n.home-tile .emoji {\n  font-size:28px;\n  margin-bottom:10px;\n}\n\n.home-tile strong {\n  display:block;\n  font-size:15px;\n}\n\n.home-tile small {\n  display:block;\n  margin-top:5px;\n  font-size:11px;\n  color:var(--sub);\n  line-height:1.4;\n}\n\n.home-tile.wide {\n  grid-column:span 1;\n  height:120px;\n  min-height:120px;\n}\n\n.back {\n  padding:11px 14px;\n  border-radius:12px;\n  background:var(--soft);\n  color:#6559a6;\n  font-size:12px;\n  font-weight:800;\n  margin-bottom:14px;\n}\n\n.panel {\n  background:white;\n  border:1px solid var(--line);\n  border-radius:17px;\n  padding:13px;\n  margin-bottom:12px;\n  box-shadow:var(--shadow);\n}\n\n.counter {\n  display:flex;\n  justify-content:space-between;\n  align-items:center;\n  font-size:12px;\n  font-weight:800;\n  margin-bottom:10px;\n}\n\n.counter b {\n  color:var(--accent);\n  font-size:16px;\n}\n\n.filters {\n  display:flex;\n  flex-wrap:wrap;\n  gap:7px;\n  margin-bottom:10px;\n}\n\n.chip {\n  padding:10px 13px;\n  border-radius:20px;\n  background:#f0eff6;\n  color:#64647d;\n  font-size:11px;\n  font-weight:750;\n  min-height:36px;\n}\n\n.chip.active {\n  background:var(--accent);\n  color:white;\n}\n\ninput,textarea,select {\n  width:100%;\n  border:1px solid var(--line);\n  border-radius:12px;\n  padding:12px;\n  background:#fbfbfe;\n  color:var(--ink);\n  font:inherit;\n  font-size:13px;\n  outline:none;\n}\n\ninput:focus,textarea:focus,select:focus {\n  border-color:var(--accent2);\n}\n\n.search { margin-bottom:11px; }\n\n.gallery {\n  display:grid;\n  grid-template-columns:repeat(3,minmax(0,1fr));\n  gap:9px;\n}\n\n.tatari-card {\n  position:relative;\n  min-width:0;\n  padding:8px 5px 9px;\n  background:white;\n  border:2px solid var(--line);\n  border-radius:14px;\n  text-align:center;\n  color:var(--ink);\n  min-height:130px;\n}\n\n.tatari-card.selected {\n  border-color:var(--accent);\n  background:#f4f1ff;\n}\n\n.tatari-card img {\n  width:100%;\n  height:76px;\n  object-fit:contain;\n  pointer-events:none;\n}\n\n.tatari-card strong {\n  display:block;\n  font-size:11px;\n  overflow:hidden;\n  white-space:nowrap;\n  text-overflow:ellipsis;\n}\n\n.tatari-card small {\n  display:block;\n  color:var(--sub);\n  font-size:9px;\n  margin-top:3px;\n}\n\n.check {\n  position:absolute;\n  top:5px;\n  right:5px;\n  width:19px;\n  height:19px;\n  border-radius:50%;\n  background:var(--accent);\n  color:white;\n  font-size:12px;\n  line-height:19px;\n  font-weight:900;\n}\n\n.pager {\n  display:flex;\n  align-items:center;\n  justify-content:space-between;\n  margin-top:13px;\n}\n\n.pager button,.secondary {\n  padding:11px 15px;\n  border-radius:11px;\n  background:var(--soft);\n  color:#6559a6;\n  font-size:12px;\n  font-weight:800;\n}\n\n.primary {\n  width:100%;\n  padding:14px;\n  border-radius:13px;\n  color:white;\n  background:linear-gradient(135deg,#766cc0,#a69bd8);\n  font-size:13px;\n  font-weight:850;\n  margin-top:10px;\n}\n\n.danger {\n  color:var(--danger);\n  background:#fff0f1;\n}\n\n.row-item {\n  display:flex;\n  align-items:center;\n  gap:8px;\n  padding:11px 0;\n  border-bottom:1px solid var(--line);\n}\n\n.row-item:last-child { border-bottom:0; }\n.row-item .grow { flex:1; min-width:0; }\n\n.row-item strong {\n  display:block;\n  font-size:13px;\n  overflow-wrap:anywhere;\n}\n\n.row-item small {\n  display:block;\n  color:var(--sub);\n  font-size:10px;\n  margin-top:3px;\n  overflow-wrap:anywhere;\n}\n\n.row-item button {\n  padding:9px 10px;\n  border-radius:9px;\n  background:var(--soft);\n  color:#6559a6;\n  font-size:11px;\n  font-weight:800;\n  flex-shrink:0;\n}\n\n.form-label {\n  display:block;\n  margin:12px 0 6px;\n  font-size:11px;\n  color:var(--sub);\n  font-weight:800;\n}\n\n.message-item {\n  padding:10px 0;\n  border-bottom:1px solid var(--line);\n  display:flex;\n  gap:8px;\n  align-items:center;\n}\n\n.message-item span {\n  flex:1;\n  min-width:0;\n  font-size:13px;\n  overflow-wrap:anywhere;\n}\n\n.message-item button {\n  padding:9px 10px;\n  border-radius:9px;\n  background:var(--soft);\n  color:#6559a6;\n  font-size:11px;\n  flex-shrink:0;\n}\n\n.toggle {\n  width:42px;\n  height:25px;\n  border-radius:20px;\n  background:#d9d9e5;\n  position:relative;\n  flex-shrink:0;\n  padding:0;\n}\n\n.toggle:after {\n  content:\"\";\n  width:19px;\n  height:19px;\n  border-radius:50%;\n  background:white;\n  position:absolute;\n  top:3px;\n  left:3px;\n  transition:.15s;\n}\n\n.toggle.on { background:var(--accent); }\n.toggle.on:after { left:20px; }\n\n.notice {\n  padding:11px;\n  border-radius:12px;\n  background:#f2efff;\n  color:#6559a6;\n  font-size:11px;\n  line-height:1.6;\n  margin-bottom:12px;\n}\n\n.empty {\n  padding:25px 10px;\n  text-align:center;\n  color:var(--sub);\n  font-size:12px;\n  grid-column:1 \/ -1;\n}\n\nfooter {\n  text-align:center;\n  color:#a1a1b2;\n  font-size:10px;\n  padding:15px;\n}\n\n\/* 編集ダイアログ *\/\n.modal-backdrop {\n  display:none;\n  position:fixed;\n  inset:0;\n  z-index:1000;\n  background:rgba(25,25,45,.48);\n  padding:22px;\n  align-items:center;\n  justify-content:center;\n}\n\n.modal-backdrop.open { display:flex; }\n\n.modal {\n  width:100%;\n  max-width:420px;\n  max-height:85vh;\n  overflow:auto;\n  background:white;\n  border-radius:20px;\n  padding:19px;\n  box-shadow:0 12px 40px rgba(0,0,0,.2);\n}\n\n.modal h2 {\n  margin:0 0 8px;\n  font-size:18px;\n}\n\n.modal p {\n  margin:0 0 12px;\n  color:var(--sub);\n  font-size:12px;\n  line-height:1.5;\n  white-space:pre-wrap;\n}\n\n.modal-actions {\n  display:flex;\n  gap:8px;\n  margin-top:15px;\n}\n\n.modal-actions button {\n  flex:1;\n  padding:13px 9px;\n  border-radius:12px;\n  font-size:12px;\n  font-weight:800;\n}\n\n.modal-cancel {\n  background:var(--soft);\n  color:#6559a6;\n}\n\n.modal-save {\n  background:var(--accent);\n  color:white;\n}\n\n.modal-delete {\n  background:#fff0f1;\n  color:var(--danger);\n}\n\n.status-message {\n  position:fixed;\n  left:15px;\n  right:15px;\n  bottom:16px;\n  z-index:1100;\n  padding:12px 15px;\n  border-radius:13px;\n  background:#393452;\n  color:white;\n  font-size:12px;\n  text-align:center;\n  display:none;\n  box-shadow:var(--shadow);\n}\n\/* =================================\n   ウィジェットプレビュー\n================================= *\/\n\n.preview-title{\n  font-size:13px;\n  font-weight:800;\n  color:#77718f;\n  margin:18px 0 8px;\n}\n\n\/* 正方形のウィジェット本体 *\/\n.preview-widget{\n  width:100%;\n  aspect-ratio:1 \/ 1;\n  overflow:hidden;\n  position:relative;\n  border-radius:22px;\n  padding:7px;\n  background:linear-gradient(135deg,var(--c1),var(--c2));\n  box-shadow:0 5px 15px #0002;\n  color:white;\n}\n\n.preview-widget:before{\n  content:\"\";\n  position:absolute;\n  inset:0;\n  border:1px solid #ffffff55;\n  border-radius:22px;\n  pointer-events:none;\n  z-index:5;\n}\n\n\/* 実際のウィジェットに近い縦配置 *\/\n.preview-layout{\n  height:100%;\n  display:grid;\n  grid-template-rows:10% 38% minmax(0,1fr) 10% 4%;\n  gap:5px;\n  position:relative;\n  z-index:1;\n  min-height:0;\n}\n\n\/* ヘッダー *\/\n.preview-header{\n  min-width:0;\n  display:flex;\n  align-items:center;\n  gap:3px;\n  overflow:hidden;\n}\n\n.preview-header-title{\n  flex:1;\n  min-width:0;\n  font-size:clamp(10px,3.4vw,17px);\n  font-weight:900;\n  white-space:nowrap;\n  overflow:hidden;\n  text-overflow:ellipsis;\n  text-shadow:0 1px 3px #0004;\n}\n\n.preview-date{\n  flex:0 0 auto;\n  font-size:clamp(7px,2.2vw,10px);\n  font-weight:800;\n  white-space:nowrap;\n  opacity:.9;\n}\n\n\/* タタ表示エリア *\/\n.preview-top{\n  min-height:0;\n  border-radius:12px;\n  overflow:hidden;\n  position:relative;\n  background:\n    linear-gradient(135deg,#ffffff20,#00000018),\n    linear-gradient(135deg,var(--c1),var(--c2));\n  background-size:cover;\n  background-position:center;\n  border:1px solid #ffffff55;\n}\n\n.preview-top:after{\n  content:\"\";\n  position:absolute;\n  inset:0;\n  background:linear-gradient(\n    180deg,\n    #0001 0%,\n    #0000 55%,\n    #0004 100%\n  );\n  pointer-events:none;\n}\n\n.preview-pets{\n  position:absolute;\n  inset:5px 5px 5px;\n  display:grid;\n  grid-template-columns:repeat(4,minmax(0,1fr));\n  gap:3px;\n  align-items:end;\n  z-index:2;\n}\n\n.preview-pet{\n  min-width:0;\n  height:100%;\n  display:flex;\n  flex-direction:column;\n  justify-content:flex-end;\n  align-items:center;\n}\n\n.preview-pet img{\n  width:100%;\n  height:78%;\n  min-height:0;\n  object-fit:contain;\n  filter:drop-shadow(0 2px 3px #0008);\n}\n\n.preview-pet-name{\n  width:100%;\n  max-width:100%;\n  padding:2px 2px;\n  margin-top:1px;\n  border-radius:6px;\n  background:#28204bbd;\n  border:1px solid #ffffff88;\n  color:white;\n  font-size:clamp(6px,1.9vw,9px);\n  font-weight:800;\n  text-align:center;\n  white-space:nowrap;\n  overflow:hidden;\n  text-overflow:ellipsis;\n  text-shadow:0 1px 2px #000;\n}\n\n.preview-empty-pet{\n  width:100%;\n  height:78%;\n  display:flex;\n  align-items:center;\n  justify-content:center;\n  color:#ffffffaa;\n  font-size:clamp(6px,1.8vw,9px);\n  text-align:center;\n}\n\n\/* 6つのタイル *\/\n.preview-middle{\n  min-height:0;\n  display:grid;\n  grid-template-columns:repeat(3,minmax(0,1fr));\n  grid-template-rows:repeat(2,minmax(0,1fr));\n  gap:4px;\n}\n\n.preview-tile{\n  min-width:0;\n  min-height:0;\n  border-radius:9px;\n  border:1px solid #ffffff55;\n  background:#ffffff24;\n  display:flex;\n  align-items:center;\n  gap:3px;\n  padding:3px;\n  overflow:hidden;\n}\n\n.preview-tile:nth-child(even){\n  background:#ffffff32;\n}\n\n.preview-tile-icon{\n  flex:0 0 29%;\n  font-size:clamp(13px,4.6vw,23px);\n  text-align:center;\n  filter:drop-shadow(0 1px 2px #0005);\n}\n\n.preview-tile-text{\n  min-width:0;\n  display:flex;\n  flex-direction:column;\n  gap:2px;\n  color:white;\n  font-size:clamp(6px,1.8vw,9px);\n  font-weight:800;\n  line-height:1.2;\n  overflow:hidden;\n}\n\n.preview-tile-text strong{\n  font-size:clamp(7px,2.1vw,10px);\n  white-space:nowrap;\n  overflow:hidden;\n  text-overflow:ellipsis;\n}\n\n.preview-tile-text span{\n  overflow:hidden;\n  display:-webkit-box;\n  -webkit-line-clamp:2;\n  -webkit-box-orient:vertical;\n}\n\n\/* 下段：5つのボタン *\/\n.preview-bottom{\n  min-height:0;\n  display:grid;\n  grid-template-columns:repeat(5,minmax(0,1fr));\n  gap:4px;\n}\n\n.preview-nav{\n  display:flex;\n  justify-content:center;\n  align-items:center;\n  min-width:0;\n  border-radius:8px;\n  border:1px solid #ffffff66;\n  background:#ffffff24;\n  color:white;\n  font-size:clamp(7px,2.2vw,10px);\n  font-weight:900;\n  white-space:nowrap;\n  overflow:hidden;\n}\n\n\/* フッター *\/\n.preview-footer{\n  min-width:0;\n  display:flex;\n  justify-content:center;\n  align-items:center;\n  color:#ffffffbb;\n  font-size:clamp(6px,1.8vw,8px);\n  font-weight:700;\n  white-space:nowrap;\n  overflow:hidden;\n  text-overflow:ellipsis;\n}\n\n\/* 編集画面の説明 *\/\n.preview-note{\n  font-size:11px;\n  color:#8b879d;\n  margin:7px 2px 14px;\n  line-height:1.5;\n}\n#dlOrder[hidden], #dlCancel[hidden], #themeDelete[hidden] { display:none; }\n.dl-tabs { display:flex; gap:8px; margin:8px 0; }\n.dl-tabs button { flex:1; padding:11px; border:1px solid #cfc9e8; border-radius:12px; background:#fff; color:#5a4fa0; font-weight:800; }\n.dl-tabs button.on { background:#7b70c0; border-color:#7b70c0; color:#fff; }\n.dl-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:8px 0; }\n.dl-tile { position:relative; min-width:0; display:flex; flex-direction:column; gap:4px; padding:6px; border:2px solid transparent; border-radius:12px; text-align:left; font:inherit; }\n.dl-tile.on { border-color:#7b70c0; box-shadow:0 0 0 2px #7b70c0; }\n.dl-tile strong { font-size:13px; overflow-wrap:anywhere; }\n.dl-tile small { font-size:10px; overflow-wrap:anywhere; }\n.dl-thumb { width:100%; height:72px; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:minmax(0,1fr); align-items:end; gap:2px; padding:4px; border-radius:8px; overflow:hidden; background-size:cover; background-position:center; }\n.dl-thumb img { width:100%; height:48px; min-width:0; object-fit:contain; }\n.dl-badge { position:absolute; top:2px; left:2px; min-width:22px; height:22px; line-height:22px; border-radius:11px; background:#7b70c0; color:#fff; font-size:12px; text-align:center; }\n.news-item { background:#fff; color:#33334d; border-radius:14px; padding:14px; margin:8px 0; }\n.news-item summary { font-weight:800; }\n.news-item p { white-space:pre-wrap; font-size:13px; line-height:1.6; margin:10px 0 0; }\n<\/style>\n<\/head>\n\n<body>\n\n<header>\n  <div class=\"small\">MONSABA WIDGET CUSTOMIZE<\/div>\n  <h1>Clash Of Critters<\/h1>\n  <button type=\"button\" data-action=\"page\" data-value=\"home\" style=\"display:block;padding:0;background:none;color:inherit;font-size:12px;opacity:.9\">ウィジェット設定<\/button>\n<\/header>\n\n<main>\n\n<section id=\"home\" class=\"page active\">\n  <div class=\"section-title\">設定メニュー<\/div>\n  <p class=\"section-sub\">変更したい項目を選んでね。<\/p>\n\n  <div class=\"home-grid\">\n    <button type=\"button\" class=\"home-tile\" data-action=\"page\" data-value=\"tatari\">\n      <div class=\"emoji\">🐾<\/div>\n      <strong>タタ選択<\/strong>\n      <small>属性・T1〜T4からお気に入りを選択<\/small>\n    <\/button>\n\n    <button type=\"button\" class=\"home-tile\" data-action=\"page\" data-value=\"messages\">\n      <div class=\"emoji\">💬<\/div>\n      <strong>一言メッセージ編集<\/strong>\n      <small>時間帯ごとのメッセージを編集<\/small>\n    <\/button>\n\n    <button type=\"button\" class=\"home-tile wide\" data-action=\"page\" data-value=\"shortcuts\">\n      <div class=\"emoji\">🔗<\/div>\n      <strong>ショートカット管理<\/strong>\n      <small>好きなページを登録してウィジェットに表示<\/small>\n    <\/button>\n\n    <button type=\"button\" class=\"home-tile wide\" data-action=\"page\" data-value=\"tileSelect\">\n      <div class=\"emoji\">🧩<\/div>\n      <strong>タイル選択<\/strong>\n      <small>表示する6個を選ぶ<\/small>\n    <\/button>\n\n    <button type=\"button\" class=\"home-tile wide\" data-action=\"page\" data-value=\"themes\">\n      <div class=\"emoji\">🎨<\/div>\n      <strong>デザイン管理<\/strong>\n      <small>デザインの追加と優先順位の変更<\/small>\n    <\/button>\n\n    <button type=\"button\" class=\"home-tile wide\" data-action=\"page\" data-value=\"news\">\n      <div class=\"emoji\">📢<\/div>\n      <strong>お知らせ<\/strong>\n      <small>更新や新デザインの内容をあとから確認<\/small>\n    <\/button>\n  <\/div>\n\n  <div class=\"notice\" style=\"margin-top:16px\">\n    タタリは最大4体まで固定できます。選ばなかった枠はランダムで登場します。\n  <\/div>\n<\/section>\n\n<section id=\"tatari\" class=\"page\">\n  <button type=\"button\" class=\"back\" data-action=\"page\" data-value=\"home\">← 設定トップへ<\/button>\n\n  <div id=\"pickTitle\" class=\"section-title\">🐾 タタ選択<\/div>\n  <p class=\"section-sub\">タップするたびに 普通✓ → ピカピカ✨ →（条件選択では 両方）→ 解除。<\/p>\n\n  <div class=\"panel\">\n    <div class=\"counter\">\n      <span>固定するタタリ<\/span>\n      <span><b id=\"selectedCount\">0<\/b><span id=\"countLimit\"> \/ 4体<\/span><\/span>\n    <\/div>\n\n    <div id=\"selectedNames\" class=\"section-sub\">まだ選択されていません<\/div>\n\n    <button type=\"button\" class=\"secondary danger\" data-action=\"clearTatari\">\n      選択をすべて解除\n    <\/button>\n  <\/div>\n\n  <div class=\"panel\">\n    <input id=\"tatariSearch\" class=\"search\" placeholder=\"タタリ名で検索...\">\n\n    <div class=\"section-sub\">属性<\/div>\n    <div id=\"attributeFilters\" class=\"filters\"><\/div>\n\n    <div id=\"stageLabel\" class=\"section-sub\">進化段階<\/div>\n    <div id=\"stageFilters\" class=\"filters\"><\/div>\n\n    <div id=\"stageNotice\" class=\"section-sub\"><\/div>\n  <\/div>\n\n  <div id=\"tatariGallery\" class=\"gallery\"><\/div>\n\n  <div class=\"pager\">\n    <button type=\"button\" data-action=\"pageChange\" data-value=\"-1\">前へ<\/button>\n    <span id=\"pageInfo\"><\/span>\n    <button type=\"button\" data-action=\"pageChange\" data-value=\"1\">次へ<\/button>\n  <\/div>\n\n  <button type=\"button\" id=\"pickSave\" class=\"primary\" data-action=\"saveTatari\">\n    タタ選択を保存\n  <\/button>\n<\/section>\n\n<section id=\"messages\" class=\"page\">\n  <button type=\"button\" class=\"back\" data-action=\"page\" data-value=\"home\">← 設定トップへ<\/button>\n\n  <div class=\"section-title\">💬 一言メッセージ編集<\/div>\n  <p class=\"section-sub\">時間帯を選んで、表示する文章を編集できます。<\/p>\n\n  <div class=\"panel\">\n    <label class=\"form-label\" for=\"messageBand\">時間帯<\/label>\n\n    <select id=\"messageBand\">\n      <option value=\"morning\">朝（6:00〜10:00）<\/option>\n      <option value=\"day\">昼（10:00〜16:00）<\/option>\n      <option value=\"evening\">夕方（16:00〜19:00）<\/option>\n      <option value=\"night\">夜（19:00〜24:00）<\/option>\n      <option value=\"midnight\">深夜（0:00〜6:00）<\/option>\n    <\/select>\n\n    <div id=\"messageList\"><\/div>\n\n    <label class=\"form-label\" for=\"newMessage\">新しいメッセージ<\/label>\n    <textarea id=\"newMessage\" rows=\"2\" placeholder=\"追加する文章を入力...\"><\/textarea>\n\n    <button type=\"button\" class=\"primary\" data-action=\"addMessage\">\n      メッセージを追加\n    <\/button>\n  <\/div>\n<\/section>\n\n<section id=\"shortcuts\" class=\"page\">\n  <button type=\"button\" class=\"back\" data-action=\"page\" data-value=\"home\">← 設定トップへ<\/button>\n\n  <div class=\"section-title\">🔗 ショートカット管理<\/div>\n  <p class=\"section-sub\">登録数に制限はありません。ウィジェットに表示するものを3つまで選べます。<\/p>\n\n  <div class=\"notice\">\n    表示中のショートカットは最大3つです。表示スイッチを切り替えてね。\n  <\/div>\n\n  <div class=\"panel\">\n    <div id=\"shortcutList\"><\/div>\n  <\/div>\n\n  <div class=\"panel\">\n    <div class=\"section-title\">新しいショートカット<\/div>\n\n    <label class=\"form-label\" for=\"shortcutIcon\">アイコン（絵文字）<\/label>\n    <input id=\"shortcutIcon\" value=\"🔗\" maxlength=\"4\">\n\n    <label class=\"form-label\" for=\"shortcutName\">名前<\/label>\n    <input id=\"shortcutName\" placeholder=\"例：タタリ図鑑\">\n\n    <label class=\"form-label\" for=\"shortcutURL\">URL<\/label>\n    <input id=\"shortcutURL\" placeholder=\"https:\/\/example.com\" inputmode=\"url\">\n\n    <button type=\"button\" class=\"primary\" data-action=\"addShortcut\">\n      ショートカットを追加\n    <\/button>\n  <\/div>\n<\/section>\n\n<section id=\"themes\" class=\"page\">\n  <button type=\"button\" class=\"back\" data-action=\"page\" data-value=\"home\">← 設定トップへ<\/button>\n  <div class=\"section-title\">🎨 デザイン管理<\/div>\n  <button type=\"button\" class=\"primary\" data-action=\"page\" data-value=\"themeOrder\">📋 デザイン一覧（優先順位）<\/button>\n  <button type=\"button\" class=\"primary\" data-action=\"newTheme\">新しいデザインを追加<\/button>\n  <button type=\"button\" class=\"primary\" data-action=\"copyThemes\">配信用JSONをコピー<\/button>\n  <button type=\"button\" class=\"secondary\" data-action=\"toggleImages\" data-value=\"listImages\">配布画像一覧<\/button>\n  <div id=\"listImages\" hidden><\/div>\n<\/section>\n\n<section id=\"themeOrder\" class=\"page\">\n  <button type=\"button\" class=\"back\" data-action=\"page\" data-value=\"themes\">← デザイン管理へ<\/button>\n  <div class=\"section-title\">📋 デザイン一覧<\/div>\n  <div class=\"dl-tabs\">\n    <button type=\"button\" id=\"dlLocal\" data-action=\"themeSource\" data-value=\"local\">自作デザイン<\/button>\n    <button type=\"button\" id=\"dlRemote\" data-action=\"themeSource\" data-value=\"remote\">配信デザイン<\/button>\n  <\/div>\n  <p class=\"section-sub\" id=\"dlNote\"><\/p>\n  <button type=\"button\" class=\"primary\" id=\"dlOrder\" data-action=\"orderToggle\">順番変更<\/button>\n  <button type=\"button\" class=\"secondary\" id=\"dlCancel\" data-action=\"orderCancel\" hidden>順番変更をやめる<\/button>\n  <div class=\"dl-grid\" id=\"dlList\"><\/div>\n<\/section>\n\n<section id=\"news\" class=\"page\">\n  <button type=\"button\" class=\"back\" data-action=\"page\" data-value=\"home\">← 設定トップへ<\/button>\n  <div class=\"section-title\">📢 お知らせ<\/div>\n  <div id=\"newsList\"><\/div>\n<\/section>\n\n<section id=\"themeEdit\" class=\"page\">\n  <button type=\"button\" class=\"back\" data-action=\"page\" data-value=\"themes\">← 一覧へ（保存しない）<\/button>\n  <div class=\"panel\">\n    <label class=\"form-label\">名前<\/label><input id=\"themeName\">\n    <label class=\"form-label\">背景色（同じ色にすると単色）<\/label>\n    <div style=\"display:flex;gap:8px\">\n      <input type=\"color\" id=\"themeColor1\" style=\"height:48px\">\n      <input type=\"color\" id=\"themeColor2\" style=\"height:48px\">\n    <\/div>\n    <label class=\"form-label\">背景画像のURL（空欄なら通常の背景）<\/label>\n    <input id=\"themeURL\" inputmode=\"url\" placeholder=\"https:\/\/...\">\n    <button type=\"button\" class=\"secondary\" data-action=\"toggleImages\" data-value=\"formImages\">配布画像から選ぶ<\/button>\n    <div id=\"formImages\" hidden><\/div>\n    <label class=\"form-label\">条件<\/label>\n    <div id=\"themeCond\" class=\"section-sub\"><\/div>\n    <button type=\"button\" class=\"secondary\" data-action=\"pickTheme\">タタリを選ぶ<\/button>\n    <label class=\"form-label\">反映する体数（複数選択可）<\/label>\n    <div id=\"themeCounts\" style=\"display:flex;gap:14px;flex-wrap:wrap\"><\/div>\n  <\/div>\n  <div class=\"preview-title\">\n    プレビュー｜実際のウィジェット表示イメージ\n  <\/div>\n\n  <div class=\"preview-widget\" id=\"preview\">\n    <div class=\"preview-layout\">\n\n      <!-- ヘッダー -->\n      <div class=\"preview-header\">\n        <div class=\"preview-header-title\">\n          Clash Of Critters🎄\n        <\/div>\n        <div class=\"preview-date\">12\/21<\/div>\n      <\/div>\n\n      <!-- タタ表示エリア -->\n      <div class=\"preview-top\" id=\"previewTop\">\n        <div class=\"preview-pets\" id=\"previewPets\"><\/div>\n      <\/div>\n\n      <!-- 中段：6つのタイル -->\n      <div class=\"preview-middle\">\n\n        <div class=\"preview-tile\">\n          <div class=\"preview-tile-icon\">💎<\/div>\n          <div class=\"preview-tile-text\">\n            <strong>メイン<\/strong>\n            <span>ラフトレース<\/span>\n            <span>終了まであと10時間19分<\/span>\n          <\/div>\n        <\/div>\n\n        <div class=\"preview-tile\">\n          <div class=\"preview-tile-icon\">🎰<\/div>\n          <div class=\"preview-tile-text\">\n            <strong>課金<\/strong>\n            <span>貯金箱<\/span>\n            <span>終了まであと1日10時間<\/span>\n          <\/div>\n        <\/div>\n\n        <div class=\"preview-tile\">\n          <div class=\"preview-tile-icon\">🧟<\/div>\n          <div class=\"preview-tile-text\">\n            <strong>ゾンビラッシュ<\/strong>\n            <span>開催中<\/span>\n            <span>終了まであと19分<\/span>\n          <\/div>\n        <\/div>\n\n        <div class=\"preview-tile\">\n          <div class=\"preview-tile-icon\">🏝️<\/div>\n          <div class=\"preview-tile-text\">\n            <strong>今週のバフ<\/strong>\n            <span>弁当2倍・与ダメージ増加<\/span>\n          <\/div>\n        <\/div>\n\n        <div class=\"preview-tile\">\n          <div class=\"preview-tile-icon\">⚔️<\/div>\n          <div class=\"preview-tile-text\">\n            <strong>ボスラリー<\/strong>\n            <span>交代まであと10時間19分<\/span>\n          <\/div>\n        <\/div>\n\n        <div class=\"preview-tile\">\n          <div class=\"preview-tile-icon\">🔥<\/div>\n          <div class=\"preview-tile-text\">\n            <strong>メイン（予定）<\/strong>\n            <span>遺跡探索<\/span>\n            <span>あと10時間19分<\/span>\n          <\/div>\n        <\/div>\n\n      <\/div>\n\n      <!-- 下段：5つのボタン -->\n      <div class=\"preview-bottom\">\n        <div class=\"preview-nav\">図鑑<\/div>\n        <div class=\"preview-nav\">ツール<\/div>\n        <div class=\"preview-nav\">更新<\/div>\n        <div class=\"preview-nav\">攻略<\/div>\n        <div class=\"preview-nav\">イベント<\/div>\n      <\/div>\n\n      <!-- フッター -->\n      <div class=\"preview-footer\" id=\"previewFooter\">\n        monsaba.com | テーマ名\n      <\/div>\n\n    <\/div>\n  <\/div>\n  <div id=\"pvNote\" class=\"section-sub\"><\/div>\n  <button type=\"button\" class=\"primary\" data-action=\"saveTheme\">このデザインを保存<\/button>\n  <button type=\"button\" class=\"secondary\" id=\"themeDelete\" data-action=\"deleteTheme\">このデザインを削除<\/button>\n<\/section>\n\n<section id=\"tileSelect\" class=\"page\">\n  <button type=\"button\" class=\"back\" data-action=\"page\" data-value=\"home\">← 設定トップへ<\/button>\n  <div class=\"section-title\">🧩 タイル選択<\/div>\n  <p class=\"section-sub\">タップした順に並びます（左上から右へ）。足りない分は標準タイルが入ります。<\/p>\n  <div class=\"panel\"><div id=\"tileList\"><\/div><\/div>\n<\/section>\n\n<\/main>\n\n<footer>monsaba.com · Clash Of Critters<\/footer>\n\n<div id=\"modalBackdrop\" class=\"modal-backdrop\">\n  <div class=\"modal\">\n    <h2 id=\"modalTitle\"><\/h2>\n    <p id=\"modalDescription\"><\/p>\n    <div id=\"modalFields\"><\/div>\n    <div class=\"modal-actions\" id=\"modalActions\"><\/div>\n  <\/div>\n<\/div>\n\n<div id=\"statusMessage\" class=\"status-message\"><\/div>\n\n<script>\nconst DATA = ${dataJSON};\n\nlet selected = [...(DATA.selected || [])];\nlet settings = DATA.settings || {};\nlet tatari = DATA.tatari || [];\nconst zombies = DATA.zombies || [];\nconst allUnits = tatari.concat(zombies);\nlet showZombies = false;\nlet zombieAttribute = \"すべて\";\nlet zombieRank = \"すべて\";\n\nsettings.themes = settings.themes || [];\nlet savedSelected = [...selected];\nlet draft = null;\nlet picking = false;\n\nfunction current() {\n  return picking ? draft.tatari : selected;\n}\n\nfunction baseId(key) {\n  return key.replace(\/[*?]$\/, \"\");\n}\n\nfunction keyName(key) {\n  const t = allUnits.find(x => x.id === baseId(key));\n  const mark = key.endsWith(\"*\") ? \"✨\" : key.endsWith(\"?\") ? \"（両方）\" : \"\";\n  return (t ? t.jp : baseId(key)) + mark;\n}\n\nfunction validCounts(t) {\n  const max = Math.min(t.tatari.length, 4);\n  const valid = (t.counts || []).filter(n => n <= max).sort();\n  return valid.length || !max ? valid : [max];\n}\n\nfunction condText(t) {\n  if (!t.tatari.length) return \"未選択\";\n  return t.tatari.map(keyName).join(\"・\") + \" のうち \" +\n    validCounts(t).map(n => n + \"体\").join(\"か\") + \" が出たら切り替え\";\n}\n\nfunction renderCounts() {\n  const max = Math.min(draft.tatari.length, 4);\n  const on = validCounts(draft);\n  let html = \"\";\n  for (let n = 1; n <= max; n++) {\n    html += '<label style=\"display:flex;align-items:center;gap:4px\">' +\n      '<input type=\"checkbox\" value=\"' + n + '\" style=\"width:auto;margin:0\"' +\n      (on.includes(n) ? \" checked\" : \"\") + '>' + n + '体<\/label>';\n  }\n  document.getElementById(\"themeCounts\").innerHTML = html || \"先にタタリを選んでね\";\n  document.getElementById(\"themeCond\").textContent = condText(draft);\n}\n\ndocument.getElementById(\"themeCounts\").addEventListener(\"change\", () => {\n  draft.counts = [...document.querySelectorAll(\"#themeCounts input:checked\")]\n    .map(x => Number(x.value));\n  \/\/ 全部外した場合は最大の体数に戻る\n  renderCounts();\n});\n\n\/\/ お知らせ一覧(開いたものは既読にする)\nfunction renderNews() {\n  const box = document.getElementById(\"newsList\");\n  box.innerHTML = (DATA.news || []).map(n =>\n    '<details class=\"news-item\" data-id=\"' + escapeHTML(n.id) + '\"><summary>' +\n    (n.read ? \"\" : \"🆕 \") + escapeHTML(n.title + \" \" + n.date) +\n    '<\/summary><p>' + escapeHTML(n.body) + '<\/p><\/details>'\n  ).join(\"\") || '<div class=\"empty\">お知らせはありません<\/div>';\n\n  box.querySelectorAll(\"details\").forEach(d => {\n    d.addEventListener(\"toggle\", () => {\n      const item = DATA.news.find(n => n.id === d.dataset.id);\n      if (!d.open || !item || item.read) return;\n      item.read = true;\n      window.location.href = \"clashsettings:\/\/read?id=\" + encodeURIComponent(item.id);\n    });\n  });\n}\n\n\/\/ デザイン一覧(番号が小さいほど優先)\nlet themeSource = \"local\";\nlet picked = null; \/\/ 順番変更中はタップした順の番号\n\nfunction renderThemeOrder() {\n  const local = themeSource === \"local\";\n  const list = local ? settings.themes : (DATA.remoteThemes || []);\n\n  document.getElementById(\"dlLocal\").classList.toggle(\"on\", local);\n  document.getElementById(\"dlRemote\").classList.toggle(\"on\", !local);\n  document.getElementById(\"dlOrder\").hidden = !local || list.length < 2;\n  document.getElementById(\"dlOrder\").textContent = picked ? \"決定\" : \"順番変更\";\n  document.getElementById(\"dlCancel\").hidden = !picked;\n  document.getElementById(\"dlNote\").textContent = !local\n    ? \"配信デザインは確認のみです。順番は変更できません。自作デザインが当てはまらないときに、番号順で使われます。\"\n    : picked\n      ? \"優先したい順にタップしてください（もう一度タップで解除）\"\n      : \"番号が小さいほど優先。タップで編集できます\";\n\n  document.getElementById(\"dlList\").innerHTML = list.map((t, i) => {\n    const no = picked ? picked.indexOf(i) + 1 : i + 1;\n    const mid = mixHex(t.color1, t.color2, 0.5);\n    const [r, g, b] = [1, 3, 5].map(n => parseInt(mid.slice(n, n + 2), 16));\n    const color = r * 0.299 + g * 0.587 + b * 0.114 < 140 ? \"#fff\" : \"#000\";\n    const gradient = \"linear-gradient(135deg,\" + t.color1 + \",\" + t.color2 + \")\";\n    const bg = t.imageURL && validWebURL(t.imageURL)\n      ? \"url(\" + JSON.stringify(t.imageURL) + \")\"\n      : gradient;\n    const pets = t.tatari.slice(0, 4).map(key => {\n      const unit = allUnits.find(x => x.id === baseId(key));\n      return unit ? '<img src=\"' + escapeHTML(unit.image) + '\">' : \"\";\n    }).join(\"\");\n\n    return '<button type=\"button\" class=\"dl-tile' + (picked && no ? \" on\" : \"\") +\n      '\" data-action=\"themeTap\" data-index=\"' + i +\n      '\" style=\"background:' + gradient + ';color:' + color + '\">' +\n      (no ? '<span class=\"dl-badge\">' + no + '<\/span>' : \"\") +\n      '<div class=\"dl-thumb\" style=\"background-image:' + escapeHTML(bg) + '\">' + pets + '<\/div>' +\n      '<strong>' + escapeHTML(t.name) + '<\/strong>' +\n      '<small>' + escapeHTML(condText(t)) + '<\/small><\/button>';\n  }).join(\"\") || '<div class=\"empty\">' +\n    (local ? \"追加デザインはまだありません\" : \"配信デザインはありません\") + '<\/div>';\n}\n\nfunction toggleOrder() {\n  if (themeSource !== \"local\") return;\n  if (!picked) {\n    picked = [];\n  } else {\n    \/\/ タップしなかったデザインは今の順番のまま後ろに並ぶ\n    if (picked.length) {\n      settings.themes = picked.map(i => settings.themes[i])\n        .concat(settings.themes.filter((t, i) => !picked.includes(i)));\n      saveSettingsOnly();\n    }\n    picked = null;\n  }\n  renderThemeOrder();\n}\n\nfunction tapTheme(index) {\n  if (themeSource !== \"local\") return;\n  if (!picked) {\n    editTheme(index);\n    return;\n  }\n  const p = picked.indexOf(index);\n  if (p < 0) picked.push(index);\n  else picked.splice(p, 1);\n  renderThemeOrder();\n}\n\nfunction mixHex(a, b, rate) {\n  return \"#\" + [1, 3, 5].map(i =>\n    Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - rate) +\n      parseInt(b.slice(i, i + 2), 16) * rate).toString(16).padStart(2, \"0\")\n  ).join(\"\");\n}\n\n\/\/ 配布テーマ制作ツールと同じ見た目のプレビュー\nfunction renderPreview() {\n  const $ = id => document.getElementById(id);\n  const c1 = $(\"themeColor1\").value;\n  const c2 = $(\"themeColor2\").value;\n  const url = $(\"themeURL\").value.trim();\n  const gradient = \"linear-gradient(135deg,\" + c1 + \",\" + c2 + \")\";\n  const widget = $(\"preview\");\n  widget.style.setProperty(\"--c1\", c1);\n  widget.style.setProperty(\"--c2\", c2);\n  widget.style.background = gradient;\n\n  const note = $(\"pvNote\");\n  const src = url && validWebURL(url) ? url : DATA.normalBg;\n  const show = u => {\n    $(\"previewTop\").style.backgroundImage =\n      \"linear-gradient(#0001,#0001),url(\" + JSON.stringify(u) + \")\";\n  };\n  note.textContent = \"\";\n  show(src);\n  const test = new Image();\n  test.onerror = () => {\n    if ($(\"themeURL\").value.trim() !== url) return;\n    note.textContent = \"画像を読み込めません。画像そのもののURLか確認してね。\";\n    show(DATA.normalBg);\n  };\n  test.src = src;\n\n  $(\"previewFooter\").textContent =\n    \"monsaba.com | \" + ($(\"themeName\").value.trim() || \"テーマ名\");\n\n  $(\"previewPets\").innerHTML = [0, 1, 2, 3].map(i => {\n    const key = draft.tatari[i];\n    const t = key && allUnits.find(x => x.id === baseId(key));\n    if (!t) {\n      return '<div class=\"preview-pet\"><div class=\"preview-empty-pet\">' +\n        (key ? \"画像なし\" : \"タタ未選択\") + '<\/div><\/div>';\n    }\n    return '<div class=\"preview-pet\"><img src=\"' + escapeHTML(t.image) +\n      '\"><div class=\"preview-pet-name\">' + escapeHTML(keyName(key)) + '<\/div><\/div>';\n  }).join(\"\");\n}\n\n[\"themeName\", \"themeColor1\", \"themeColor2\", \"themeURL\"].forEach(id =>\n  document.getElementById(id).addEventListener(\"input\", renderPreview));\n\n\/\/ 配布画像一覧(GitHubの同じリポジトリの画像)\nfunction toggleImages(boxId) {\n  const box = document.getElementById(boxId);\n  box.hidden = !box.hidden;\n  if (box.hidden) return;\n\n  const data = DATA.images;\n  if (data.error || !data.list.length) {\n    box.textContent = data.error || \"配布画像はまだありません\";\n    return;\n  }\n\n  box.innerHTML = data.list.map((f, i) =>\n    '<div style=\"margin:12px 0\">' +\n    '<img loading=\"lazy\" src=\"' + escapeHTML(f.url) +\n    '\" style=\"width:100%;max-height:140px;object-fit:cover;border-radius:8px\">' +\n    '<div style=\"font-size:12px;word-break:break-all\">' + escapeHTML(f.path) + '<\/div>' +\n    '<button type=\"button\" class=\"secondary\" data-action=\"copyImage\" data-index=\"' + i + '\">URLをコピー<\/button>' +\n    (boxId === \"formImages\"\n      ? '<button type=\"button\" class=\"secondary\" data-action=\"useImage\" data-index=\"' + i + '\">背景に使う<\/button>'\n      : \"\") +\n    '<\/div>'\n  ).join(\"\");\n}\n\nfunction editTheme(index) {\n  document.getElementById(\"formImages\").hidden = true;\n  const old = settings.themes[index];\n  draft = old\n    ? {...old, tatari:[...old.tatari], counts:[...(old.counts || [])]}\n    : {id:\"theme-\" + Date.now(), name:\"\", color1:\"#d5f0f1\", color2:\"#cde8d7\", imageURL:\"\", tatari:[], counts:[]};\n  document.getElementById(\"themeName\").value = draft.name;\n  document.getElementById(\"themeColor1\").value = draft.color1;\n  document.getElementById(\"themeColor2\").value = draft.color2;\n  document.getElementById(\"themeURL\").value = draft.imageURL;\n  const del = document.getElementById(\"themeDelete\");\n  del.hidden = !old;\n  del.dataset.index = index;\n  openPage(\"themeEdit\");\n}\n\nfunction readDraft() {\n  draft.name = document.getElementById(\"themeName\").value.trim();\n  draft.color1 = document.getElementById(\"themeColor1\").value;\n  draft.color2 = document.getElementById(\"themeColor2\").value;\n  draft.imageURL = document.getElementById(\"themeURL\").value.trim();\n}\n\nfunction saveTheme() {\n  readDraft();\n  if (!draft.tatari.length) {\n    showStatus(\"条件のタタリを1体以上選んでね。\");\n    return;\n  }\n  if (draft.imageURL && !validWebURL(draft.imageURL)) {\n    showStatus(\"URLは https:\/\/ または http:\/\/ から入力してね。\");\n    return;\n  }\n  draft.counts = validCounts(draft);\n  draft.name = draft.name || \"追加デザイン\";\n  const i = settings.themes.findIndex(t => t.id === draft.id);\n  if (i >= 0) settings.themes[i] = draft;\n  else settings.themes.push(draft);\n  openPage(\"themes\");\n  saveSettingsOnly();\n  showStatus(\"保存したよ。設定画面を閉じると反映されるよ。\");\n}\n\nlet attributeFilter = \"すべて\";\nlet stageFilter = \"すべて\";\nlet currentPage = 0;\n\nconst PAGE_SIZE = 12;\n\nconst bands = [\n  [\"morning\",\"朝\"],\n  [\"day\",\"昼\"],\n  [\"evening\",\"夕方\"],\n  [\"night\",\"夜\"],\n  [\"midnight\",\"深夜\"]\n];\n\nlet modalAction = null;\nlet modalIndex = -1;\n\nfunction escapeHTML(value) {\n  return String(value ?? \"\").replace(\/[&<>\"']\/g, c => ({\n    \"&\":\"&amp;\",\n    \"<\":\"&lt;\",\n    \">\":\"&gt;\",\n    '\"':\"&quot;\",\n    \"'\":\"&#39;\"\n  }[c]));\n}\n\nfunction showStatus(message) {\n  const el = document.getElementById(\"statusMessage\");\n  el.textContent = message;\n  el.style.display = \"block\";\n\n  if (window.statusTimer) {\n    clearTimeout(window.statusTimer);\n  }\n\n  window.statusTimer = setTimeout(() => {\n    el.style.display = \"none\";\n  }, 2200);\n}\n\nconst BUILTIN_TILES = [[\"main\",\"メイン\"],[\"paid\",\"課金\"],[\"rush\",\"ゾンビラッシュ\"],[\"buff\",\"今週のバフ\"],[\"boss\",\"ボスラリー\"],[\"next\",\"メイン（予定）\"]];\n\nfunction tilePool() {\n  return BUILTIN_TILES.map(x => ({id:x[0], title:x[1]})).concat(DATA.remoteTiles);\n}\n\nfunction renderTileSelect() {\n  settings.tiles = settings.tiles.filter(id => tilePool().some(t => t.id === id));\n  document.getElementById(\"tileList\").innerHTML = tilePool().map(t => {\n    const n = settings.tiles.indexOf(t.id) + 1;\n    return '<div class=\"row-item\"><div class=\"grow\"><strong>' +\n      escapeHTML((t.emoji ? t.emoji + \" \" : \"\") + (t.title || \"タイル\")) +\n      '<\/strong><\/div><button type=\"button\" data-action=\"toggleTile\" data-id=\"' +\n      escapeHTML(t.id) + '\">' + (n ? n + \"番目 ✓\" : \"選ぶ\") + '<\/button><\/div>';\n  }).join(\"\");\n}\n\nfunction toggleTile(id) {\n  const i = settings.tiles.indexOf(id);\n  if (i >= 0) settings.tiles.splice(i, 1);\n  else if (settings.tiles.length >= 6) {\n    showStatus(\"選べるのは6個まで。先に1個外してね。\");\n    return;\n  } else settings.tiles.push(id);\n  renderTileSelect();\n  saveSettingsOnly();\n}\n\nfunction openPage(id) {\n  if (picking && id === \"home\") {\n    picking = false;\n    id = \"themeEdit\";\n  }\n  document.querySelectorAll(\".page\").forEach(x => {\n    x.classList.remove(\"active\");\n  });\n\n  const page = document.getElementById(id);\n  if (!page) return;\n\n  page.classList.add(\"active\");\n\n  if (id === \"news\") renderNews();\n  if (id === \"themeOrder\") {\n    picked = null;\n    renderThemeOrder();\n  }\n  if (id === \"themeEdit\") {\n    renderCounts();\n    renderPreview();\n  }\n\n  if (id === \"tatari\") {\n    document.getElementById(\"pickTitle\").textContent = picking ? \"🎨 条件のタタリを選択\" : \"🐾 タタ選択\";\n    document.getElementById(\"countLimit\").textContent = picking ? \"体\" : \" \/ 4体\";\n    document.getElementById(\"pickSave\").textContent = picking ? \"この条件で決定\" : \"タタ選択を保存\";\n    currentPage = 0;\n    renderFilters();\n    renderTatari();\n  }\n\n  if (id === \"tileSelect\") renderTileSelect();\n  if (id === \"messages\") renderMessages();\n  if (id === \"shortcuts\") renderShortcuts();\n\n  window.scrollTo(0, 0);\n}\n\nfunction filterChips(values, active, action) {\n  return values.map(value =>\n    '<button type=\"button\" class=\"chip ' +\n    (active === value ? \"active\" : \"\") +\n    '\" data-action=\"' + action + '\" data-value=\"' +\n    escapeHTML(value) + '\">' +\n    escapeHTML(value) +\n    '<\/button>'\n  ).join(\"\");\n}\n\nfunction renderFilters() {\n  const attributeOrder = [\"水\", \"火\", \"草\", \"岩\", \"雷\"];\n  const allAttrs = [...new Set(tatari.map(t => t.element).filter(Boolean))];\n  const attrs = showZombies\n    ? [\"無\", ...attributeOrder]\n    : [\n        ...attributeOrder.filter(value => allAttrs.includes(value)),\n        ...allAttrs.filter(value => !attributeOrder.includes(value))\n      ];\n  const stages = showZombies ? [\"ノーマル\", \"ボス\"] : [\"T1\", \"T2\", \"T3\", \"T4\"];\n\n  document.getElementById(\"attributeFilters\").innerHTML = filterChips(\n    [\"すべて\", ...attrs],\n    showZombies ? zombieAttribute : attributeFilter,\n    \"attributeFilter\"\n  );\n\n  document.getElementById(\"stageLabel\").textContent =\n    showZombies ? \"区分\" : \"進化段階\";\n\n  document.getElementById(\"stageFilters\").innerHTML =\n    filterChips(\n      [\"すべて\", ...stages],\n      showZombies ? zombieRank : stageFilter,\n      \"stageFilter\"\n    ) +\n    '<button type=\"button\" class=\"chip\" data-action=\"zombieFilter\">' +\n    (showZombies ? \"タタ\" : \"ゾンビ\") + '<\/button>';\n\n  const stageCount = tatari.filter(t => t.stage).length;\n\n  document.getElementById(\"stageNotice\").textContent =\n    !showZombies && stageCount === 0\n      ? \"この図鑑データでは進化段階を判定できないため、T1〜T4の絞り込み結果が表示されない場合があります。\"\n      : \"\";\n}\n\nfunction setAttributeFilter(value) {\n  if (showZombies) zombieAttribute = value;\n  else attributeFilter = value;\n  currentPage = 0;\n  renderFilters();\n  renderTatari();\n}\n\nfunction toggleZombies() {\n  showZombies = !showZombies;\n  currentPage = 0;\n  renderFilters();\n  renderTatari();\n}\n\nfunction setStageFilter(value) {\n  if (showZombies) zombieRank = value;\n  else stageFilter = value;\n  currentPage = 0;\n  renderFilters();\n  renderTatari();\n}\n\nfunction getFilteredTatari() {\n  const keyword = document\n    .getElementById(\"tatariSearch\")\n    .value.trim()\n    .toLowerCase();\n\n  const attribute = showZombies ? zombieAttribute : attributeFilter;\n\n  return (showZombies ? zombies : tatari).filter(t => {\n    if (attribute !== \"すべて\" && t.element !== attribute) return false;\n\n    if (showZombies) {\n      if (zombieRank !== \"すべて\" && t.boss !== (zombieRank === \"ボス\")) {\n        return false;\n      }\n    } else if (stageFilter !== \"すべて\" && t.stage !== stageFilter) {\n      return false;\n    }\n\n    if (keyword) {\n      const text = (t.jp + \" \" + t.en).toLowerCase();\n      if (!text.includes(keyword)) return false;\n    }\n\n    return true;\n  });\n}\n\nfunction renderSelectedInfo() {\n  document.getElementById(\"selectedCount\").textContent =\n    current().length;\n\n  document.getElementById(\"selectedNames\").textContent =\n    current().length\n      ? current().map(keyName).join(\"・\")\n      : \"まだ選択されていません\";\n}\n\nfunction renderTatari() {\n  const filtered = getFilteredTatari();\n  const totalPages = Math.max(\n    1,\n    Math.ceil(filtered.length \/ PAGE_SIZE)\n  );\n\n  currentPage = Math.min(currentPage, totalPages - 1);\n  currentPage = Math.max(0, currentPage);\n\n  const start = currentPage * PAGE_SIZE;\n  const shown = filtered.slice(start, start + PAGE_SIZE);\n\n  const gallery = document.getElementById(\"tatariGallery\");\n\n  if (!shown.length) {\n    gallery.innerHTML =\n      '<div class=\"empty\">該当するタタリがいません<\/div>';\n  } else {\n    gallery.innerHTML = shown.map(t => {\n      const key = current().find(k => baseId(k) === t.id);\n      const isSelected = !!key;\n      const mark = !key ? \"\" : key.endsWith(\"*\") ? \"✨\" : key.endsWith(\"?\") ? \"両\" : \"✓\";\n\n      return '<button type=\"button\" class=\"tatari-card ' +\n        (isSelected ? \"selected\" : \"\") +\n        '\" data-action=\"toggleTatari\" data-id=\"' +\n        escapeHTML(t.id) + '\">' +\n        (isSelected ? '<span class=\"check\">' + mark + '<\/span>' : '') +\n        '<img src=\"' + escapeHTML(t.image) + '\" loading=\"lazy\" alt=\"\">' +\n        '<strong>' + escapeHTML(t.jp) + '<\/strong>' +\n        '<small>' + escapeHTML(t.element || \"属性不明\") +\n        ' · ' + escapeHTML(t.zombie ? (t.boss ? \"ボス\" : \"ノーマル\") : t.stage || \"段階不明\") + '<\/small>' +\n        '<\/button>';\n    }).join(\"\");\n  }\n\n  document.getElementById(\"pageInfo\").textContent =\n    (currentPage + 1) + \" \/ \" + totalPages +\n    \" ページ · \" + filtered.length + \"体\";\n\n  renderSelectedInfo();\n}\n\nfunction changePage(delta) {\n  const filtered = getFilteredTatari();\n  const totalPages = Math.max(\n    1,\n    Math.ceil(filtered.length \/ PAGE_SIZE)\n  );\n\n  currentPage = Math.max(\n    0,\n    Math.min(totalPages - 1, currentPage + delta)\n  );\n\n  renderTatari();\n}\n\nfunction toggleTatari(id) {\n  const list = current();\n  const index = list.findIndex(k => baseId(k) === id);\n\n  if (index < 0) {\n    if (!picking && list.length >= 4) {\n      showStatus(\"固定できるタタリは4体までだよ。先に1体解除してね。\");\n      return;\n    }\n    list.push(id);\n  } else if (list[index] === id && !zombies.some(z => z.id === id)) {\n    list[index] = id + \"*\";\n  } else if (picking && list[index] === id + \"*\") {\n    list[index] = id + \"?\";\n  } else {\n    list.splice(index, 1);\n  }\n\n  renderTatari();\n}\n\nfunction clearTatari() {\n  current().length = 0;\n  renderTatari();\n  showStatus(\"選択を解除したよ。保存ボタンを押してね。\");\n}\n\nfunction saveTatari() {\n  if (picking) {\n    openPage(\"home\");\n    return;\n  }\n  savedSelected = [...selected];\n  sendToScriptable();\n  showStatus(\"変更を受け取ったよ。設定画面を閉じると保存されるよ。\");\n}\n\nfunction renderMessages() {\n  const key = document.getElementById(\"messageBand\").value;\n  const messages = settings.messages[key] || [];\n\n  document.getElementById(\"messageList\").innerHTML =\n    messages.length\n      ? messages.map((message, index) =>\n          '<div class=\"message-item\">' +\n          '<span>' + escapeHTML(message) + '<\/span>' +\n          '<button type=\"button\" data-action=\"editMessage\" data-index=\"' +\n          index + '\">編集<\/button>' +\n          '<button type=\"button\" data-action=\"deleteMessage\" data-index=\"' +\n          index + '\">削除<\/button>' +\n          '<\/div>'\n        ).join(\"\")\n      : '<div class=\"empty\">メッセージがありません<\/div>';\n}\n\nfunction addMessage() {\n  const key = document.getElementById(\"messageBand\").value;\n  const value = document.getElementById(\"newMessage\").value.trim();\n\n  if (!value) {\n    showStatus(\"メッセージを入力してね。\");\n    return;\n  }\n\n  if (!settings.messages[key]) {\n    settings.messages[key] = [];\n  }\n\n  settings.messages[key].push(value);\n  document.getElementById(\"newMessage\").value = \"\";\n\n  renderMessages();\n  saveSettingsOnly();\n  showStatus(\"メッセージを追加したよ。\");\n}\n\nfunction renderShortcuts() {\n  const list = settings.shortcuts || [];\n  const visibleCount = list.filter(x => x.visible).length;\n\n  document.getElementById(\"shortcutList\").innerHTML =\n    list.map((item, index) =>\n      '<div class=\"row-item\">' +\n      '<div style=\"font-size:23px;width:32px;text-align:center\">' +\n      escapeHTML(item.icon || \"🔗\") + '<\/div>' +\n      '<div class=\"grow\"><strong>' + escapeHTML(item.name) +\n      '<\/strong><small>' + escapeHTML(item.url) + '<\/small><\/div>' +\n      '<button type=\"button\" data-action=\"editShortcut\" data-index=\"' +\n      index + '\">編集<\/button>' +\n      '<button type=\"button\" class=\"toggle ' +\n      (item.visible ? \"on\" : \"\") +\n      '\" data-action=\"toggleShortcut\" data-index=\"' +\n      index + '\" aria-label=\"表示切替\"><\/button>' +\n      '<button type=\"button\" data-action=\"deleteShortcut\" data-index=\"' +\n      index + '\">削除<\/button>' +\n      '<\/div>'\n    ).join(\"\") +\n    '<div class=\"section-sub\" style=\"margin-top:10px\">ウィジェット表示中：' +\n    visibleCount + ' \/ 3<\/div>';\n}\n\nfunction validWebURL(value) {\n  try {\n    const url = new URL(value);\n    return url.protocol === \"https:\" || url.protocol === \"http:\";\n  } catch (e) {\n    return false;\n  }\n}\n\nfunction addShortcut() {\n  const icon =\n    document.getElementById(\"shortcutIcon\").value.trim() || \"🔗\";\n\n  const name =\n    document.getElementById(\"shortcutName\").value.trim();\n\n  const url =\n    document.getElementById(\"shortcutURL\").value.trim();\n\n  if (!name || !url) {\n    showStatus(\"名前とURLを入力してね。\");\n    return;\n  }\n\n  if (!validWebURL(url)) {\n    showStatus(\"URLは https:\/\/ または http:\/\/ から入力してね。\");\n    return;\n  }\n\n  settings.shortcuts.push({\n    id: \"custom-\" + Date.now() + \"-\" +\n      Math.floor(Math.random() * 10000),\n    name,\n    url,\n    icon,\n    visible: false\n  });\n\n  document.getElementById(\"shortcutName\").value = \"\";\n  document.getElementById(\"shortcutURL\").value = \"\";\n\n  renderShortcuts();\n  saveSettingsOnly();\n  showStatus(\"ショートカットを追加したよ。\");\n}\n\nfunction toggleShortcut(index) {\n  const item = settings.shortcuts[index];\n  if (!item) return;\n\n  if (!item.visible) {\n    const count = settings.shortcuts.filter(x => x.visible).length;\n\n    if (count >= 3) {\n      showStatus(\"ウィジェットに表示できるのは3つまでだよ。\");\n      return;\n    }\n  }\n\n  item.visible = !item.visible;\n  renderShortcuts();\n  saveSettingsOnly();\n}\n\nfunction saveSettingsOnly() {\n  sendToScriptable();\n}\n\nfunction openModal(title, description, fields, actions) {\n  document.getElementById(\"modalTitle\").textContent = title;\n  document.getElementById(\"modalDescription\").textContent =\n    description || \"\";\n\n  document.getElementById(\"modalFields\").innerHTML =\n    fields || \"\";\n\n  document.getElementById(\"modalActions\").innerHTML =\n    actions || \"\";\n\n  document.getElementById(\"modalBackdrop\").classList.add(\"open\");\n}\n\nfunction closeModal() {\n  document.getElementById(\"modalBackdrop\").classList.remove(\"open\");\n  modalAction = null;\n  modalIndex = -1;\n}\n\nfunction editMessage(index) {\n  const key = document.getElementById(\"messageBand\").value;\n  const old = settings.messages[key][index];\n\n  if (old === undefined) return;\n\n  modalAction = \"saveMessage\";\n  modalIndex = index;\n\n  openModal(\n    \"メッセージを編集\",\n    \"文章を変更して保存してね。\",\n    '<label class=\"form-label\" for=\"modalText\">メッセージ<\/label>' +\n    '<textarea id=\"modalText\" rows=\"4\">' +\n    escapeHTML(old) + '<\/textarea>',\n    '<button type=\"button\" class=\"modal-cancel\" data-action=\"closeModal\">キャンセル<\/button>' +\n    '<button type=\"button\" class=\"modal-save\" data-action=\"confirmModal\">保存<\/button>'\n  );\n}\n\nfunction deleteMessage(index) {\n  const key = document.getElementById(\"messageBand\").value;\n\n  if (!settings.messages[key] ||\n      settings.messages[key][index] === undefined) return;\n\n  modalAction = \"confirmDeleteMessage\";\n  modalIndex = index;\n\n  openModal(\n    \"メッセージを削除\",\n    \"このメッセージを削除する？\",\n    \"\",\n    '<button type=\"button\" class=\"modal-cancel\" data-action=\"closeModal\">キャンセル<\/button>' +\n    '<button type=\"button\" class=\"modal-delete\" data-action=\"confirmModal\">削除する<\/button>'\n  );\n}\n\nfunction editShortcut(index) {\n  const item = settings.shortcuts[index];\n  if (!item) return;\n\n  modalAction = \"saveShortcut\";\n  modalIndex = index;\n\n  openModal(\n    \"ショートカットを編集\",\n    \"名前・URL・アイコンを変更できるよ。\",\n    '<label class=\"form-label\" for=\"modalName\">名前<\/label>' +\n    '<input id=\"modalName\" value=\"' + escapeHTML(item.name) + '\">' +\n    '<label class=\"form-label\" for=\"modalURL\">URL<\/label>' +\n    '<input id=\"modalURL\" value=\"' + escapeHTML(item.url) + '\" inputmode=\"url\">' +\n    '<label class=\"form-label\" for=\"modalIcon\">アイコン（絵文字）<\/label>' +\n    '<input id=\"modalIcon\" value=\"' + escapeHTML(item.icon || \"🔗\") + '\" maxlength=\"4\">',\n    '<button type=\"button\" class=\"modal-cancel\" data-action=\"closeModal\">キャンセル<\/button>' +\n    '<button type=\"button\" class=\"modal-save\" data-action=\"confirmModal\">保存<\/button>'\n  );\n}\n\nfunction deleteShortcut(index) {\n  if (!settings.shortcuts[index]) return;\n\n  modalAction = \"confirmDeleteShortcut\";\n  modalIndex = index;\n\n  openModal(\n    \"ショートカットを削除\",\n    \"このショートカットを削除する？\",\n    \"\",\n    '<button type=\"button\" class=\"modal-cancel\" data-action=\"closeModal\">キャンセル<\/button>' +\n    '<button type=\"button\" class=\"modal-delete\" data-action=\"confirmModal\">削除する<\/button>'\n  );\n}\n\nfunction confirmModal() {\n  if (modalAction === \"confirmDeleteTheme\") {\n    settings.themes.splice(modalIndex, 1);\n    closeModal();\n    openPage(\"themeOrder\");\n    saveSettingsOnly();\n    return;\n  }\n\n  if (modalAction === \"saveMessage\") {\n    const key = document.getElementById(\"messageBand\").value;\n    const value = document.getElementById(\"modalText\").value.trim();\n\n    if (!value) {\n      showStatus(\"空欄にはできないよ。削除を使ってね。\");\n      return;\n    }\n\n    settings.messages[key][modalIndex] = value;\n    closeModal();\n    renderMessages();\n    saveSettingsOnly();\n    showStatus(\"メッセージを編集したよ。\");\n    return;\n  }\n\n  if (modalAction === \"confirmDeleteMessage\") {\n    const key = document.getElementById(\"messageBand\").value;\n\n    settings.messages[key].splice(modalIndex, 1);\n    closeModal();\n    renderMessages();\n    saveSettingsOnly();\n    showStatus(\"メッセージを削除したよ。\");\n    return;\n  }\n\n  if (modalAction === \"saveShortcut\") {\n    const name =\n      document.getElementById(\"modalName\").value.trim();\n\n    const url =\n      document.getElementById(\"modalURL\").value.trim();\n\n    const icon =\n      document.getElementById(\"modalIcon\").value.trim() || \"🔗\";\n\n    if (!name || !url) {\n      showStatus(\"名前とURLを入力してね。\");\n      return;\n    }\n\n    if (!validWebURL(url)) {\n      showStatus(\"URLは https:\/\/ または http:\/\/ から入力してね。\");\n      return;\n    }\n\n    const item = settings.shortcuts[modalIndex];\n    if (!item) return;\n\n    settings.shortcuts[modalIndex] = {\n      ...item,\n      name,\n      url,\n      icon\n    };\n\n    closeModal();\n    renderShortcuts();\n    saveSettingsOnly();\n    showStatus(\"ショートカットを編集したよ。\");\n    return;\n  }\n\n  if (modalAction === \"confirmDeleteShortcut\") {\n    settings.shortcuts.splice(modalIndex, 1);\n    closeModal();\n    renderShortcuts();\n    saveSettingsOnly();\n    showStatus(\"ショートカットを削除したよ。\");\n  }\n}\n\n\/\/ Scriptable側へ保存データを渡す\nfunction sendToScriptable() {\n  const payload = {\n    type: \"save\",\n    selected: savedSelected,\n    settings\n  };\n\n  const encoded = encodeURIComponent(JSON.stringify(payload));\n  window.location.href =\n    \"clashsettings:\/\/save?payload=\" + encoded;\n}\n\n\/\/ =====================================================\n\/\/ イベント処理：ボタン操作を一括管理\n\/\/ =====================================================\ndocument.addEventListener(\"click\", event => {\n  const button = event.target.closest(\"button[data-action]\");\n  if (!button) return;\n\n  const action = button.dataset.action;\n  const value = button.dataset.value;\n  const index = Number(button.dataset.index);\n\n  if (action === \"toggleTile\") toggleTile(button.dataset.id);\n  else if (action === \"copyThemes\") {\n    const json = JSON.stringify({themes: settings.themes, tiles: DATA.remoteTiles}, null, 2);\n    window.location.href = \"clashsettings:\/\/copy?payload=\" + encodeURIComponent(json);\n    showStatus(\"コピーしたよ。config.jsonの中身を全部置き換えてね。\");\n  }\n  else if (action === \"toggleImages\") toggleImages(value);\n  else if (action === \"copyImage\") {\n    window.location.href = \"clashsettings:\/\/copy?payload=\" + encodeURIComponent(DATA.images.list[index].url);\n    showStatus(\"URLをコピーしたよ。\");\n  }\n  else if (action === \"useImage\") {\n    document.getElementById(\"themeURL\").value = DATA.images.list[index].url;\n    document.getElementById(\"formImages\").hidden = true;\n    renderPreview();\n  }\n  else if (action === \"newTheme\") editTheme(-1);\n  else if (action === \"themeSource\") {\n    themeSource = value;\n    picked = null;\n    renderThemeOrder();\n  }\n  else if (action === \"orderToggle\") toggleOrder();\n  else if (action === \"orderCancel\") {\n    picked = null;\n    renderThemeOrder();\n  }\n  else if (action === \"themeTap\") tapTheme(index);\n  else if (action === \"editTheme\") editTheme(index);\n  else if (action === \"saveTheme\") saveTheme();\n  else if (action === \"pickTheme\") {\n    readDraft();\n    picking = true;\n    openPage(\"tatari\");\n  }\n  else if (action === \"deleteTheme\") {\n    modalAction = \"confirmDeleteTheme\";\n    modalIndex = index;\n    openModal(\"デザインを削除\", \"このデザインを削除する？\", \"\",\n      '<button type=\"button\" class=\"modal-cancel\" data-action=\"closeModal\">キャンセル<\/button>' +\n      '<button type=\"button\" class=\"modal-delete\" data-action=\"confirmModal\">削除する<\/button>');\n  }\n  else if (action === \"page\") openPage(value);\n  else if (action === \"attributeFilter\") setAttributeFilter(value);\n  else if (action === \"stageFilter\") setStageFilter(value);\n  else if (action === \"zombieFilter\") toggleZombies();\n  else if (action === \"toggleTatari\") toggleTatari(button.dataset.id);\n  else if (action === \"clearTatari\") clearTatari();\n  else if (action === \"saveTatari\") saveTatari();\n  else if (action === \"pageChange\") changePage(Number(value));\n  else if (action === \"addMessage\") addMessage();\n  else if (action === \"editMessage\") editMessage(index);\n  else if (action === \"deleteMessage\") deleteMessage(index);\n  else if (action === \"addShortcut\") addShortcut();\n  else if (action === \"editShortcut\") editShortcut(index);\n  else if (action === \"toggleShortcut\") toggleShortcut(index);\n  else if (action === \"deleteShortcut\") deleteShortcut(index);\n  else if (action === \"closeModal\") closeModal();\n  else if (action === \"confirmModal\") confirmModal();\n});\n\ndocument.getElementById(\"tatariSearch\").addEventListener(\"input\", () => {\n  currentPage = 0;\n  renderTatari();\n});\n\ndocument.getElementById(\"messageBand\").addEventListener(\"change\", () => {\n  renderMessages();\n});\n\ndocument.getElementById(\"modalBackdrop\").addEventListener(\"click\", event => {\n  if (event.target.id === \"modalBackdrop\") closeModal();\n});\n\n\/\/ 初期表示\nrenderSelectedInfo();\n<\/script>\n<\/body>\n<\/html>`;\n}\n\/\/ =====================================================\n\/\/ WebViewを開いて設定を保存\n\/\/ =====================================================\nasync function showSettings() {\n  let tatariList;\n\n  try {\n    tatariList = await getTatariList();\n  } catch (e) {\n    const a = new Alert();\n    a.title = \"図鑑を取得できませんでした\";\n    a.message = String(e);\n    a.addAction(\"OK\");\n    await a.presentAlert();\n    return;\n  }\n\n  await loadRemoteThemes();\n  await loadZombieImages();\n\n  const web = new WebView();\n  const html = makeSettingsHTML(tatariList, await getImages());\n\n  let savedPayload = null;\n\n  web.shouldAllowRequest = request => {\n    try {\n      const url = request.url || \"\";\n\n      if (url.startsWith(\"clashsettings:\/\/copy\")) {\n        Pasteboard.copyString(decodeURIComponent(url.split(\"payload=\")[1] || \"\"));\n        return false;\n      }\n\n      if (url.startsWith(\"clashsettings:\/\/read\")) {\n        markNewsRead([decodeURIComponent(url.split(\"id=\")[1] || \"\")]);\n        return false;\n      }\n\n      if (url.startsWith(\"clashsettings:\/\/save\")) {\n        const query = url.split(\"?\")[1] || \"\";\n        const params = {};\n\n        for (const part of query.split(\"&\")) {\n          const pair = part.split(\"=\");\n          params[pair[0]] = pair.slice(1).join(\"=\");\n        }\n\n        if (params.payload) {\n          savedPayload = JSON.parse(\n            decodeURIComponent(params.payload)\n          );\n        }\n\n        return false;\n      }\n    } catch (e) {\n      console.log(\"設定受信エラー: \" + e);\n    }\n\n    return true;\n  };\n\n  await web.loadHTML(html);\n  await web.present(true);\n\n  \/\/ WebViewを閉じた後、最後に受信したデータを保存\n  if (savedPayload) {\n    if (Array.isArray(savedPayload.selected)) {\n      saveSelected(savedPayload.selected);\n    }\n\n    if (savedPayload.settings) {\n      saveSettings(savedPayload.settings);\n    }\n\n  }\n}\n\n\/\/ =====================================================\n\/\/ 画面を閉じたあと、Scriptableも閉じる\n\/\/ =====================================================\nfunction closeApp() {\n  if (typeof App.close === \"function\") App.close();\n}\n\n\/\/ =====================================================\n\/\/ ショートカット表示\n\/\/ =====================================================\nfunction addLinks(widget) {\n  const outerRow = widget.addStack();\n  outerRow.layoutHorizontally();\n  outerRow.centerAlignContent();\n  outerRow.addSpacer();\n\n  const row = outerRow.addStack();\n  row.layoutHorizontally();\n  row.centerAlignContent();\n  row.size = new Size(CW, Y(31));\n\n  USER_SETTINGS = loadSettings();\n\n  const shortcuts = (USER_SETTINGS.shortcuts || [])\n    .filter(x => x.visible)\n    .slice(0, 3);\n\n  const links = [\n    [\"設定\", \"settings\"],\n    [\"更新\", \"refresh\"],\n    ...shortcuts.map(x => [\n      x.name,\n      x.url\n    ])\n  ];\n\n  while (links.length < 5) {\n    links.push([\"未設定\", null]);\n  }\n\n  for (let i = 0; i < 5; i++) {\n    const labelText = links[i][0];\n    const destination = links[i][1];\n\n    const frame = row.addStack();\n    frame.layoutVertically();\n    frame.backgroundColor = new Color(T.border);\n    frame.cornerRadius = 9;\n    frame.setPadding(1, 1, 1, 1);\n    frame.size = new Size(LINK_W, Y(31));\n\n    const item = frame.addStack();\n    item.layoutHorizontally();\n    item.centerAlignContent();\n    item.backgroundColor = new Color(T.cards[1][0]);\n    item.cornerRadius = 9;\n    item.setPadding(3, 2, 3, 2);\n    item.size = new Size(LINK_W - 2, Y(29));\n\n    item.addSpacer();\n\n    const label = item.addText(labelText);\n    label.font = Font.blackRoundedSystemFont(F(8));\n    label.textColor = new Color(T.text);\n    label.centerAlignText();\n    label.lineLimit = 1;\n    label.minimumScaleFactor = 0.45;\n\n    item.addSpacer();\n\n    if (destination === \"settings\") {\n      item.url =\n        URLScheme.forRunningScript() + \"?mode=settings\";\n\n    } else if (destination === \"refresh\") {\n      \/\/ setActionに対応した実行環境では、\n      \/\/ Scriptableの画面を開かずに更新処理を呼び出す。\n      if (typeof item.setAction === \"function\") {\n        item.setAction(\"更新\", { id: \"refresh\" });\n      } else {\n        \/\/ 通常のScriptableではURLSchemeで更新処理を起動する。\n        item.url =\n          URLScheme.forRunningScript() + \"?mode=refresh\";\n      }\n\n    } else if (destination) {\n      item.url = destination;\n    }\n\n    if (i < 4) row.addSpacer();\n  }\n\n  outerRow.addSpacer();\n}\n\n\/\/ =====================================================\n\/\/ ウィジェット本体\n\/\/ =====================================================\nasync function createWidget() {\n  \/\/ 抽選結果を一度だけ作り、その4体に合わせて全体テーマを決定する。\n  const pick = await getPick();\n  await loadRemoteThemes();\n  pick.custom = findCustomTheme(pick.four);\n  T = pick.custom\n    ? buildCustomTheme(pick.custom)\n    : getThemeForFour(pick.four);\n\n  const w = new ListWidget();\n\n  w.setPadding(Y(4), X(8), Y(5), X(8));\n  w.backgroundGradient = gradient(T.widget);\n  w.spacing = Y(8);\n\n  const header = w.addStack();\n  header.layoutHorizontally();\n  header.centerAlignContent();\n\n  const alert = getHeaderAlert();\n\n  const title = header.addText(\n    alert\n      ? \"    \" + alert.text + \" \" + alert.remaining\n      : \"      Clash Of Critters🎄\"\n  );\n\n  title.font = Font.blackRoundedSystemFont(\n    F(alert ? 25 : 40)\n  );\n\n  title.textColor = new Color(\n    alert ? \"#E65B28\" : T.text\n  );\n\n  title.lineLimit = 1;\n  title.minimumScaleFactor = 0.4;\n\n  header.addSpacer();\n\n  let unread = false;\n  try {\n    unread = syncNews().items.some(x => !x.read);\n  } catch (e) {\n    console.log(\"お知らせエラー: \" + e);\n  }\n\n  if (unread) {\n    const badge = header.addStack();\n    badge.backgroundColor = new Color(\"#E65B28\");\n    badge.cornerRadius = 7;\n    badge.setPadding(2, 5, 2, 5);\n    badge.url = URLScheme.forRunningScript() + \"?mode=news\";\n\n    const text = badge.addText(\"お知らせ\");\n    text.font = Font.blackRoundedSystemFont(F(9));\n    text.textColor = new Color(\"#FFFFFF\");\n    text.lineLimit = 1;\n\n    header.addSpacer(5);\n  }\n\n  const date = header.addText(fmtDate());\n  date.font = Font.blackRoundedSystemFont(F(10));\n  date.textColor = new Color(T.sub);\n  date.rightAlignText();\n\n  try {\n    await addTatariArea(w, pick);\n  } catch (e) {\n    const error = w.addText(\n      \"タタリ画像を取得できませんでした\"\n    );\n\n    error.font = Font.regularRoundedSystemFont(9);\n    error.textColor = new Color(T.text);\n\n    console.log(\"タタリ取得エラー: \" + e);\n  }\n\n  await addTiles(w);\n  addLinks(w);\n\n  const footer = w.addText(\n    \"monsaba.com  |  \" + T.name\n  );\n\n  footer.font = Font.regularRoundedSystemFont(F(7));\n  footer.textColor = new Color(T.sub);\n  footer.centerAlignText();\n\n  \/\/ 15分ごとの自動更新\n  w.refreshAfterDate = new Date(\n    Date.now() + 15 * 60 * 1000\n  );\n\n  return w;\n}\n\n\/\/ =====================================================\n\/\/ 実行\n\/\/ =====================================================\ntry {\n  const query = args.queryParameters || {};\n  const mode = query.mode || \"\";\n  const actionId = query.id || \"\";\n\n  if (mode === \"settings\") {\n    await showSettings();\n\n    \/\/ 閉じたあと新しい設定でウィジェットを作り直す\n    \/\/ (ホーム画面に反映するタイミングはiOS次第)\n    try {\n      Script.setWidget(await createWidget());\n    } catch (e) {\n      console.log(\"更新エラー: \" + e);\n    }\n\n    Script.complete();\n    closeApp();\n\n  } else if (mode === \"news\") {\n    await showUnreadNews();\n\n    \/\/ 閉じたあと[お知らせ]を消した状態で作り直す\n    Script.setWidget(await createWidget());\n    Script.complete();\n    closeApp();\n\n  } else if (\n    mode === \"refresh\" ||\n    actionId === \"refresh\"\n  ) {\n    \/\/ 更新処理では大きなプレビュー画面を開かない\n    const w = await createWidget();\n    Script.setWidget(w);\n    Script.complete();\n\n  } else {\n    const w = await createWidget();\n\n    Script.setWidget(w);\n\n    if (config.runsInWidget) {\n      \/\/ ホーム画面ウィジェットとして表示\n    } else {\n      await w.presentLarge();\n    }\n\n    Script.complete();\n    if (!config.runsInWidget) closeApp();\n  }\n\n} catch (e) {\n  console.log(\"実行エラー: \" + e);\n\n  const a = new Alert();\n  a.title = \"エラー\";\n  a.message = String(e);\n  a.addAction(\"OK\");\n  await a.presentAlert();\n\n  Script.complete();\n}\n  ",
-  "share_sheet_inputs" : [
+// Variables used by Scriptable.
+// These must be at the very top of the file. Do not edit.
+// icon-color: gray; icon-glyph: sf:wand.and.stars;
+// Variables used by Scriptable.
+// These must be at the very top of the file. Do not edit.
+// icon-color: brown; icon-glyph: sf:wand.and.stars;
+// Variables used by Scriptable.
+// These must be at the very top of the file. Do not edit.
+// icon-color: light-gray; icon-glyph: sf:wand.and.stars;
+// Variables used by Scriptable.
+// These must be at the very top of the file. Do not edit.
+// icon-color: brown; icon-glyph: sf:wand.and.stars;
+// Variables used by Scriptable.
+// These must be at the very top of the file. Do not edit.
+// icon-color: deep-blue; icon-glyph: sf:wand.and.stars;
+// Variables used by Scriptable.
+// These must be at the very top of the file. Do not edit.
+// icon-color: green; icon-glyph: sf:leaf.fill;
+// Variables used by Scriptable.
+// These must be at the very top of the file. Do not edit.
+// icon-color: deep-blue; icon-glyph: sf:wand.and.stars;
+// Variables used by Scriptable.
+// These must be at the very top of the file. Do not edit.
+// icon-color: deep-green; icon-glyph: sf:wand.and.stars;
+// Variables used by Scriptable.
+// These must be at the very top of the file. Do not edit.
+// icon-color: light-gray; icon-glyph: sf:wand.and.stars;
+// Variables used by Scriptable.
+// These must be at the very top of the file. Do not edit.
+// icon-color: red; icon-glyph: sf:wand.and.stars;
+// Variables used by Scriptable.
+// These must be at the very top of the file. Do not edit.
+// icon-color: brown; icon-glyph: sf:wand.and.stars;
+// Variables used by Scriptable.
+// These must be at the very top of the file. Do not edit.
+// icon-color: gray; icon-glyph: sf:wand.and.stars;
 
-  ]
+// =====================================================
+// Clash Of Critters v2.1.0
+// =====================================================
+
+// ★GitHubのconfig.jsonで「Raw」を押して開いたURLをここに貼る(空欄なら配信なし)
+const CONFIG_URL = "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/config.json";
+
+const SITE = "https://monsaba.com";
+const HOME = SITE + "/";
+const ZUKAN = SITE + "/wiki/zukan";
+const TOOLS = SITE + "/tools/";
+const GUIDE = SITE + "/wiki/";
+const EVENTS = SITE + "/wiki/guide";
+const CALCULATOR = SITE + "/tools/pinball-planner";
+
+// =====================================================
+// 時間帯・日時テスト設定
+// =====================================================
+const TEST_TIME_BAND = null;// morning / day / evening / night / midnight
+const TEST_DATE = null;           // 例: "2026-12-20"
+const TEST_CLOCK_TIME = null;   // null = 実際の時刻
+
+function getTestNow() {
+  const now = new Date();
+
+  if (TEST_DATE) {
+    const [y, m, d] = TEST_DATE.split("-").map(Number);
+    now.setFullYear(y, m - 1, d);
+  }
+
+  if (TEST_CLOCK_TIME) {
+    const [h, m] = TEST_CLOCK_TIME.split(":").map(Number);
+    now.setHours(h, m, 0, 0);
+  }
+
+  return now;
 }
+
+function getThemeHour() {
+  if (TEST_TIME_BAND === "morning") return 7;
+  if (TEST_TIME_BAND === "day") return 12;
+  if (TEST_TIME_BAND === "evening") return 17;
+  if (TEST_TIME_BAND === "night") return 21;
+  if (TEST_TIME_BAND === "midnight") return 3;
+  return getTestNow().getHours();
+}
+
+// =====================================================
+// ウィジェットサイズ
+// =====================================================
+const FORCE_WIDGET_SIZE = null;
+const REF_W = 375;
+const REF_H = 400;
+const IPAD_W = 362;
+const IPAD_H = 342;
+
+function getWidgetSize() {
+  if (FORCE_WIDGET_SIZE) return FORCE_WIDGET_SIZE;
+  if (!Device.isPad()) return { w: REF_W, h: REF_H };
+  return { w: IPAD_W, h: IPAD_H };
+}
+
+const WS = getWidgetSize();
+const SX = WS.w / REF_W;
+const SY = WS.h / REF_H;
+const SF = Math.min(SX, SY);
+const X = n => Math.round(n * SX);
+const Y = n => Math.round(n * SY);
+const F = n => Math.max(5, Math.round(n * SF * 10) / 10);
+
+const CW = X(334);
+const TILE_W = X(106);
+const LINK_W = X(54);
+
+// =====================================================
+// 画像URL
+// =====================================================
+const ZOMBIE_RUSH_IMAGE_URL =
+  "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/023C97CD-6D6C-40E9-9491-3AFAC2071C47.png";
+
+const BUFF_IMAGE_URL =
+  "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/IMG_5760.png";
+
+const TATARI_BACKGROUND_URLS = {
+  morning: "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/IMG_5776.png",
+  day: "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/IMG_5779.png",
+  evening: "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/IMG_5780.png",
+  night: "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/IMG_5775.png",
+  midnight: "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/IMG_5781.jpeg"
+};
+
+// =====================================================
+// ファイル管理
+// =====================================================
+const fm = FileManager.local();
+const DOCS = fm.documentsDirectory();
+
+const CACHE = fm.joinPath(DOCS, "TatariCache");
+const BG = fm.joinPath(DOCS, "TatariBackgrounds");
+
+const SETTINGS_PATH = fm.joinPath(DOCS, "TatariSettings.json");
+const SELECTED_PATH = fm.joinPath(DOCS, "TatariSelected.json");
+const PICK_PATH = fm.joinPath(DOCS, "TatariPick.json");
+
+if (!fm.fileExists(CACHE)) fm.createDirectory(CACHE);
+if (!fm.fileExists(BG)) fm.createDirectory(BG);
+
+// =====================================================
+// 初期メッセージ
+// =====================================================
+const DEFAULT_MESSAGES = {
+  morning: [
+    "おはよう！今日も頑張ろう！",
+    "朝ごはんは食べた？",
+    "今日もいいことあるかな？",
+    "新しい一日の始まりだ！",
+    "朝の空気って気持ちいいね！"
+  ],
+  day: [
+    "お昼休みだ〜！",
+    "ちょっとひと休み♪",
+    "おいしいもの食べたいな！",
+    "午後も頑張ろう！",
+    "今日は何して遊ぶ？"
+  ],
+  evening: [
+    "今日もお疲れさま！",
+    "夕焼けがきれいだね",
+    "そろそろキャンプの時間！",
+    "のんびり過ごそう♪",
+    "今日も一日ありがとう！"
+  ],
+  night: [
+    "今夜も楽しもう！",
+    "みんなでキャンプ！",
+    "夜はこれからだよ！",
+    "焚き火を囲もう♪",
+    "今日の冒険はどうだった？"
+  ],
+  midnight: [
+    "そろそろ寝る時間だよ",
+    "いい夢を見てね♪",
+    "夜更かししすぎないでね",
+    "静かな夜だね……",
+    "明日も一緒に遊ぼうね！"
+  ]
+};
+
+// =====================================================
+// 初期ショートカット
+// =====================================================
+const SHORTCUT_OPTIONS = {
+  "図鑑": ZUKAN,
+  "ツール": TOOLS,
+  "攻略": GUIDE,
+  "イベント": EVENTS,
+  "計算": CALCULATOR
+};
+
+function makeDefaultShortcuts() {
+  return [
+    {
+      id: "builtin-zukan",
+      name: "図鑑",
+      url: ZUKAN,
+      icon: "📖",
+      visible: true
+    },
+    {
+      id: "builtin-tools",
+      name: "ツール",
+      url: TOOLS,
+      icon: "🧰",
+      visible: true
+    },
+    {
+      id: "builtin-guide",
+      name: "攻略",
+      url: GUIDE,
+      icon: "🗺️",
+      visible: true
+    },
+    {
+      id: "builtin-events",
+      name: "イベント",
+      url: EVENTS,
+      icon: "📅",
+      visible: false
+    },
+    {
+      id: "builtin-calculator",
+      name: "計算",
+      url: CALCULATOR,
+      icon: "🧮",
+      visible: false
+    }
+  ];
+}
+
+// =====================================================
+// 背景設定
+// =====================================================
+const ATTRIBUTE_BACKGROUND_URLS = {
+  "火": {
+    morning: "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/09659CF9-490C-4F19-ADA6-1C4D6763D5EA.jpeg",
+    day: "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/3703E71C-2DCC-4F74-AE99-E9F9AFEDA380.jpeg",
+    evening: "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/C80EB9A6-0146-40AF-8B4A-97710B703558.jpeg",
+    night: "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/683479ED-C3EA-4B11-9F00-E153A11F9358.jpeg",
+    midnight: "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/85B55046-7A23-489B-9CA2-069931663A8E.jpeg"
+  },
+  "水": {
+    morning: "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/95F0AA1B-DA75-4BA2-9664-444BEA5C548F.jpeg",
+    day: "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/5A80778A-0F95-47AA-AAD0-749B62871A89.jpeg",
+    evening: "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/2EAB8165-D430-4743-B3E7-259676D1B265.jpeg",
+    night: "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/52CC8050-36DC-4024-8B2E-F733116710C5.jpeg",
+    midnight: "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/91B4414C-7F3D-449C-BA2C-C7436985293A.jpeg"
+  },
+  "草": {
+    morning: "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/392DBD16-C897-45EB-B609-1A0E86854186.jpeg",
+    day: "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/0C09C9A1-D529-4D14-85BA-35BE2890D280.jpeg",
+    evening: "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/99575FF6-C0AC-4DB2-9542-8B6127ED7034.jpeg",
+    night: "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/EED8D4FE-76E0-4C3D-8AA2-2698C9AAFC4A.jpeg",
+    midnight: "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/146ED54A-901B-4141-A49E-50BBD76F4B93.jpeg"
+  },
+  "岩": {
+    morning: "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/AA9337B6-4F55-4F1D-8BF3-1B7C575B0564.jpeg",
+    day: "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/7B207C36-7F2A-40EC-BA06-3B690420E138.jpeg",
+    evening: "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/B2A8206E-15B2-44A8-BE19-A05FBCA87EC0.jpeg",
+    night: "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/C9676A94-BC21-4C1F-ABB6-98EE1C13D2C9.jpeg",
+    midnight: "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/0F30416A-58A2-4C8E-9021-9C71830CA7D7.jpeg"
+  },
+  "雷": {
+    morning: "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/C3B96762-34F2-439E-8BBA-6FCE74F7EFA5.jpeg",
+    day: "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/0BEAF308-4DD8-4017-8009-94FCE69B1AEE.jpeg",
+    evening: "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/FED4473A-A056-4AE3-9A7A-0D4D99BA8EF3.jpeg",
+    night: "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/7D12A05D-3435-4E90-AD14-2D3C2EB4B369.jpeg",
+    midnight: "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/BAF7DA71-4A2C-4577-BFFA-0F1444348148.jpeg"
+  }
+};
+
+const ATTRIBUTE_THEME_NAMES = {
+  "火": "灼熱の溶岩湖",
+  "水": "潮騒のビーチ",
+  "草": "木漏れ日草原",
+  "岩": "琥珀色の荒野",
+  "雷": "陽だまり雲海"
+};
+
+// =====================================================
+// 共通データ処理
+// =====================================================
+function cloneObject(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
+function normalizeMessages(raw) {
+  const result = {};
+
+  for (const key of Object.keys(DEFAULT_MESSAGES)) {
+    result[key] =
+      Array.isArray(raw?.[key])
+        ? raw[key].filter(x => typeof x === "string")
+        : cloneObject(DEFAULT_MESSAGES[key]);
+  }
+
+  return result;
+}
+
+function normalizeShortcuts(raw) {
+  const defaults = makeDefaultShortcuts();
+
+  if (!Array.isArray(raw)) return defaults;
+
+  if (raw.every(x => typeof x === "string")) {
+    const converted = raw
+      .map(name => {
+        const url = SHORTCUT_OPTIONS[name];
+        if (!url) return null;
+
+        const base = defaults.find(x => x.name === name);
+
+        return {
+          id: base ? base.id : "legacy-" + name,
+          name,
+          url,
+          icon: base ? base.icon : "🔗",
+          visible: true
+        };
+      })
+      .filter(Boolean);
+
+    for (const item of defaults) {
+      if (!converted.some(x => x.url === item.url)) {
+        converted.push({ ...item, visible: false });
+      }
+    }
+
+    return converted;
+  }
+
+  return raw
+    .filter(x => x && typeof x === "object")
+    .map((x, i) => ({
+      id: String(x.id || ("shortcut-" + i)),
+      name: String(x.name || "ショートカット"),
+      url: String(x.url || SITE),
+      icon: String(x.icon || "🔗"),
+      visible: !!x.visible
+    }));
+}
+
+// =====================================================
+// 追加デザイン
+// =====================================================
+function normalizeThemes(raw) {
+  if (!Array.isArray(raw)) return [];
+  const hex = (c, d) => /^#[0-9a-f]{6}$/i.test(c) ? c : d;
+
+  return raw.filter(x => x && typeof x === "object").map((x, i) => ({
+    id: String(x.id || "theme-" + i),
+    name: String(x.name || "追加デザイン"),
+    color1: hex(x.color1, "#d5f0f1"),
+    color2: hex(x.color2, hex(x.color1, "#cde8d7")),
+    imageURL: String(x.imageURL || "").trim(),
+    tatari: Array.isArray(x.tatari) ? x.tatari.map(String) : [],
+    // 反映する体数(例: [1, 2])。空なら「選んだ数と4の小さい方」
+    counts: Array.isArray(x.counts)
+      ? [...new Set(x.counts.map(Number))].filter(n => [1, 2, 3, 4].includes(n))
+      : []
+  }));
+}
+
+// 配信デザイン(取得できなければ前回の内容を使う)
+let REMOTE_THEMES = [];
+let REMOTE_TILES = [];
+
+function customTiles(raw) {
+  return (Array.isArray(raw) ? raw : [])
+    .filter(x => x && ["cycle", "countdown", "text"].includes(x.type))
+    .map((x, i) => ({ ...x, id: String(x.id || "tile-" + i) }));
+}
+
+async function loadRemoteThemes() {
+  if (!CONFIG_URL) return;
+  const path = fm.joinPath(CACHE, "config.json");
+
+  try {
+    const text = await getPage(CONFIG_URL);
+    const data = JSON.parse(text);
+    if (!Array.isArray(data.themes)) throw new Error("themesがありません");
+    REMOTE_THEMES = normalizeThemes(data.themes);
+    REMOTE_TILES = customTiles(data.tiles);
+    fm.writeString(path, text);
+  } catch (e) {
+    console.log("配信デザインの取得失敗: " + e);
+    if (fm.fileExists(path)) {
+      const saved = JSON.parse(fm.readString(path));
+      REMOTE_THEMES = normalizeThemes(saved.themes);
+      REMOTE_TILES = customTiles(saved.tiles);
+    }
+  }
+}
+
+// 4体のうち条件のタタリが出た数が、選んだ体数に含まれれば反映
+// 優先順: 使用者のデザイン → GitHubのデザイン(なければ属性・通常)
+// 使用者のデザインもGitHubのデザインも、一覧で上にあるものを優先
+function findCustomTheme(four) {
+  const hits = t => four.filter(f =>
+    t.tatari.includes(f.id + "?") ||
+    t.tatari.includes(f.id + (f.shiny ? "*" : ""))
+  ).length;
+
+  const counts = t => {
+    const max = Math.min(t.tatari.length, 4);
+    const valid = (t.counts || []).filter(n => n <= max);
+    return valid.length ? valid : [max];
+  };
+
+  const matches = t => t.tatari.length && counts(t).includes(hits(t));
+  const local = USER_SETTINGS.themes || [];
+  const remote = REMOTE_THEMES.filter(r => !local.some(l => l.id === r.id));
+
+  return local.find(matches) || remote.find(matches) || null;
+}
+
+function mixColor(a, b, rate) {
+  const part = (c, i) => parseInt(c.slice(i, i + 2), 16);
+
+  return "#" + [1, 3, 5].map(i =>
+    Math.round(part(a, i) * (1 - rate) + part(b, i) * rate)
+      .toString(16).padStart(2, "0")
+  ).join("");
+}
+
+// 背景色の明るさから文字やカードの色を自動で決める
+function buildCustomTheme(c) {
+  const mid = mixColor(c.color1, c.color2, 0.5);
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(mid.slice(i, i + 2), 16));
+  const dark = r * 0.299 + g * 0.587 + b * 0.114 < 140;
+  const base = dark ? "#000000" : "#ffffff";
+  const card = [
+    mixColor(c.color1, base, 0.35),
+    mixColor(c.color2, base, 0.35)
+  ];
+
+  return {
+    name: c.name,
+    campName: c.name,
+    text: dark ? "#FFFFFF" : "#30344D",
+    sub: dark ? "#E0E0F0" : "#555A70",
+    border: mixColor(mid, dark ? "#ffffff" : "#000000", 0.3),
+    badge: mixColor(mid, "#000000", 0.35),
+    widget: [c.color1, c.color2],
+    cards: [card, card, card, card, card, card]
+  };
+}
+
+// 選んだタイルのid(最大6個)
+const TILE_TYPES = ["main", "paid", "rush", "buff", "boss", "next"];
+
+function normalizeTiles(raw) {
+  if (!Array.isArray(raw)) return TILE_TYPES.slice();
+  return [...new Set(raw.map(String))].slice(0, 6);
+}
+
+function loadSettings() {
+  try {
+    if (fm.fileExists(SETTINGS_PATH)) {
+      const saved = JSON.parse(fm.readString(SETTINGS_PATH));
+
+      return {
+        messages: normalizeMessages(saved.messages),
+        shortcuts: normalizeShortcuts(saved.shortcuts),
+        themes: normalizeThemes(saved.themes),
+        tiles: normalizeTiles(saved.tiles)
+      };
+    }
+  } catch (e) {
+    console.log("設定読み込みエラー: " + e);
+  }
+
+  return {
+    messages: cloneObject(DEFAULT_MESSAGES),
+    shortcuts: makeDefaultShortcuts(),
+    themes: [],
+    tiles: normalizeTiles()
+  };
+}
+
+function saveSettings(settings) {
+  const safe = {
+    messages: normalizeMessages(settings.messages),
+    shortcuts: normalizeShortcuts(settings.shortcuts),
+    themes: normalizeThemes(settings.themes),
+    tiles: normalizeTiles(settings.tiles)
+  };
+
+  fm.writeString(SETTINGS_PATH, JSON.stringify(safe));
+  USER_SETTINGS = safe;
+}
+
+function loadSelected() {
+  try {
+    if (!fm.fileExists(SELECTED_PATH)) return [];
+
+    const data = JSON.parse(fm.readString(SELECTED_PATH));
+    return Array.isArray(data) ? data.slice(0, 4) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveSelected(ids) {
+  fm.writeString(
+    SELECTED_PATH,
+    JSON.stringify(ids.slice(0, 4))
+  );
+}
+
+let USER_SETTINGS = loadSettings();
+
+// =====================================================
+// 時間帯別テーマ
+// =====================================================
+function getTheme() {
+  const h = getThemeHour();
+
+  if (h >= 6 && h < 10) return {
+    name: "朝",
+    campName: "☕️ 朝のキャンプ",
+    text: "#493C52",
+    sub: "#66566B",
+    border: "#F2B9A6",
+    badge: "#D9AFAF",
+    widget: ["#FCE5D6", "#E8DDF5"],
+    cards: [
+      ["#FFF2E6", "#F7D8D2"], ["#F8E9F4", "#E8DDF5"],
+      ["#FFF0D8", "#F5D8C7"], ["#EDE5F8", "#F8E2E8"],
+      ["#E4F3F2", "#CDE8E5"], ["#FCE9D8", "#F2D0B8"]
+    ]
+  };
+
+  if (h >= 10 && h < 16) return {
+    name: "昼",
+    campName: "🍽 昼のキャンプ",
+    text: "#263F4C",
+    sub: "#526C73",
+    border: "#9DD8D0",
+    badge: "#83BDB5",
+    widget: ["#D5F0F1", "#CDE8D7"],
+    cards: [
+      ["#E5F7F8", "#CDEBEA"], ["#E4F5E9", "#CBE7D6"],
+      ["#E4EFFB", "#D4E9F0"], ["#E7F4E8", "#D6EADB"],
+      ["#F9EBD8", "#F0D9B9"], ["#F2E4F6", "#E2D2ED"]
+    ]
+  };
+
+  if (h >= 16 && h < 19) return {
+    name: "夕",
+    campName: "🏕 夕のキャンプ",
+    text: "#513B4B",
+    sub: "#765766",
+    border: "#E9A18F",
+    badge: "#C98572",
+    widget: ["#F5C7A8", "#D9B9DC"],
+    cards: [
+      ["#FFE0C8", "#F3C2B5"], ["#F6D7DC", "#DCC6E8"],
+      ["#FFE1C2", "#E9C5D5"], ["#E8D4ED", "#F5C9BC"],
+      ["#D9E9E7", "#C5DCD9"], ["#F6E1C9", "#EAC8B9"]
+    ]
+  };
+
+  if (h >= 19 && h < 24) return {
+    name: "夜",
+    campName: "🎉 夜のキャンプ",
+    text: "#FFFFFF",
+    sub: "#D9D7F0",
+    border: "#887DC5",
+    badge: "#514477",
+    widget: ["#20264D", "#392C60"],
+    cards: [
+      ["#343B70", "#514477"], ["#3A416F", "#51416C"],
+      ["#354C70", "#493D69"], ["#493D70", "#653E69"],
+      ["#31565C", "#3E6468"], ["#62445D", "#754B62"]
+    ]
+  };
+
+  return {
+    name: "深夜",
+    campName: "💤 深夜のキャンプ",
+    text: "#E8ECFF",
+    sub: "#AEBBE8",
+    border: "#53649B",
+    badge: "#29345F",
+    widget: ["#0B1028", "#171D3D"],
+    cards: [
+      ["#202B50", "#29345F"], ["#252B4D", "#34345E"],
+      ["#1D3652", "#294365"], ["#30294F", "#44335F"],
+      ["#1C414B", "#28535A"], ["#40304F", "#55375E"]
+    ]
+  };
+}
+
+const ATTRIBUTE_PALETTES = {
+  "火": {
+    morning: { text: "#56352F", sub: "#795044", border: "#D98B62", widget: ["#F8D9B8", "#F4B982"], badge: "#D98759", cards: [["#FFE8D0","#F7CBA7"], ["#F9DCC7","#EFB89B"], ["#FFF0D5","#F4D0A0"], ["#F5D9C2","#E9B18C"], ["#F8E4D4","#E8C0A5"], ["#FCEBD9","#F1C7A1"]] },
+    day: { text: "#4D3028", sub: "#765043", border: "#D47B42", widget: ["#F6D0A0", "#EBA45F"], badge: "#C96D36", cards: [["#FFE5BD","#F7BC7C"], ["#F9D5A6","#EFA66C"], ["#FFF0D0","#F3C58D"], ["#F6D9B5","#E9A978"], ["#F9E1C1","#E9B98A"], ["#FBEAD0","#E8B17A"]] },
+    evening: { text: "#4B2E2B", sub: "#76504A", border: "#C86D4E", widget: ["#EFC1A5", "#D98461"], badge: "#B85B45", cards: [["#F9D0B5","#E9A07D"], ["#F4C1B1","#D98270"], ["#FBE0BD","#E9A66F"], ["#EBC0B1","#D98C83"], ["#F2D5C2","#DFA58C"], ["#F6D7B8","#D98B61"]] },
+    night: { text: "#FFF0E5", sub: "#E9B9A3", border: "#A94E3F", widget: ["#482A32", "#67313A"], badge: "#9B4B3B", cards: [["#754047","#9B5144"], ["#653A45","#8A4B4B"], ["#744334","#A45A3E"], ["#583747","#82455A"], ["#4A5554","#55766B"], ["#75433B","#A65A43"]] },
+    midnight: { text: "#F4E8E3", sub: "#C9A9A3", border: "#744B50", widget: ["#201D2D", "#392635"], badge: "#684047", cards: [["#352A3B","#59404A"], ["#3C2B3B","#64404A"], ["#45313A","#70483F"], ["#302B43","#51405A"], ["#263D42","#3C5B58"], ["#4C303A","#75434A"]] }
+  },
+  "水": {
+    morning: { text: "#294B5A", sub: "#557C86", border: "#83B9C2", widget: ["#D7F0F0", "#8FCBD0"], badge: "#5D9EAC", cards: [["#E4F7F5","#B9E2E2"], ["#D9F0F4","#A9D7E2"], ["#E9F5F7","#C2E2EA"], ["#D7ECEB","#A9D4D5"], ["#E4F4EF","#B9DED3"], ["#E5F0F8","#B8D4E8"]] },
+    day: { text: "#214653", sub: "#4B7180", border: "#56A8B5", widget: ["#BDE8E8", "#61B9C3"], badge: "#398B9C", cards: [["#D7F5F2","#A3DCD9"], ["#D2EFF5","#9DD2E2"], ["#E1F4F8","#B6DDE8"], ["#D4F0E8","#A6D8C9"], ["#E4F2F2","#BBDDDD"], ["#D9EAF4","#AFCFE4"]] },
+    evening: { text: "#344B5B", sub: "#617D89", border: "#699AA5", widget: ["#C6DDE2", "#7EADB8"], badge: "#527E91", cards: [["#DCECF0","#B1D0D9"], ["#D8E7F1","#B1C9DD"], ["#E7E9F1","#C9CDE0"], ["#D4E8E8","#A9D0D0"], ["#DCEDE7","#B7D8CD"], ["#E5E5F0","#C5C7DE"]] },
+    night: { text: "#EAF5FA", sub: "#B8D5E5", border: "#4D7898", widget: ["#1C344C", "#294E69"], badge: "#477E99", cards: [["#294B63","#3D7185"], ["#263F5C","#3E6480"], ["#2D526B","#4B8092"], ["#343F66","#4E5E83"], ["#245B60","#397C7B"], ["#3B4F72","#5B7190"]] },
+    midnight: { text: "#E3F0F8", sub: "#A9C8DF", border: "#355C7A", widget: ["#101D34", "#1D3550"], badge: "#345D78", cards: [["#1A304A","#294C66"], ["#1B3651","#2D5A72"], ["#203B55","#365E76"], ["#282D50","#3C416B"], ["#19434B","#28616A"], ["#303A5A","#4B5878"]] }
+  },
+  "草": {
+    morning: { text: "#35513A", sub: "#64815C", border: "#9DBB78", widget: ["#E7F0C9", "#B8D49A"], badge: "#7EAA70", cards: [["#F0F5D9","#D4E5B5"], ["#E4F1D5","#C1DFAE"], ["#F6F0D4","#E3D9A8"], ["#E1EEDB","#BFD8B9"], ["#E3F2E8","#B9DED0"], ["#F2EBD5","#DCCB9E"]] },
+    day: { text: "#284A36", sub: "#55785A", border: "#77A96E", widget: ["#CFE9B9", "#8FBE7D"], badge: "#5C965F", cards: [["#DDF1C8","#B6D99B"], ["#D1EBCB","#A9D5A8"], ["#EEF0C8","#D7D99C"], ["#D3E9D7","#A9D0B2"], ["#D4EFE3","#A8D8C6"], ["#E8EACB","#C9D19B"]] },
+    evening: { text: "#3F4D3D", sub: "#71805D", border: "#A2A66A", widget: ["#E3D9B2", "#B8B47C"], badge: "#8C9564", cards: [["#F0E4C5","#D8C99A"], ["#E7D9B9","#C9C39A"], ["#F3E2B7","#D9B77D"], ["#D9DDBF","#B9C49B"], ["#D5E5D3","#B0CEB8"], ["#EAD9C1","#D1B28E"]] },
+    night: { text: "#EDF3D9", sub: "#B8C9A6", border: "#617C5A", widget: ["#1C342B", "#2B4B37"], badge: "#4D704B", cards: [["#2B4935","#41654A"], ["#304E3C","#4C7253"], ["#3F4E35","#65704A"], ["#293F3B","#41635A"], ["#244B4B","#36706B"], ["#4B4B35","#6D6948"]] },
+    midnight: { text: "#E6F0E0", sub: "#AFC6B0", border: "#48664F", widget: ["#14251F", "#20382B"], badge: "#3D614A", cards: [["#20372C","#315340"], ["#263E31","#3C6149"], ["#394331","#596344"], ["#243B39","#385B53"], ["#1F4543","#30645E"], ["#3A4433","#59684A"]] }
+  },
+  "岩": {
+    morning: { text: "#594634", sub: "#816B4E", border: "#C1A16D", widget: ["#F1E1BF", "#D6B77D"], badge: "#A98853", cards: [["#F8EACD","#E5D0A2"], ["#F0DFC0","#D9C094"], ["#F7E7C6","#E7C68C"], ["#E9DFC9","#D1C2A1"], ["#E5E8D7","#C8D2B4"], ["#F4E2C6","#DCC09A"]] },
+    day: { text: "#4C3D2D", sub: "#78634A", border: "#AE8C54", widget: ["#E8D4A5", "#C5A05C"], badge: "#987541", cards: [["#F2E1B4","#DCC28A"], ["#EAD8B5","#D0B17C"], ["#F5E7C2","#E0C27F"], ["#E4D8C0","#CDBA96"], ["#E1E4D1","#BEC9AC"], ["#EBD8B7","#D4B083"]] },
+    evening: { text: "#514034", sub: "#80634B", border: "#B98257", widget: ["#E5C3A0", "#C9966B"], badge: "#986B4B", cards: [["#F0D2B0","#D9A77E"], ["#E9C8B0","#D19B83"], ["#F3D6AD","#DCA875"], ["#E4CBB6","#C9A28A"], ["#DCE0D0","#B8C3A7"], ["#EBD0B1","#CE9B6D"]] },
+    night: { text: "#F3E9D8", sub: "#C8B49A", border: "#8C704F", widget: ["#302A28", "#494039"], badge: "#70583F", cards: [["#493B31","#66523E"], ["#514033","#765C43"], ["#5A4632","#826345"], ["#40383A","#625052"], ["#344745","#4B6259"], ["#5B4435","#806044"]] },
+    midnight: { text: "#E8E0D2", sub: "#B9AA96", border: "#6E5A45", widget: ["#1E1C1B", "#302B26"], badge: "#514333", cards: [["#302A25","#4B4034"], ["#383027","#594735"], ["#403427","#66503A"], ["#302D30","#4A4247"], ["#293C3B","#405752"], ["#49372B","#6B5039"]] }
+  },
+  "雷": {
+    morning: { text: "#4A4566", sub: "#77749A", border: "#B0A5D8", widget: ["#E8E4FA", "#BDB5E9"], badge: "#8E85C7", cards: [["#F0EDFF","#D8D1F5"], ["#E5E8FC","#C8D3F0"], ["#F7E9F8","#E5CFF0"], ["#E6E0F8","#CFC5EB"], ["#E0F1F3","#BBDDE0"], ["#F4E7F5","#DCC9E9"]] },
+    day: { text: "#3D4567", sub: "#697B9B", border: "#829BD0", widget: ["#D6E5FA", "#9FBCEB"], badge: "#6F8FC7", cards: [["#E2ECFF","#BDD3F5"], ["#DCEBFA","#B5D9EC"], ["#E8E5FC","#C9C9F0"], ["#DDE2F8","#BFC9EB"], ["#D7F0F1","#B1DEDF"], ["#EDE4FA","#D2C6ED"]] },
+    evening: { text: "#49425F", sub: "#776C91", border: "#A69BC8", widget: ["#DDD4F0", "#B5A6D5"], badge: "#8875B2", cards: [["#E9DFF5","#CDBDE5"], ["#DDE2F3","#BAC8E5"], ["#F0DDF0","#D8BBDD"], ["#D8D9EF","#B8BCE0"], ["#D4E9E9","#AED2D4"], ["#EADCF0","#CDB8DE"]] },
+    night: { text: "#F0EEFF", sub: "#C2C2E8", border: "#7774B5", widget: ["#202342", "#343765"], badge: "#5B5D9B", cards: [["#34375F","#4C5790"], ["#2D4568","#466B96"], ["#453A70","#66518F"], ["#39345F","#5B4E85"], ["#244F5A","#397681"], ["#4C3C6C","#70558E"]] },
+    midnight: { text: "#E9E8FF", sub: "#B7B8E3", border: "#5E609D", widget: ["#11152C", "#202747"], badge: "#3C4C82", cards: [["#1D2544","#303D68"], ["#1E304C","#315575"], ["#2D2852","#494176"], ["#282647","#45406D"], ["#183C48","#2B5A6A"], ["#343052","#514A7A"]] }
+  }
+};
+
+function getThemeForFour(four) {
+  const mixed = getTheme();
+  const elements = (four || []).map(t => String(t.element || "").trim());
+
+  if (
+    elements.length === 4 &&
+    elements[0] &&
+    elements.every(el => el === elements[0]) &&
+    ATTRIBUTE_PALETTES[elements[0]]
+  ) {
+    const key = getBackgroundKey();
+    const timeName = mixed.name;
+    const themeName = ATTRIBUTE_THEME_NAMES[elements[0]];
+    const palette = ATTRIBUTE_PALETTES[elements[0]][key];
+
+    return {
+      ...palette,
+      name: themeName + "（" + timeName + "）",
+      campName: themeName + "（" + timeName + "）"
+    };
+  }
+
+  return mixed;
+}
+
+let T = getTheme();
+
+// =====================================================
+// 共通処理
+// =====================================================
+function gradient(colors) {
+  const g = new LinearGradient();
+  g.colors = colors.map(c => new Color(c));
+  g.locations = [0, 1];
+  g.startPoint = new Point(0, 0);
+  g.endPoint = new Point(1, 1);
+  return g;
+}
+
+function addText(parent, value, size, color, bold = false) {
+  const t = parent.addText(String(value ?? ""));
+  t.font = bold
+    ? Font.blackRoundedSystemFont(size)
+    : Font.regularRoundedSystemFont(size);
+  t.textColor = new Color(color);
+  t.lineLimit = 2;
+  t.minimumScaleFactor = 0.6;
+  return t;
+}
+
+function attr(tag, name) {
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const re = new RegExp(
+    "(?:^|\\s)" + escaped + "\\s*=\\s*[\\x22\\x27]([^\\x22\\x27]*)[\\x22\\x27]",
+    "i"
+  );
+  const m = tag.match(re);
+  return m ? m[1] : "";
+}
+
+function decodeHTML(s) {
+  return String(s || "")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">");
+}
+
+function normalizeURL(src) {
+  if (!src) return "";
+
+  src = decodeHTML(String(src).trim());
+
+  if (
+    !src ||
+    src.startsWith("data:") ||
+    src.startsWith("blob:")
+  ) return "";
+
+  src = src.replace(/\s*\/\s*/g, "/");
+
+  if (/^https?:\/\//i.test(src)) {
+    return encodeURI(src);
+  }
+
+  src = src.replace(/^(\.\.\/)+/, "");
+  src = src.replace(/^\.?\//, "");
+  src = src.replace(/^\/+/, "");
+
+  return SITE + "/" + encodeURI(src);
+}
+
+async function getPage(url) {
+  const req = new Request(url);
+  req.headers = { "User-Agent": "Mozilla/5.0" };
+  req.timeoutInterval = 10;
+  return await req.loadString();
+}
+
+async function loadImage(url) {
+  if (!url) return null;
+
+  const referers = [ZUKAN, HOME];
+
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const req = new Request(url);
+
+      req.headers = {
+        "User-Agent":
+          "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+        "Referer": referers[attempt % referers.length],
+        "Accept":
+          "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8"
+      };
+
+      const img = await req.loadImage();
+      if (img) return img;
+    } catch (e) {
+      console.log("画像取得失敗: " + e);
+    }
+  }
+
+  return null;
+}
+
+function jstDate(y, m, d, h = 0) {
+  return new Date(y, m - 1, d, h, 0, 0);
+}
+
+function fmtDate() {
+  return getTestNow().toLocaleDateString("ja-JP", {
+    month: "numeric",
+    day: "numeric",
+    weekday: "short"
+  });
+}
+
+function countdown(target, now = getTestNow()) {
+  const ms = target.getTime() - now.getTime();
+
+  if (ms <= 0) return "まもなく";
+
+  const d = Math.floor(ms / 86400000);
+  const h = Math.floor((ms % 86400000) / 3600000);
+  const m = Math.floor((ms % 3600000) / 60000);
+
+  if (d > 0) return "あと" + d + "日" + h + "時間";
+  return "あと" + h + "時間" + m + "分";
+}
+
+// =====================================================
+// 画像キャッシュ
+// =====================================================
+async function cachedImage(url) {
+  if (!url) return null;
+
+  let hash = 0;
+  for (const ch of url) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  const path = fm.joinPath(CACHE, "img-" + hash + ".png");
+
+  if (fm.fileExists(path)) {
+    const saved = fm.readImage(path);
+    if (saved) return saved;
+  }
+
+  const img = await loadImage(url);
+  if (img) fm.writeImage(path, img);
+  return img;
+}
+
+// =====================================================
+// タタリ図鑑データ
+// =====================================================
+function getImageSource(imgTag) {
+  if (!imgTag) return "";
+
+  let src =
+    attr(imgTag, "data-src") ||
+    attr(imgTag, "data-lazy-src") ||
+    attr(imgTag, "data-original") ||
+    attr(imgTag, "src");
+
+  if (src) return src;
+
+  const srcset =
+    attr(imgTag, "data-srcset") ||
+    attr(imgTag, "srcset");
+
+  if (srcset) {
+    const candidates = srcset.split(",");
+    const last = candidates[candidates.length - 1].trim();
+    return last.split(/\s+/)[0];
+  }
+
+  return "";
+}
+
+
+function normalizeTatariStage(unit) {
+  const value = String(unit || "").trim();
+
+  // data-unit のハイフン後ろの数字を進化段階として取得
+  const match = value.match(/^\d+-([1-4])$/);
+
+  if (!match) return "";
+
+  return "T" + match[1];
+}
+
+async function getTatariList() {
+  const path = fm.joinPath(CACHE, "zukan.json");
+
+  try {
+    const list = await fetchTatariList();
+    fm.writeString(path, JSON.stringify(list));
+    return list;
+  } catch (e) {
+    if (!fm.fileExists(path)) throw e;
+    console.log("保存済みの図鑑を使用: " + e);
+    return JSON.parse(fm.readString(path));
+  }
+}
+
+async function fetchTatariList() {
+  let html = "";
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      html = await getPage(ZUKAN);
+      if (html && html.length > 1000) break;
+    } catch (e) {
+      console.log("図鑑取得失敗: " + e);
+    }
+  }
+
+  if (!html) {
+    throw new Error("図鑑ページを取得できません");
+  }
+
+  const tags = [
+    ...html.matchAll(
+      /<a\b(?=[^>]*\bclass=["'][^"']*\bf1-card\b)[^>]*>[\s\S]*?<\/a>/gi
+    )
+  ].map(x => x[0]);
+
+  const list = [];
+  const seen = new Set();
+
+  for (const tag of tags) {
+    const slug = attr(tag, "data-slug");
+    const jp = attr(tag, "data-jp");
+    const en = attr(tag, "data-en");
+    const element = attr(tag, "data-el");
+    const unit = attr(tag, "data-unit");
+    const finalFlag = attr(tag, "data-final");
+    const family = (attr(tag, "href").match(/tata[/]([a-z0-9_-]+)/i) || [])[1] || slug;
+    const img = tag.match(/<img\b[^>]*>/i);
+
+    if (!slug || !jp || !img) continue;
+
+    const src = getImageSource(img[0]);
+    if (!src) continue;
+
+    const image = normalizeURL(src);
+    if (!image) continue;
+
+    if (seen.has(slug)) continue;
+    seen.add(slug);
+
+    list.push({
+      id: slug,
+      slug,
+      family,
+      jp: decodeHTML(jp),
+      en: decodeHTML(en),
+      element: decodeHTML(element),
+      unit: decodeHTML(unit),
+      stage: normalizeTatariStage(unit),
+      finalFlag: decodeHTML(finalFlag),
+      image
+    });
+  }
+
+  console.log("タタリ取得数: " + list.length);
+
+  if (list.length < 4) {
+    throw new Error(
+      "タタリ図鑑の取得数が不足しています: " + list.length
+    );
+  }
+
+  return list;
+}
+
+// =====================================================
+// タタリ画像
+// =====================================================
+// 詳細ページの「名前（ピカピカ）」の画像を探す
+async function getShinyImage(t) {
+  const path = fm.joinPath(CACHE, t.slug + "-shiny.png");
+  if (fm.fileExists(path)) return fm.readImage(path);
+
+  const html = await getPage(SITE + "/wiki/tata/" + (t.family || t.slug));
+  const tag = (html.match(/<img\b[^>]*>/gi) || [])
+    .find(x => decodeHTML(attr(x, "alt")) === t.jp + "（ピカピカ）");
+  if (!tag) return null;
+
+  const img = await loadImage(normalizeURL(getImageSource(tag)));
+  if (img) fm.writeImage(path, img);
+  return img;
+}
+
+async function getTatariImage(t) {
+  if (t.shiny) {
+    try {
+      const shiny = await getShinyImage(t);
+      if (shiny) return shiny;
+    } catch (e) {
+      console.log("ピカピカ画像の取得失敗: " + e);
+    }
+  }
+
+  const path = fm.joinPath(CACHE, t.slug + ".png");
+
+  if (fm.fileExists(path)) {
+    try {
+      return fm.readImage(path);
+    } catch (e) {
+      try {
+        fm.remove(path);
+      } catch (e2) {}
+    }
+  }
+
+  if (!t.image) return null;
+
+  const img = t.image.startsWith("data:")
+    ? Image.fromData(Data.fromBase64String(t.image.split(",")[1]))
+    : await loadImage(t.image);
+
+  if (img) {
+    try {
+      fm.writeImage(path, img);
+    } catch (e) {}
+
+    return img;
+  }
+
+  return null;
+}
+
+// =====================================================
+// ゾンビ（手動で選んだ時だけ表示。ランダムには出ない）
+// [名前, 属性, 英語名, ボス, 予備の画像番号]
+// =====================================================
+const ZOMBIE_PAGE = SITE + "/wiki/zobo";
+
+// 図鑑に画像がない2体は、並び順から推定した画像番号を使う
+const EXTRA_IMAGE_NO = { "Psycho": "1102", "Hanger-On": "1119" };
+
+const ZOMBIES = [
+  ["ふつうゾンビ", "無", "Ordinary", 0, "1101"],
+  ["Psycho Zobo", "無", "Psycho", 0, ""],
+  ["釣りバカゾンビ", "水", "Fisherman", 0, "1103"],
+  ["マッチゾンビ", "火", "Matchstick", 0, "1104"],
+  ["八百屋ゾンビ", "草", "Plant", 0, "1105"],
+  ["シャベルゾンビ", "岩", "Miner", 0, "1106"],
+  ["ロックゾンビ", "雷", "Rocker", 0, "1107"],
+  ["枯れ草ゾンビ", "草", "Tumbleweed", 0, "1108"],
+  ["カウボーイゾンビ", "岩", "Cowboy", 0, "1110"],
+  ["ドアゾンビ", "水", "Junker", 0, "1111"],
+  ["大家ゾンビ", "火", "Landlady", 0, "1112"],
+  ["看護師ゾンビ", "雷", "Nurse", 0, "1113"],
+  ["点滴ゾンビ", "水", "Patient", 0, "1114"],
+  ["バーニングゾンビ", "火", "Firehead", 0, "1115"],
+  ["転職ゾンビ", "草", "Clerk", 0, "1116"],
+  ["ピッケルゾンビ", "岩", "Digger", 0, "1117"],
+  ["スケートゾンビ", "雷", "Hockey", 0, "1118"],
+  ["Hanger-On Zobo", "草", "Hanger-On", 0, ""],
+  ["散弾銃ゾンビ", "草", "Shotgun", 0, "1120"],
+  ["レンガゾンビ", "岩", "Brick", 0, "1121"],
+  ["バッテリーゾンビ", "雷", "Battery", 0, "1122"],
+  ["火打石ゾンビ", "火", "Kindling", 0, "1123"],
+  ["ホーンゾンビ", "水", "Bugler", 0, "1124"],
+  ["ナイフゾンビ", "雷", "Dagger", 0, ""],
+  ["登山ゾンビ", "岩", "Trekker", 0, ""],
+  ["ケミストゾンビ", "草", "Chemist", 0, ""],
+  ["ドラム缶ゾンビ", "火", "Barrel", 0, ""],
+  ["サーフゾンビ", "水", "Surfer", 0, ""],
+  ["雷拳ゾンビ", "雷", "Arc-Punch", 0, ""],
+  ["噛みつきゾンビ", "岩", "Ripper", 0, ""],
+  ["パチンコゾンビ", "草", "Slingshot", 0, ""],
+  ["爆弾ゾンビ", "火", "Bombard", 0, ""],
+  ["水鉄砲ゾンビ", "水", "Spritz", 0, ""],
+  ["キャディーゾンビ", "雷", "Retriever", 0, ""],
+  ["奴隷ゾンビ", "岩", "Laborer", 0, ""],
+  ["イバラゾンビ", "草", "Thorn", 0, ""],
+  ["ウェイターゾンビ", "火", "Waitress", 0, ""],
+  ["カーリングゾンビ", "水", "Curling", 0, ""],
+  ["爆走ゾンビ", "火", "Biker", 0, ""],
+  ["葉っぱゾンビ", "草", "Bush", 0, ""],
+  ["幽霊ゾンビ", "水", "Genie", 0, ""],
+  ["標識ゾンビ", "雷", "Sign", 0, ""],
+  ["補修ゾンビ", "岩", "Welder", 0, ""],
+  ["Wヘッドゾンビ", "無", "Two-Headed", 1, ""],
+  ["怪魚ゾンビ", "水", "Goonch", 1, "2002"],
+  ["スターゾンビ", "雷", "Popstar", 1, "2003"],
+  ["タイヤゾンビ", "岩", "Roadhog", 1, "2004"],
+  ["酔っ払いゾンビ", "火", "Tipsy", 1, "2005"],
+  ["社長ゾンビ", "草", "Manager", 1, "2006"],
+  ["電撃ゾンビ", "雷", "Shocker", 1, ""],
+  ["シャーマンゾンビ", "草", "Shaman", 1, ""],
+  ["ワームゾンビ", "岩", "Sandworm", 1, ""],
+  ["火山ゾンビ", "火", "Volcano", 1, ""],
+  ["イエティゾンビ", "水", "Yeti", 1, ""],
+  ["ピエロゾンビ", "雷", "Clown", 1, ""],
+  ["船乗りゾンビ", "水", "Sailor", 1, ""],
+  ["クライムゾンビ", "岩", "Climber", 1, ""],
+  ["ガーデンゾンビ", "草", "Garden", 1, ""],
+  ["溶鉱炉ゾンビ", "火", "Forge", 1, ""],
+  ["騎士ゾンビ", "草", "Knight", 1, ""],
+  ["ファラオゾンビ", "岩", "Pharaoh", 1, ""],
+  ["船長ゾンビ", "火", "Captain", 1, ""],
+  ["水鉄砲ゾンビ", "水", "Hydro", 1, ""],
+  ["レーザーゾンビ", "雷", "Laser", 1, ""],
+  ["魚銛ゾンビ", "水", "Harpoon", 1, ""],
+  ["ゴルフゾンビ", "雷", "Golf", 1, ""],
+  ["石像ゾンビ", "岩", "Totem", 1, ""],
+  ["ビッグプラントゾンビ", "草", "Botanical", 1, ""],
+  ["シェフゾンビ", "火", "Chef", 1, ""],
+  ["フロストゾンビ", "水", "Brainfreeze", 1, ""],
+  ["重機ゾンビ", "雷", "Driver", 1, ""],
+  ["鉱主ゾンビ", "岩", "Baron", 1, ""],
+  ["草車ゾンビ", "草", "Tire", 1, ""],
+  ["ハンマーゾンビ", "火", "Hammer", 1, ""]
+].map(([jp, element, en, boss, no]) => {
+  const key = no || en.toLowerCase();
+  return {
+    id: "zombie-" + key,
+    slug: "zombie-v2-" + key,
+    jp,
+    en: en + " Zobo",
+    element,
+    stage: "",
+    boss: !!boss,
+    zombie: true,
+    image: no || EXTRA_IMAGE_NO[en]
+      ? SITE + "/assets/ui-a011/" + (no || EXTRA_IMAGE_NO[en]) + ".webp"
+      : ""
+  };
+});
+
+// 図鑑ページの画像（altが名前と一致するもの）を各ゾンビに割り当てる
+async function loadZombieImages() {
+  const path = fm.joinPath(CACHE, "zobo-images.json");
+  let found = {};
+
+  try {
+    const html = await getPage(ZOMBIE_PAGE);
+    const tags = html.match(/<img\b[^>]*>/gi) || [];
+    const used = new Set();
+
+    for (const z of ZOMBIES) {
+      const names = [z.jp, z.en, z.jp + z.en];
+      const index = tags.findIndex((tag, i) =>
+        !used.has(i) &&
+        names.includes(decodeHTML(attr(tag, "alt")).trim()) &&
+        getImageSource(tag)
+      );
+      if (index < 0) continue;
+
+      used.add(index);
+      const src = getImageSource(tags[index]);
+      found[z.id] = src.startsWith("data:") ? src : normalizeURL(src);
+    }
+
+    console.log("ゾンビ画像の取得数: " + Object.keys(found).length);
+    if (Object.keys(found).length) {
+      fm.writeString(path, JSON.stringify(found));
+    }
+  } catch (e) {
+    console.log("ゾンビ図鑑の取得失敗: " + e);
+  }
+
+  if (!Object.keys(found).length && fm.fileExists(path)) {
+    found = JSON.parse(fm.readString(path));
+  }
+
+  for (const z of ZOMBIES) {
+    if (found[z.id]) z.image = found[z.id];
+  }
+}
+
+// =====================================================
+// 固定タタリ＋ランダムタタリ
+// =====================================================
+function chooseFour(list) {
+  const selectedIds = loadSelected();
+
+  const fixed = selectedIds
+    .map(key => {
+      const id = key.replace(/[*?]$/, "");
+      const t = list.concat(ZOMBIES).find(x => x.id === id || x.slug === id);
+      return t ? { ...t, shiny: key.endsWith("*") } : null;
+    })
+    .filter(Boolean)
+    .slice(0, 4);
+
+  const fixedIds = new Set(fixed.map(t => t.id));
+  const randomPool = list.filter(t => !fixedIds.has(t.id));
+
+  while (fixed.length < 4 && randomPool.length > 0) {
+    const index = Math.floor(Math.random() * randomPool.length);
+    fixed.push(randomPool.splice(index, 1)[0]);
+  }
+
+  return fixed;
+}
+
+// =====================================================
+// 時間帯判定
+// =====================================================
+function getBackgroundKey() {
+  const h = getThemeHour();
+
+  if (h >= 6 && h < 10) return "morning";
+  if (h >= 10 && h < 16) return "day";
+  if (h >= 16 && h < 19) return "evening";
+  if (h >= 19 && h < 24) return "night";
+
+  return "midnight";
+}
+
+// =====================================================
+// 背景画像
+// =====================================================
+async function getBackgroundImage(four) {
+  const elements = (four || []).map(t => String(t.element || "").trim());
+  const key = getBackgroundKey();
+  let url = "";
+  let cacheName = "";
+
+  if (
+    elements.length === 4 &&
+    elements[0] &&
+    elements.every(el => el === elements[0]) &&
+    ATTRIBUTE_BACKGROUND_URLS[elements[0]]
+  ) {
+    url = ATTRIBUTE_BACKGROUND_URLS[elements[0]][key] || "";
+    cacheName = "tatari-background-v3-" + elements[0] + "-" + key + ".png";
+  }
+
+  // 属性が混在している場合、または属性別画像の取得に失敗した場合は
+  // 従来の時間帯別キャンプ背景を使用する。
+  if (url) {
+    const cachePath = fm.joinPath(BG, cacheName);
+    if (fm.fileExists(cachePath)) {
+      try { return fm.readImage(cachePath); } catch (e) {}
+    }
+
+    try {
+      const img = await loadImage(url);
+      if (img) {
+        fm.writeImage(cachePath, img);
+        return img;
+      }
+    } catch (e) {
+      console.log("属性別背景取得エラー: " + e);
+    }
+  }
+
+  const mixedCachePath = fm.joinPath(
+    BG,
+    "tatari-background-v2-" + key + ".png"
+  );
+
+  if (fm.fileExists(mixedCachePath)) {
+    try { return fm.readImage(mixedCachePath); } catch (e) {}
+  }
+
+  try {
+    const img = await loadImage(TATARI_BACKGROUND_URLS[key]);
+    if (img) {
+      fm.writeImage(mixedCachePath, img);
+      return img;
+    }
+  } catch (e) {
+    console.log("キャンプ背景取得エラー: " + e);
+  }
+
+  return null;
+}
+
+// =====================================================
+// タタリ抽選
+// =====================================================
+async function getPick() {
+  const key = getBackgroundKey();
+  let list = [];
+
+  try {
+    list = await getTatariList();
+  } catch (e) {
+    console.log("図鑑なしで表示: " + e);
+  }
+
+  if (loadSelected().some(k => k.startsWith("zombie-"))) {
+    await loadZombieImages();
+  }
+
+  const four = chooseFour(list);
+
+  const messages =
+    USER_SETTINGS.messages[key] || DEFAULT_MESSAGES[key];
+
+  const message = messages.length
+    ? messages[Math.floor(Math.random() * messages.length)]
+    : "";
+
+  const pick = {
+    time: Date.now(),
+    key,
+    four,
+    message
+  };
+
+  fm.writeString(PICK_PATH, JSON.stringify(pick));
+
+  return pick;
+}
+// =====================================================
+// タタリ表示
+// =====================================================
+async function addTatariArea(widget, pick) {
+  const badgeColor = new Color(T.badge || T.border, 0.72);
+  const four = pick.four;
+
+  const outer = widget.addStack();
+  outer.layoutHorizontally();
+  outer.addSpacer();
+
+  const box = outer.addStack();
+  box.size = new Size(CW, Y(155));
+  box.layoutVertically();
+  box.spacing = 0;
+  box.cornerRadius = 14;
+  box.borderWidth = 1;
+  box.borderColor = new Color(T.border);
+  box.setPadding(0, X(7), 0, X(7));
+
+  let bg = null;
+
+  try {
+    if (pick.custom) bg = await cachedImage(pick.custom.imageURL);
+  } catch (e) {
+    console.log("追加背景の取得エラー: " + e);
+  }
+
+  if (!bg) bg = await getBackgroundImage(four);
+
+  if (bg) {
+    box.backgroundImage = bg;
+  } else {
+    box.backgroundGradient = gradient(T.cards[0]);
+  }
+
+  const labelRow = box.addStack();
+  labelRow.layoutHorizontally();
+
+  const campBadge = labelRow.addStack();
+  campBadge.layoutHorizontally();
+  campBadge.backgroundColor = badgeColor;
+  campBadge.cornerRadius = 7;
+  campBadge.borderWidth = 3;
+  campBadge.borderColor = new Color("#FFFFFF", 0.9);
+  campBadge.setPadding(2, 8, 2, 8);
+
+  addText(campBadge, T.campName, F(12), "#FFFFFF", true);
+
+  labelRow.addSpacer();
+  box.addSpacer();
+
+  const row = box.addStack();
+  row.layoutHorizontally();
+  row.centerAlignContent();
+  row.size = new Size(CW - 2 * X(7), Y(92));
+  row.addSpacer();
+
+  for (let i = 0; i < four.length; i++) {
+    const t = four[i];
+
+    const cell = row.addStack();
+    cell.layoutVertically();
+    cell.centerAlignContent();
+    cell.size = new Size(X(62), Y(90));
+
+    const img = await getTatariImage(t);
+
+    if (img) {
+      const iv = cell.addImage(img);
+      iv.imageSize = new Size(Y(66), Y(66));
+      iv.centerAlignImage();
+    } else {
+      const fallback = addText(cell, "🐾", F(28), "#FFFFFF");
+      fallback.centerAlignText();
+    }
+
+    cell.addSpacer(2);
+
+    const nameRow = cell.addStack();
+    nameRow.layoutHorizontally();
+    nameRow.centerAlignContent();
+    nameRow.backgroundColor = badgeColor;
+    nameRow.cornerRadius = 5;
+    nameRow.borderWidth = 3;
+    nameRow.borderColor = new Color("#FFFFFF", 0.9);
+    nameRow.setPadding(1, 3, 1, 3);
+    nameRow.size = new Size(X(62), Y(16));
+    nameRow.addSpacer();
+
+    const name = nameRow.addText((t.shiny ? "✨" : "") + t.jp);
+    name.font = Font.blackRoundedSystemFont(F(9));
+    name.textColor = new Color("#FFFFFF");
+    name.centerAlignText();
+    name.lineLimit = 1;
+    name.minimumScaleFactor = 0.5;
+
+    nameRow.addSpacer();
+
+    if (i < four.length - 1) row.addSpacer(X(18));
+  }
+
+  row.addSpacer();
+  box.addSpacer();
+
+  const messageRow = box.addStack();
+  messageRow.layoutHorizontally();
+  messageRow.addSpacer();
+
+  if (pick.message) {
+    const messageBadge = messageRow.addStack();
+    messageBadge.layoutHorizontally();
+    messageBadge.centerAlignContent();
+    messageBadge.backgroundColor = badgeColor;
+    messageBadge.cornerRadius = 7;
+    messageBadge.borderWidth = 3;
+    messageBadge.borderColor = new Color("#FFFFFF", 0.9);
+    messageBadge.setPadding(2, 8, 2, 8);
+
+    const messageText = addText(
+      messageBadge,
+      pick.message,
+      F(10),
+      "#FFFFFF",
+      true
+    );
+
+    messageText.lineLimit = 1;
+    messageText.minimumScaleFactor = 0.65;
+  }
+
+  outer.addSpacer();
+}
+
+// =====================================================
+// メインイベント
+// =====================================================
+const MAIN_EVENTS = [
+  "ラフトレース",
+  "遺跡探索",
+  "ゾンビ包囲戦",
+  "魔法の農場",
+  "釣り大会",
+  "お宝探し"
+];
+
+const MAIN_ANCHOR = jstDate(2026, 12, 14, 9);
+const MAIN_ANCHOR_INDEX = 5;
+
+function getMainInfo() {
+  const now = getTestNow();
+  const diff = now.getTime() - MAIN_ANCHOR.getTime();
+  const cycle = Math.floor(diff / (3 * 86400000));
+
+  const index =
+    ((MAIN_ANCHOR_INDEX + cycle) % MAIN_EVENTS.length +
+      MAIN_EVENTS.length) % MAIN_EVENTS.length;
+
+  const nextIndex = (index + 1) % MAIN_EVENTS.length;
+
+  const nextStart = new Date(
+    MAIN_ANCHOR.getTime() + (cycle + 1) * 3 * 86400000
+  );
+
+  return {
+    current: MAIN_EVENTS[index],
+    next: MAIN_EVENTS[nextIndex],
+    nextStart,
+    remaining: countdown(nextStart, now)
+  };
+}
+
+// =====================================================
+// ヘッダー警告
+// =====================================================
+function getHeaderAlert() {
+  const now = getTestNow();
+  const secondsNow =
+    now.getHours() * 3600 +
+    now.getMinutes() * 60 +
+    now.getSeconds();
+
+  const main = getMainInfo();
+  const next = main.nextStart;
+
+  const isMainEndDay =
+    next.getFullYear() === now.getFullYear() &&
+    next.getMonth() === now.getMonth() &&
+    next.getDate() === now.getDate() &&
+    next.getHours() === 9;
+
+  const eventPrefix = isMainEndDay ? "イベント・" : "";
+
+  const alerts = [
+    {
+      start: 8 * 3600,
+      end: 8 * 3600 + 45 * 60,
+      countdownEnd: 9 * 3600,
+      text: "⚠️" + eventPrefix + "ボスラリー・デイリー・餌やり"
+    },
+    {
+      start: 8 * 3600 + 45 * 60,
+      end: 9 * 3600,
+      countdownEnd: 9 * 3600,
+      text: "⚠️" + eventPrefix + "ゾンラ・ボスラリー・デイリー・餌やり"
+    },
+    {
+      start: 12 * 3600 + 45 * 60,
+      end: 13 * 3600,
+      countdownEnd: 13 * 3600,
+      text: "⚠️ゾンラ"
+    },
+    {
+      start: 16 * 3600 + 45 * 60,
+      end: 17 * 3600,
+      countdownEnd: 17 * 3600,
+      text: "⚠️ゾンラ"
+    },
+    {
+      start: 20 * 3600 + 45 * 60,
+      end: 21 * 3600,
+      countdownEnd: 21 * 3600,
+      text: "⚠️ゾンラ"
+    },
+    {
+      start: 45 * 60,
+      end: 60 * 60,
+      countdownEnd: 60 * 60,
+      text: "⚠️ゾンラ"
+    },
+    {
+      start: 4 * 3600 + 45 * 60,
+      end: 5 * 3600,
+      countdownEnd: 5 * 3600,
+      text: "⚠️ゾンラ"
+    }
+  ];
+
+  for (const alert of alerts) {
+    if (
+      secondsNow >= alert.start &&
+      secondsNow < alert.end
+    ) {
+      return {
+        text: alert.text,
+        remaining: (alert.countdownEnd / 3600) + ":00まで"
+      };
+    }
+  }
+
+  return null;
+}
+
+// =====================================================
+// 課金イベント
+// =====================================================
+const PAID_EVENTS = [
+  "餌付け",
+  "貯金箱",
+  "フェス",
+  "ルーレット"
+];
+
+const PAID_ANCHOR = jstDate(2026, 12, 15, 9);
+
+function getPaidEvent() {
+  const now = getTestNow();
+
+  const days = Math.floor(
+    (now.getTime() - PAID_ANCHOR.getTime()) / 86400000
+  );
+
+  const cycle = Math.floor(days / 3);
+
+  const index =
+    ((cycle % PAID_EVENTS.length) + PAID_EVENTS.length) %
+    PAID_EVENTS.length;
+
+  const nextStart = new Date(
+    PAID_ANCHOR.getTime() + (cycle + 1) * 3 * 86400000
+  );
+
+  return {
+    name: PAID_EVENTS[index],
+    nextStart,
+    endRemaining: countdown(nextStart, now)
+  };
+}
+
+// =====================================================
+// 今週のバフ
+// =====================================================
+function getBuff() {
+  const weeks = [
+    "弁当2倍・与ダメージ増加",
+    "ピカピカ2倍・ボスダメージ増加",
+    "餌付け2倍・ドリンク割引"
+  ];
+
+  const anchor = jstDate(2026, 12, 14, 0);
+
+  const week = Math.floor(
+    (getTestNow().getTime() - anchor.getTime()) /
+    (7 * 86400000)
+  );
+
+  return weeks[((week % 3) + 3) % 3];
+}
+
+// =====================================================
+// ゾンビラッシュ
+// =====================================================
+function getZombieRush() {
+  const now = getTestNow();
+  const hours = [2, 6, 10, 14, 18, 22];
+
+  let active = null;
+  let next = null;
+
+  for (let offset = -1; offset <= 2; offset++) {
+    for (const hour of hours) {
+      const start = new Date(now);
+      start.setDate(start.getDate() + offset);
+      start.setHours(hour, 0, 0, 0);
+
+      const end = new Date(start.getTime() + 3 * 3600000);
+
+      if (start <= now && now < end) {
+        active = { start, end };
+      }
+
+      if (start > now && (!next || start < next)) {
+        next = start;
+      }
+    }
+  }
+
+  if (active) {
+    return {
+      title: "開催中",
+      value: "終了まで " + countdown(active.end, now),
+      endAt: active.end
+    };
+  }
+
+  return {
+    title: "次回開催",
+    value: next
+      ? "開始まで " + countdown(next, now)
+      : "確認中",
+    endAt: null
+  };
+}
+
+// =====================================================
+// ボスラリー
+// =====================================================
+const BOSSES = [
+  { key: "President Zombie", jp: "社長ゾンビ" },
+  { key: "Monster Fish Zombie", jp: "怪魚ゾンビ" },
+  { key: "Rockstar Zombie", jp: "スターゾンビ" },
+  { key: "Tire Zombie", jp: "タイヤゾンビ" },
+  { key: "Drunk Zombie", jp: "酔っぱらいゾンビ" }
+];
+
+const BOSS_ANCHOR = jstDate(2026, 12, 2, 9);
+
+const BOSS_IMAGE_URLS = {
+  "President Zombie": SITE + "/assets/ui-a011/2006.webp",
+  "Monster Fish Zombie": SITE + "/assets/ui-a011/2002.webp",
+  "Rockstar Zombie": SITE + "/assets/ui-a011/2003.webp",
+  "Tire Zombie": SITE + "/assets/ui-a011/2004.webp",
+  "Drunk Zombie": SITE + "/assets/ui-a011/2005.webp"
+};
+
+function getBossInfo() {
+  const now = getTestNow();
+
+  const day = Math.floor(
+    (now.getTime() - BOSS_ANCHOR.getTime()) / 86400000
+  );
+
+  const cycle = Math.floor(day / 2);
+
+  const index =
+    ((cycle % BOSSES.length) + BOSSES.length) % BOSSES.length;
+
+  const start = new Date(
+    BOSS_ANCHOR.getTime() + cycle * 2 * 86400000
+  );
+
+  const end = new Date(start.getTime() + 2 * 86400000);
+
+  return {
+    boss: BOSSES[index],
+    next: BOSSES[(index + 1) % BOSSES.length],
+    end
+  };
+}
+
+async function getBossImage(bossKey) {
+  const cachePath = fm.joinPath(
+    CACHE,
+    "boss-zobo-" + bossKey.replace(/\s/g, "-") + ".png"
+  );
+
+  if (fm.fileExists(cachePath)) {
+    try {
+      return fm.readImage(cachePath);
+    } catch (e) {}
+  }
+
+  try {
+    const url = BOSS_IMAGE_URLS[bossKey];
+    if (!url) return null;
+
+    const img = await loadImage(url);
+
+    if (img) {
+      fm.writeImage(cachePath, img);
+      return img;
+    }
+  } catch (e) {
+    console.log("ボス画像取得エラー: " + e);
+  }
+
+  return null;
+}
+
+// =====================================================
+// タイル画像
+// =====================================================
+const CALENDAR_EVENT_IMAGES = {
+  "ラフトレース": SITE + "/assets/home/events/trial-raft.webp",
+  "遺跡探索": SITE + "/assets/home/events/torch-1.webp",
+  "ゾンビ包囲戦": SITE + "/assets/home/events/trial-shooter.webp",
+  "魔法の農場": SITE + "/assets/home/events/cozyfarm.png",
+  "釣り大会": SITE + "/assets/home/events/fishingcontest.png",
+  "お宝探し": SITE + "/assets/home/events/pickaxe.png",
+  "餌付け": SITE + "/assets/home/events/popup-food.png",
+  "貯金箱": SITE + "/assets/home/events/popup-piggy.png",
+  "フェス": SITE + "/assets/home/events/popup-feast.png",
+  "ルーレット": SITE + "/assets/home/events/popup-spin.png"
+};
+
+async function getTileImage(type, value) {
+  try {
+    if (
+      type === "main" ||
+      type === "next" ||
+      type === "paid"
+    ) {
+      const url = CALENDAR_EVENT_IMAGES[value];
+      if (!url) return null;
+      return await cachedImage(url);
+    }
+
+    return null;
+  } catch (e) {
+    console.log("タイル画像取得エラー: " + e);
+    return null;
+  }
+}
+
+// =====================================================
+// タイル本体
+// =====================================================
+function makeTile(
+  parent,
+  title,
+  value,
+  colors,
+  emoji,
+  image = null,
+  highlight = false
+) {
+  const frame = parent.addStack();
+  frame.layoutVertically();
+  frame.backgroundColor = new Color(
+    highlight ? "#FF3333" : T.border
+  );
+  frame.cornerRadius = 12;
+  frame.setPadding(1, 1, 1, 1);
+  frame.size = new Size(TILE_W, Y(57));
+
+  const card = frame.addStack();
+  card.layoutHorizontally();
+  card.backgroundGradient = gradient(
+    highlight
+      ? ["#FFE1E1", "#FFC4C4"]
+      : colors
+  );
+  card.cornerRadius = 11;
+  card.setPadding(5, 5, 5, 5);
+  card.size = new Size(TILE_W - 2, Y(55));
+
+  if (image) {
+    const iv = card.addImage(image);
+    iv.imageSize = new Size(Y(29), Y(29));
+    iv.centerAlignImage();
+  } else {
+    const icon = card.addText(emoji);
+    icon.font = Font.systemFont(F(23));
+    icon.centerAlignText();
+  }
+
+  card.addSpacer(4);
+
+  const info = card.addStack();
+  info.layoutVertically();
+  info.centerAlignContent();
+
+  const head = addText(
+    info,
+    title,
+    F(9),
+    highlight ? "#C00000" : T.sub,
+    true
+  );
+
+  head.lineLimit = 1;
+  info.addSpacer(3);
+
+  const body = addText(
+    info,
+    value,
+    F(10),
+    highlight ? "#C00000" : T.text,
+    true
+  );
+
+  body.lineLimit = 3;
+  body.minimumScaleFactor = 0.55;
+
+  return card;
+}
+
+// =====================================================
+// タイル行
+// =====================================================
+function addTileRow(parent, items) {
+  const outerRow = parent.addStack();
+  outerRow.layoutHorizontally();
+  outerRow.centerAlignContent();
+  outerRow.addSpacer();
+
+  const row = outerRow.addStack();
+  row.layoutHorizontally();
+  row.centerAlignContent();
+  row.size = new Size(CW, Y(57));
+
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+
+    makeTile(
+      row,
+      item.title,
+      item.value,
+      item.colors,
+      item.emoji,
+      item.image,
+      item.highlight || false
+    );
+
+    if (i < items.length - 1) row.addSpacer();
+  }
+
+  outerRow.addSpacer();
+}
+
+// =====================================================
+// 6タイル表示
+// =====================================================
+async function addTiles(widget) {
+  const main = getMainInfo();
+  const paid = getPaidEvent();
+  const rush = getZombieRush();
+  const boss = getBossInfo();
+  const buff = getBuff();
+
+  const mainImage = await getTileImage("main", main.current);
+  const paidImage = await getTileImage("paid", paid.name);
+  const nextImage = await getTileImage("next", main.next);
+
+  const rushImage = await cachedImage(ZOMBIE_RUSH_IMAGE_URL);
+  const buffImage = await cachedImage(BUFF_IMAGE_URL);
+
+  let bossImage = null;
+
+  try {
+    bossImage = await getBossImage(boss.boss.key);
+  } catch (e) {}
+
+  const now = getTestNow();
+  const h = now.getHours();
+
+  const mainDiff =
+    main.nextStart.getTime() - now.getTime();
+
+  const mainAlert =
+    mainDiff > 0 &&
+    mainDiff <= 60 * 60 * 1000;
+
+  const rushDiff = rush.endAt
+    ? rush.endAt.getTime() - now.getTime()
+    : 0;
+
+  const rushAlert =
+    rushDiff > 0 &&
+    rushDiff <= 30 * 60 * 1000;
+
+  const bossAlert = h >= 8 && h < 9;
+
+  const paidDiff =
+    paid.nextStart.getTime() - now.getTime();
+
+  const paidAlert =
+    paidDiff > 0 &&
+    paidDiff <= 60 * 60 * 1000;
+
+  const defaults = [
+    {
+      title: "メイン",
+      value: main.current + "\n終了まで " + main.remaining,
+      colors: T.cards[0],
+      emoji: "🎯",
+      image: mainImage,
+      highlight: mainAlert
+    },
+    {
+      title: "課金",
+      value: paid.name + "\n終了まで " + paid.endRemaining,
+      colors: T.cards[1],
+      emoji: "🎁",
+      image: paidImage,
+      highlight: paidAlert
+    },
+    {
+      title: "ゾンビラッシュ",
+      value: rush.title + "\n" + rush.value,
+      colors: T.cards[2],
+      emoji: "⚔️",
+      image: rushImage,
+      highlight: rushAlert
+    },
+    {
+      title: "今週のバフ",
+      value: buff,
+      colors: T.cards[3],
+      emoji: "✨",
+      image: buffImage
+    },
+    {
+      title: bossAlert ? "ボスラリー！" : "ボスラリー",
+      value: bossAlert
+        ? "まもなく更新"
+        : "交代まで\n" + countdown(boss.end, now),
+      colors: bossAlert
+        ? ["#FFD36A", "#FF9B4A"]
+        : T.cards[4],
+      emoji: "👾",
+      image: bossImage,
+      highlight: bossAlert
+    },
+    {
+      title: "メイン（予定）",
+      value: main.next + "\n" + main.remaining,
+      colors: T.cards[5],
+      emoji: "⏭️",
+      image: nextImage
+    }
+  ];
+
+  const items = await pickTiles(defaults);
+  addTileRow(widget, items.slice(0, 3));
+  addTileRow(widget, items.slice(3, 6));
+}
+
+// 選んだ6個を並べる。足りない分や配信終了分は標準で埋める
+async function pickTiles(defaults) {
+  const exists = id =>
+    TILE_TYPES.includes(id) || REMOTE_TILES.some(t => t.id === id);
+  const ids = loadSettings().tiles.filter(exists);
+
+  for (const id of TILE_TYPES) {
+    if (ids.length < 6 && !ids.includes(id)) ids.push(id);
+  }
+
+  const result = [];
+
+  for (let i = 0; i < 6; i++) {
+    const builtin = TILE_TYPES.indexOf(ids[i]);
+
+    if (builtin >= 0) {
+      result.push({ ...defaults[builtin], colors: defaults[i].colors });
+      continue;
+    }
+
+    const c = REMOTE_TILES.find(t => t.id === ids[i]);
+    let image = null;
+
+    try {
+      image = await cachedImage(c.imageURL);
+    } catch (e) {
+      console.log("タイル画像取得エラー: " + e);
+    }
+
+    result.push({
+      title: c.title || "タイル",
+      value: tileValue(c),
+      colors: defaults[i].colors,
+      emoji: c.emoji || "⭐️",
+      image
+    });
+  }
+
+  return result;
+}
+
+function tileValue(c) {
+  if (c.type === "text") return c.text || "";
+
+  const now = getTestNow();
+  const start = new Date(c.start);
+  if (isNaN(start.getTime())) return "日時を確認";
+
+  if (c.type === "countdown") {
+    return (c.text ? c.text + "\n" : "") +
+      (start > now ? countdown(start, now) : "終了");
+  }
+
+  const list = String(c.items || "").split("\n").filter(x => x.trim());
+  const span = Number(c.hours) * 3600000;
+  if (!list.length || !(span > 0)) return "設定を確認";
+
+  const n = Math.floor((now - start) / span);
+  const next = new Date(start.getTime() + (n + 1) * span);
+  return list[((n % list.length) + list.length) % list.length] +
+    "\n切替まで " + countdown(next, now);
+}
+// =====================================================
+// WebView設定画面
+// =====================================================
+
+function jsonForHTML(value) {
+  return JSON.stringify(value)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026");
+}
+
+// CONFIG_URLと同じリポジトリの画像を一覧にする(フォルダ内も含む)
+async function getImages() {
+  const g = CONFIG_URL.match(
+    /githubusercontent\.com\/([^/]+)\/([^/]+)\/(?:refs\/heads\/)?([^/]+)\//
+  );
+  if (!g) return { list: [], error: "CONFIG_URLを確認してください" };
+
+  const [, owner, repo, branch] = g;
+
+  try {
+    const tree = JSON.parse(await getPage(
+      "https://api.github.com/repos/" + owner + "/" + repo +
+      "/git/trees/" + branch + "?recursive=1"
+    )).tree;
+
+    return {
+      list: tree
+        .filter(f => f.type === "blob" && /\.(png|jpe?g|webp|gif)$/i.test(f.path))
+        .map(f => ({
+          path: f.path,
+          url: "https://raw.githubusercontent.com/" + owner + "/" + repo + "/" +
+            branch + "/" + f.path.split("/").map(encodeURIComponent).join("/")
+        })),
+      error: ""
+    };
+  } catch (e) {
+    return { list: [], error: "配布画像一覧を取得できませんでした（" + e.message + "）" };
+  }
+}
+
+// =====================================================
+// お知らせ
+// =====================================================
+// ★今後スクリプトを更新するときは、この一覧の一番上に追加する(idは毎回変える)
+const APP_NEWS = [{
+  id: "app-2026-12-23",
+  date: "12/23",
+  title: "更新のお知らせ",
+  body: "12/23に更新されました！変更点は次のとおりです。\n\n" +
+    "・デザイン一覧を追加。自作デザインの優先順位を変えられます\n" +
+    "・配信デザインも一覧で確認できます\n" +
+    "・設定メニューに「デザイン管理」を追加\n" +
+    "・「一言メッセージ編集」に名前を変更\n" +
+    "・お知らせ機能を追加"
+}];
+
+function loadNews() {
+  const path = fm.joinPath(fm.documentsDirectory(), "ClashNews.json");
+  let data = { items: [], knownThemes: null };
+
+  try {
+    if (fm.fileExists(path)) data = JSON.parse(fm.readString(path));
+  } catch (e) {
+    console.log("お知らせ読み込みエラー: " + e);
+  }
+
+  // 一度受け取ったidは覚えておき、消えた古いお知らせが復活しないようにする
+  const seen = data.seen || data.items.map(x => x.id);
+  const fresh = APP_NEWS.filter(n => !seen.includes(n.id));
+  data.seen = seen.concat(fresh.map(n => n.id));
+  data.items = fresh.map(n => ({ ...n, read: false }))
+    .concat(data.items).slice(0, 10);
+  return data;
+}
+
+function saveNews(data) {
+  const path = fm.joinPath(fm.documentsDirectory(), "ClashNews.json");
+  data.items = data.items.slice(0, 10);
+  fm.writeString(path, JSON.stringify(data));
+}
+
+// 配信デザインに新しいidが増えたら、お知らせを作る
+function syncNews() {
+  const data = loadNews();
+
+  // 配信内容を一度も取得できていないときは比較しない
+  if (fm.fileExists(fm.joinPath(CACHE, "config.json"))) {
+    const known = data.knownThemes;
+    const added = known ? REMOTE_THEMES.filter(t => !known.includes(t.id)) : [];
+
+    if (added.length) {
+      const now = getTestNow();
+      const date = (now.getMonth() + 1) + "/" + now.getDate();
+      data.items.unshift({
+        id: "design-" + Date.now(),
+        date,
+        title: "新デザインのお知らせ",
+        body: date + "に新しいデザインが配信されました！\n\n" +
+          added.map(t => "・" + t.name).join("\n"),
+        read: false
+      });
+    }
+
+    data.knownThemes = [...new Set([...(known || []), ...REMOTE_THEMES.map(t => t.id)])];
+  }
+
+  saveNews(data);
+  return data;
+}
+
+function markNewsRead(ids) {
+  const data = loadNews();
+  data.items.forEach(x => {
+    if (ids.includes(x.id)) x.read = true;
+  });
+  saveNews(data);
+}
+
+// ヘッダーの[お知らせ]をタップしたとき
+async function showUnreadNews() {
+  await loadRemoteThemes();
+  const unread = syncNews().items.filter(x => !x.read);
+
+  const a = new Alert();
+  a.title = "お知らせ";
+  a.message = unread.length
+    ? unread.map(x => "【" + x.title + " " + x.date + "】\n" + x.body).join("\n\n")
+    : "新しいお知らせはありません";
+  a.addCancelAction("閉じる");
+  await a.presentAlert();
+
+  markNewsRead(unread.map(x => x.id));
+}
+
+function makeSettingsHTML(tatariList, images) {
+  const initialData = {
+    selected: loadSelected(),
+    settings: loadSettings(),
+    tatari: tatariList,
+    zombies: ZOMBIES,
+    remoteTiles: REMOTE_TILES,
+    remoteThemes: REMOTE_THEMES,
+    news: syncNews().items,
+    images: images,
+    normalBg: TATARI_BACKGROUND_URLS[getBackgroundKey()]
+  };
+
+  const dataJSON = jsonForHTML(initialData);
+
+  return `<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta charset="UTF-8">
+<title>Clash Of Critters 設定</title>
+
+<style>
+:root {
+  --bg:#f4f5fb;
+  --panel:#ffffff;
+  --ink:#30344d;
+  --sub:#777d98;
+  --accent:#8275c8;
+  --accent2:#a99bdf;
+  --line:#e5e4f0;
+  --soft:#f0edfb;
+  --danger:#dc6b79;
+  --shadow:0 5px 18px rgba(52,45,94,.08);
+}
+
+* {
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
+
+body {
+  margin:0;
+  padding:0 0 35px;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;
+}
+
+header {
+  padding:25px 20px 20px;
+  color:white;
+  background:linear-gradient(135deg,#7167b8,#a69bd8);
+  border-radius:0 0 25px 25px;
+}
+
+header .small {
+  font-size:11px;
+  opacity:.8;
+  letter-spacing:1px;
+}
+
+header h1 {
+  margin:7px 0 4px;
+  font-size:23px;
+  font-weight:850;
+}
+
+header p {
+  margin:0;
+  font-size:12px;
+  opacity:.9;
+}
+
+main {
+  padding:18px 15px;
+}
+
+.page { display:none; }
+.page.active { display:block; }
+
+.section-title {
+  font-size:17px;
+  font-weight:850;
+  margin:4px 2px 12px;
+}
+
+.section-sub {
+  font-size:12px;
+  color:var(--sub);
+  line-height:1.6;
+  margin:-5px 2px 14px;
+}
+
+.home-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+
+button {
+  font:inherit;
+  border:0;
+  cursor:pointer;
+  -webkit-appearance:none;
+  appearance:none;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+
+.home-tile {
+  height:120px;
+  min-height:120px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  border:1px solid var(--line);
+  border-radius:18px;
+  background:white;
+  box-shadow:var(--shadow);
+  padding:16px 14px;
+  text-align:left;
+  color:var(--ink);
+}
+
+.home-tile .emoji {
+  font-size:28px;
+  margin-bottom:10px;
+}
+
+.home-tile strong {
+  display:block;
+  font-size:15px;
+}
+
+.home-tile small {
+  display:block;
+  margin-top:5px;
+  font-size:11px;
+  color:var(--sub);
+  line-height:1.4;
+}
+
+.home-tile.wide {
+  grid-column:span 1;
+  height:120px;
+  min-height:120px;
+}
+
+.back {
+  padding:11px 14px;
+  border-radius:12px;
+  background:var(--soft);
+  color:#6559a6;
+  font-size:12px;
+  font-weight:800;
+  margin-bottom:14px;
+}
+
+.panel {
+  background:white;
+  border:1px solid var(--line);
+  border-radius:17px;
+  padding:13px;
+  margin-bottom:12px;
+  box-shadow:var(--shadow);
+}
+
+.counter {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:12px;
+  font-weight:800;
+  margin-bottom:10px;
+}
+
+.counter b {
+  color:var(--accent);
+  font-size:16px;
+}
+
+.filters {
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  margin-bottom:10px;
+}
+
+.chip {
+  padding:10px 13px;
+  border-radius:20px;
+  background:#f0eff6;
+  color:#64647d;
+  font-size:11px;
+  font-weight:750;
+  min-height:36px;
+}
+
+.chip.active {
+  background:var(--accent);
+  color:white;
+}
+
+input,textarea,select {
+  width:100%;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:12px;
+  background:#fbfbfe;
+  color:var(--ink);
+  font:inherit;
+  font-size:13px;
+  outline:none;
+}
+
+input:focus,textarea:focus,select:focus {
+  border-color:var(--accent2);
+}
+
+.search { margin-bottom:11px; }
+
+.gallery {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:9px;
+}
+
+.tatari-card {
+  position:relative;
+  min-width:0;
+  padding:8px 5px 9px;
+  background:white;
+  border:2px solid var(--line);
+  border-radius:14px;
+  text-align:center;
+  color:var(--ink);
+  min-height:130px;
+}
+
+.tatari-card.selected {
+  border-color:var(--accent);
+  background:#f4f1ff;
+}
+
+.tatari-card img {
+  width:100%;
+  height:76px;
+  object-fit:contain;
+  pointer-events:none;
+}
+
+.tatari-card strong {
+  display:block;
+  font-size:11px;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+
+.tatari-card small {
+  display:block;
+  color:var(--sub);
+  font-size:9px;
+  margin-top:3px;
+}
+
+.check {
+  position:absolute;
+  top:5px;
+  right:5px;
+  width:19px;
+  height:19px;
+  border-radius:50%;
+  background:var(--accent);
+  color:white;
+  font-size:12px;
+  line-height:19px;
+  font-weight:900;
+}
+
+.pager {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-top:13px;
+}
+
+.pager button,.secondary {
+  padding:11px 15px;
+  border-radius:11px;
+  background:var(--soft);
+  color:#6559a6;
+  font-size:12px;
+  font-weight:800;
+}
+
+.primary {
+  width:100%;
+  padding:14px;
+  border-radius:13px;
+  color:white;
+  background:linear-gradient(135deg,#766cc0,#a69bd8);
+  font-size:13px;
+  font-weight:850;
+  margin-top:10px;
+}
+
+.danger {
+  color:var(--danger);
+  background:#fff0f1;
+}
+
+.row-item {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:11px 0;
+  border-bottom:1px solid var(--line);
+}
+
+.row-item:last-child { border-bottom:0; }
+.row-item .grow { flex:1; min-width:0; }
+
+.row-item strong {
+  display:block;
+  font-size:13px;
+  overflow-wrap:anywhere;
+}
+
+.row-item small {
+  display:block;
+  color:var(--sub);
+  font-size:10px;
+  margin-top:3px;
+  overflow-wrap:anywhere;
+}
+
+.row-item button {
+  padding:9px 10px;
+  border-radius:9px;
+  background:var(--soft);
+  color:#6559a6;
+  font-size:11px;
+  font-weight:800;
+  flex-shrink:0;
+}
+
+.form-label {
+  display:block;
+  margin:12px 0 6px;
+  font-size:11px;
+  color:var(--sub);
+  font-weight:800;
+}
+
+.message-item {
+  padding:10px 0;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  gap:8px;
+  align-items:center;
+}
+
+.message-item span {
+  flex:1;
+  min-width:0;
+  font-size:13px;
+  overflow-wrap:anywhere;
+}
+
+.message-item button {
+  padding:9px 10px;
+  border-radius:9px;
+  background:var(--soft);
+  color:#6559a6;
+  font-size:11px;
+  flex-shrink:0;
+}
+
+.toggle {
+  width:42px;
+  height:25px;
+  border-radius:20px;
+  background:#d9d9e5;
+  position:relative;
+  flex-shrink:0;
+  padding:0;
+}
+
+.toggle:after {
+  content:"";
+  width:19px;
+  height:19px;
+  border-radius:50%;
+  background:white;
+  position:absolute;
+  top:3px;
+  left:3px;
+  transition:.15s;
+}
+
+.toggle.on { background:var(--accent); }
+.toggle.on:after { left:20px; }
+
+.notice {
+  padding:11px;
+  border-radius:12px;
+  background:#f2efff;
+  color:#6559a6;
+  font-size:11px;
+  line-height:1.6;
+  margin-bottom:12px;
+}
+
+.empty {
+  padding:25px 10px;
+  text-align:center;
+  color:var(--sub);
+  font-size:12px;
+  grid-column:1 / -1;
+}
+
+footer {
+  text-align:center;
+  color:#a1a1b2;
+  font-size:10px;
+  padding:15px;
+}
+
+/* 編集ダイアログ */
+.modal-backdrop {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:1000;
+  background:rgba(25,25,45,.48);
+  padding:22px;
+  align-items:center;
+  justify-content:center;
+}
+
+.modal-backdrop.open { display:flex; }
+
+.modal {
+  width:100%;
+  max-width:420px;
+  max-height:85vh;
+  overflow:auto;
+  background:white;
+  border-radius:20px;
+  padding:19px;
+  box-shadow:0 12px 40px rgba(0,0,0,.2);
+}
+
+.modal h2 {
+  margin:0 0 8px;
+  font-size:18px;
+}
+
+.modal p {
+  margin:0 0 12px;
+  color:var(--sub);
+  font-size:12px;
+  line-height:1.5;
+  white-space:pre-wrap;
+}
+
+.modal-actions {
+  display:flex;
+  gap:8px;
+  margin-top:15px;
+}
+
+.modal-actions button {
+  flex:1;
+  padding:13px 9px;
+  border-radius:12px;
+  font-size:12px;
+  font-weight:800;
+}
+
+.modal-cancel {
+  background:var(--soft);
+  color:#6559a6;
+}
+
+.modal-save {
+  background:var(--accent);
+  color:white;
+}
+
+.modal-delete {
+  background:#fff0f1;
+  color:var(--danger);
+}
+
+.status-message {
+  position:fixed;
+  left:15px;
+  right:15px;
+  bottom:16px;
+  z-index:1100;
+  padding:12px 15px;
+  border-radius:13px;
+  background:#393452;
+  color:white;
+  font-size:12px;
+  text-align:center;
+  display:none;
+  box-shadow:var(--shadow);
+}
+/* =================================
+   ウィジェットプレビュー
+================================= */
+
+.preview-title{
+  font-size:13px;
+  font-weight:800;
+  color:#77718f;
+  margin:18px 0 8px;
+}
+
+/* 正方形のウィジェット本体 */
+.preview-widget{
+  width:100%;
+  aspect-ratio:1 / 1;
+  overflow:hidden;
+  position:relative;
+  border-radius:22px;
+  padding:7px;
+  background:linear-gradient(135deg,var(--c1),var(--c2));
+  box-shadow:0 5px 15px #0002;
+  color:white;
+}
+
+.preview-widget:before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border:1px solid #ffffff55;
+  border-radius:22px;
+  pointer-events:none;
+  z-index:5;
+}
+
+/* 実際のウィジェットに近い縦配置 */
+.preview-layout{
+  height:100%;
+  display:grid;
+  grid-template-rows:10% 38% minmax(0,1fr) 10% 4%;
+  gap:5px;
+  position:relative;
+  z-index:1;
+  min-height:0;
+}
+
+/* ヘッダー */
+.preview-header{
+  min-width:0;
+  display:flex;
+  align-items:center;
+  gap:3px;
+  overflow:hidden;
+}
+
+.preview-header-title{
+  flex:1;
+  min-width:0;
+  font-size:clamp(10px,3.4vw,17px);
+  font-weight:900;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  text-shadow:0 1px 3px #0004;
+}
+
+.preview-date{
+  flex:0 0 auto;
+  font-size:clamp(7px,2.2vw,10px);
+  font-weight:800;
+  white-space:nowrap;
+  opacity:.9;
+}
+
+/* タタ表示エリア */
+.preview-top{
+  min-height:0;
+  border-radius:12px;
+  overflow:hidden;
+  position:relative;
+  background:
+    linear-gradient(135deg,#ffffff20,#00000018),
+    linear-gradient(135deg,var(--c1),var(--c2));
+  background-size:cover;
+  background-position:center;
+  border:1px solid #ffffff55;
+}
+
+.preview-top:after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(
+    180deg,
+    #0001 0%,
+    #0000 55%,
+    #0004 100%
+  );
+  pointer-events:none;
+}
+
+.preview-pets{
+  position:absolute;
+  inset:5px 5px 5px;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:3px;
+  align-items:end;
+  z-index:2;
+}
+
+.preview-pet{
+  min-width:0;
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  align-items:center;
+}
+
+.preview-pet img{
+  width:100%;
+  height:78%;
+  min-height:0;
+  object-fit:contain;
+  filter:drop-shadow(0 2px 3px #0008);
+}
+
+.preview-pet-name{
+  width:100%;
+  max-width:100%;
+  padding:2px 2px;
+  margin-top:1px;
+  border-radius:6px;
+  background:#28204bbd;
+  border:1px solid #ffffff88;
+  color:white;
+  font-size:clamp(6px,1.9vw,9px);
+  font-weight:800;
+  text-align:center;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  text-shadow:0 1px 2px #000;
+}
+
+.preview-empty-pet{
+  width:100%;
+  height:78%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#ffffffaa;
+  font-size:clamp(6px,1.8vw,9px);
+  text-align:center;
+}
+
+/* 6つのタイル */
+.preview-middle{
+  min-height:0;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-rows:repeat(2,minmax(0,1fr));
+  gap:4px;
+}
+
+.preview-tile{
+  min-width:0;
+  min-height:0;
+  border-radius:9px;
+  border:1px solid #ffffff55;
+  background:#ffffff24;
+  display:flex;
+  align-items:center;
+  gap:3px;
+  padding:3px;
+  overflow:hidden;
+}
+
+.preview-tile:nth-child(even){
+  background:#ffffff32;
+}
+
+.preview-tile-icon{
+  flex:0 0 29%;
+  font-size:clamp(13px,4.6vw,23px);
+  text-align:center;
+  filter:drop-shadow(0 1px 2px #0005);
+}
+
+.preview-tile-text{
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  color:white;
+  font-size:clamp(6px,1.8vw,9px);
+  font-weight:800;
+  line-height:1.2;
+  overflow:hidden;
+}
+
+.preview-tile-text strong{
+  font-size:clamp(7px,2.1vw,10px);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.preview-tile-text span{
+  overflow:hidden;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+}
+
+/* 下段：5つのボタン */
+.preview-bottom{
+  min-height:0;
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:4px;
+}
+
+.preview-nav{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-width:0;
+  border-radius:8px;
+  border:1px solid #ffffff66;
+  background:#ffffff24;
+  color:white;
+  font-size:clamp(7px,2.2vw,10px);
+  font-weight:900;
+  white-space:nowrap;
+  overflow:hidden;
+}
+
+/* フッター */
+.preview-footer{
+  min-width:0;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:#ffffffbb;
+  font-size:clamp(6px,1.8vw,8px);
+  font-weight:700;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+/* 編集画面の説明 */
+.preview-note{
+  font-size:11px;
+  color:#8b879d;
+  margin:7px 2px 14px;
+  line-height:1.5;
+}
+#dlOrder[hidden], #dlCancel[hidden], #themeDelete[hidden] { display:none; }
+.dl-tabs { display:flex; gap:8px; margin:8px 0; }
+.dl-tabs button { flex:1; padding:11px; border:1px solid #cfc9e8; border-radius:12px; background:#fff; color:#5a4fa0; font-weight:800; }
+.dl-tabs button.on { background:#7b70c0; border-color:#7b70c0; color:#fff; }
+.dl-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:8px 0; }
+.dl-tile { position:relative; min-width:0; display:flex; flex-direction:column; gap:4px; padding:6px; border:2px solid transparent; border-radius:12px; text-align:left; font:inherit; }
+.dl-tile.on { border-color:#7b70c0; box-shadow:0 0 0 2px #7b70c0; }
+.dl-tile strong { font-size:13px; overflow-wrap:anywhere; }
+.dl-tile small { font-size:10px; overflow-wrap:anywhere; }
+.dl-thumb { width:100%; height:72px; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:minmax(0,1fr); align-items:end; gap:2px; padding:4px; border-radius:8px; overflow:hidden; background-size:cover; background-position:center; }
+.dl-thumb img { width:100%; height:48px; min-width:0; object-fit:contain; }
+.dl-badge { position:absolute; top:2px; left:2px; min-width:22px; height:22px; line-height:22px; border-radius:11px; background:#7b70c0; color:#fff; font-size:12px; text-align:center; }
+.news-item { background:#fff; color:#33334d; border-radius:14px; padding:14px; margin:8px 0; }
+.news-item summary { font-weight:800; }
+.news-item p { white-space:pre-wrap; font-size:13px; line-height:1.6; margin:10px 0 0; }
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="small">MONSABA WIDGET CUSTOMIZE</div>
+  <h1>Clash Of Critters</h1>
+  <button type="button" data-action="page" data-value="home" style="display:block;padding:0;background:none;color:inherit;font-size:12px;opacity:.9">ウィジェット設定</button>
+</header>
+
+<main>
+
+<section id="home" class="page active">
+  <div class="section-title">設定メニュー</div>
+  <p class="section-sub">変更したい項目を選んでね。</p>
+
+  <div class="home-grid">
+    <button type="button" class="home-tile" data-action="page" data-value="tatari">
+      <div class="emoji">🐾</div>
+      <strong>タタ選択</strong>
+      <small>属性・T1〜T4からお気に入りを選択</small>
+    </button>
+
+    <button type="button" class="home-tile" data-action="page" data-value="messages">
+      <div class="emoji">💬</div>
+      <strong>一言メッセージ編集</strong>
+      <small>時間帯ごとのメッセージを編集</small>
+    </button>
+
+    <button type="button" class="home-tile wide" data-action="page" data-value="shortcuts">
+      <div class="emoji">🔗</div>
+      <strong>ショートカット管理</strong>
+      <small>好きなページを登録してウィジェットに表示</small>
+    </button>
+
+    <button type="button" class="home-tile wide" data-action="page" data-value="tileSelect">
+      <div class="emoji">🧩</div>
+      <strong>タイル選択</strong>
+      <small>表示する6個を選ぶ</small>
+    </button>
+
+    <button type="button" class="home-tile wide" data-action="page" data-value="themes">
+      <div class="emoji">🎨</div>
+      <strong>デザイン管理</strong>
+      <small>デザインの追加と優先順位の変更</small>
+    </button>
+
+    <button type="button" class="home-tile wide" data-action="page" data-value="news">
+      <div class="emoji">📢</div>
+      <strong>お知らせ</strong>
+      <small>更新や新デザインの内容をあとから確認</small>
+    </button>
+  </div>
+
+  <div class="notice" style="margin-top:16px">
+    タタリは最大4体まで固定できます。選ばなかった枠はランダムで登場します。
+  </div>
+</section>
+
+<section id="tatari" class="page">
+  <button type="button" class="back" data-action="page" data-value="home">← 設定トップへ</button>
+
+  <div id="pickTitle" class="section-title">🐾 タタ選択</div>
+  <p class="section-sub">タップするたびに 普通✓ → ピカピカ✨ →（条件選択では 両方）→ 解除。</p>
+
+  <div class="panel">
+    <div class="counter">
+      <span>固定するタタリ</span>
+      <span><b id="selectedCount">0</b><span id="countLimit"> / 4体</span></span>
+    </div>
+
+    <div id="selectedNames" class="section-sub">まだ選択されていません</div>
+
+    <button type="button" class="secondary danger" data-action="clearTatari">
+      選択をすべて解除
+    </button>
+  </div>
+
+  <div class="panel">
+    <input id="tatariSearch" class="search" placeholder="タタリ名で検索...">
+
+    <div class="section-sub">属性</div>
+    <div id="attributeFilters" class="filters"></div>
+
+    <div id="stageLabel" class="section-sub">進化段階</div>
+    <div id="stageFilters" class="filters"></div>
+
+    <div id="stageNotice" class="section-sub"></div>
+  </div>
+
+  <div id="tatariGallery" class="gallery"></div>
+
+  <div class="pager">
+    <button type="button" data-action="pageChange" data-value="-1">前へ</button>
+    <span id="pageInfo"></span>
+    <button type="button" data-action="pageChange" data-value="1">次へ</button>
+  </div>
+
+  <button type="button" id="pickSave" class="primary" data-action="saveTatari">
+    タタ選択を保存
+  </button>
+</section>
+
+<section id="messages" class="page">
+  <button type="button" class="back" data-action="page" data-value="home">← 設定トップへ</button>
+
+  <div class="section-title">💬 一言メッセージ編集</div>
+  <p class="section-sub">時間帯を選んで、表示する文章を編集できます。</p>
+
+  <div class="panel">
+    <label class="form-label" for="messageBand">時間帯</label>
+
+    <select id="messageBand">
+      <option value="morning">朝（6:00〜10:00）</option>
+      <option value="day">昼（10:00〜16:00）</option>
+      <option value="evening">夕方（16:00〜19:00）</option>
+      <option value="night">夜（19:00〜24:00）</option>
+      <option value="midnight">深夜（0:00〜6:00）</option>
+    </select>
+
+    <div id="messageList"></div>
+
+    <label class="form-label" for="newMessage">新しいメッセージ</label>
+    <textarea id="newMessage" rows="2" placeholder="追加する文章を入力..."></textarea>
+
+    <button type="button" class="primary" data-action="addMessage">
+      メッセージを追加
+    </button>
+  </div>
+</section>
+
+<section id="shortcuts" class="page">
+  <button type="button" class="back" data-action="page" data-value="home">← 設定トップへ</button>
+
+  <div class="section-title">🔗 ショートカット管理</div>
+  <p class="section-sub">登録数に制限はありません。ウィジェットに表示するものを3つまで選べます。</p>
+
+  <div class="notice">
+    表示中のショートカットは最大3つです。表示スイッチを切り替えてね。
+  </div>
+
+  <div class="panel">
+    <div id="shortcutList"></div>
+  </div>
+
+  <div class="panel">
+    <div class="section-title">新しいショートカット</div>
+
+    <label class="form-label" for="shortcutIcon">アイコン（絵文字）</label>
+    <input id="shortcutIcon" value="🔗" maxlength="4">
+
+    <label class="form-label" for="shortcutName">名前</label>
+    <input id="shortcutName" placeholder="例：タタリ図鑑">
+
+    <label class="form-label" for="shortcutURL">URL</label>
+    <input id="shortcutURL" placeholder="https://example.com" inputmode="url">
+
+    <button type="button" class="primary" data-action="addShortcut">
+      ショートカットを追加
+    </button>
+  </div>
+</section>
+
+<section id="themes" class="page">
+  <button type="button" class="back" data-action="page" data-value="home">← 設定トップへ</button>
+  <div class="section-title">🎨 デザイン管理</div>
+  <button type="button" class="primary" data-action="page" data-value="themeOrder">📋 デザイン一覧（優先順位）</button>
+  <button type="button" class="primary" data-action="newTheme">新しいデザインを追加</button>
+  <button type="button" class="primary" data-action="copyThemes">配信用JSONをコピー</button>
+  <button type="button" class="secondary" data-action="toggleImages" data-value="listImages">配布画像一覧</button>
+  <div id="listImages" hidden></div>
+</section>
+
+<section id="themeOrder" class="page">
+  <button type="button" class="back" data-action="page" data-value="themes">← デザイン管理へ</button>
+  <div class="section-title">📋 デザイン一覧</div>
+  <div class="dl-tabs">
+    <button type="button" id="dlLocal" data-action="themeSource" data-value="local">自作デザイン</button>
+    <button type="button" id="dlRemote" data-action="themeSource" data-value="remote">配信デザイン</button>
+  </div>
+  <p class="section-sub" id="dlNote"></p>
+  <button type="button" class="primary" id="dlOrder" data-action="orderToggle">順番変更</button>
+  <button type="button" class="secondary" id="dlCancel" data-action="orderCancel" hidden>順番変更をやめる</button>
+  <div class="dl-grid" id="dlList"></div>
+</section>
+
+<section id="news" class="page">
+  <button type="button" class="back" data-action="page" data-value="home">← 設定トップへ</button>
+  <div class="section-title">📢 お知らせ</div>
+  <div id="newsList"></div>
+</section>
+
+<section id="themeEdit" class="page">
+  <button type="button" class="back" data-action="page" data-value="themes">← 一覧へ（保存しない）</button>
+  <div class="panel">
+    <label class="form-label">名前</label><input id="themeName">
+    <label class="form-label">背景色（同じ色にすると単色）</label>
+    <div style="display:flex;gap:8px">
+      <input type="color" id="themeColor1" style="height:48px">
+      <input type="color" id="themeColor2" style="height:48px">
+    </div>
+    <label class="form-label">背景画像のURL（空欄なら通常の背景）</label>
+    <input id="themeURL" inputmode="url" placeholder="https://...">
+    <button type="button" class="secondary" data-action="toggleImages" data-value="formImages">配布画像から選ぶ</button>
+    <div id="formImages" hidden></div>
+    <label class="form-label">条件</label>
+    <div id="themeCond" class="section-sub"></div>
+    <button type="button" class="secondary" data-action="pickTheme">タタリを選ぶ</button>
+    <label class="form-label">反映する体数（複数選択可）</label>
+    <div id="themeCounts" style="display:flex;gap:14px;flex-wrap:wrap"></div>
+  </div>
+  <div class="preview-title">
+    プレビュー｜実際のウィジェット表示イメージ
+  </div>
+
+  <div class="preview-widget" id="preview">
+    <div class="preview-layout">
+
+      <!-- ヘッダー -->
+      <div class="preview-header">
+        <div class="preview-header-title">
+          Clash Of Critters🎄
+        </div>
+        <div class="preview-date">12/21</div>
+      </div>
+
+      <!-- タタ表示エリア -->
+      <div class="preview-top" id="previewTop">
+        <div class="preview-pets" id="previewPets"></div>
+      </div>
+
+      <!-- 中段：6つのタイル -->
+      <div class="preview-middle">
+
+        <div class="preview-tile">
+          <div class="preview-tile-icon">💎</div>
+          <div class="preview-tile-text">
+            <strong>メイン</strong>
+            <span>ラフトレース</span>
+            <span>終了まであと10時間19分</span>
+          </div>
+        </div>
+
+        <div class="preview-tile">
+          <div class="preview-tile-icon">🎰</div>
+          <div class="preview-tile-text">
+            <strong>課金</strong>
+            <span>貯金箱</span>
+            <span>終了まであと1日10時間</span>
+          </div>
+        </div>
+
+        <div class="preview-tile">
+          <div class="preview-tile-icon">🧟</div>
+          <div class="preview-tile-text">
+            <strong>ゾンビラッシュ</strong>
+            <span>開催中</span>
+            <span>終了まであと19分</span>
+          </div>
+        </div>
+
+        <div class="preview-tile">
+          <div class="preview-tile-icon">🏝️</div>
+          <div class="preview-tile-text">
+            <strong>今週のバフ</strong>
+            <span>弁当2倍・与ダメージ増加</span>
+          </div>
+        </div>
+
+        <div class="preview-tile">
+          <div class="preview-tile-icon">⚔️</div>
+          <div class="preview-tile-text">
+            <strong>ボスラリー</strong>
+            <span>交代まであと10時間19分</span>
+          </div>
+        </div>
+
+        <div class="preview-tile">
+          <div class="preview-tile-icon">🔥</div>
+          <div class="preview-tile-text">
+            <strong>メイン（予定）</strong>
+            <span>遺跡探索</span>
+            <span>あと10時間19分</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 下段：5つのボタン -->
+      <div class="preview-bottom">
+        <div class="preview-nav">図鑑</div>
+        <div class="preview-nav">ツール</div>
+        <div class="preview-nav">更新</div>
+        <div class="preview-nav">攻略</div>
+        <div class="preview-nav">イベント</div>
+      </div>
+
+      <!-- フッター -->
+      <div class="preview-footer" id="previewFooter">
+        monsaba.com | テーマ名
+      </div>
+
+    </div>
+  </div>
+  <div id="pvNote" class="section-sub"></div>
+  <button type="button" class="primary" data-action="saveTheme">このデザインを保存</button>
+  <button type="button" class="secondary" id="themeDelete" data-action="deleteTheme">このデザインを削除</button>
+</section>
+
+<section id="tileSelect" class="page">
+  <button type="button" class="back" data-action="page" data-value="home">← 設定トップへ</button>
+  <div class="section-title">🧩 タイル選択</div>
+  <p class="section-sub">タップした順に並びます（左上から右へ）。足りない分は標準タイルが入ります。</p>
+  <div class="panel"><div id="tileList"></div></div>
+</section>
+
+</main>
+
+<footer>monsaba.com · Clash Of Critters</footer>
+
+<div id="modalBackdrop" class="modal-backdrop">
+  <div class="modal">
+    <h2 id="modalTitle"></h2>
+    <p id="modalDescription"></p>
+    <div id="modalFields"></div>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<div id="statusMessage" class="status-message"></div>
+
+<script>
+const DATA = ${dataJSON};
+
+let selected = [...(DATA.selected || [])];
+let settings = DATA.settings || {};
+let tatari = DATA.tatari || [];
+const zombies = DATA.zombies || [];
+const allUnits = tatari.concat(zombies);
+let showZombies = false;
+let zombieAttribute = "すべて";
+let zombieRank = "すべて";
+
+settings.themes = settings.themes || [];
+let savedSelected = [...selected];
+let draft = null;
+let picking = false;
+
+function current() {
+  return picking ? draft.tatari : selected;
+}
+
+function baseId(key) {
+  return key.replace(/[*?]$/, "");
+}
+
+function keyName(key) {
+  const t = allUnits.find(x => x.id === baseId(key));
+  const mark = key.endsWith("*") ? "✨" : key.endsWith("?") ? "（両方）" : "";
+  return (t ? t.jp : baseId(key)) + mark;
+}
+
+function validCounts(t) {
+  const max = Math.min(t.tatari.length, 4);
+  const valid = (t.counts || []).filter(n => n <= max).sort();
+  return valid.length || !max ? valid : [max];
+}
+
+function condText(t) {
+  if (!t.tatari.length) return "未選択";
+  return t.tatari.map(keyName).join("・") + " のうち " +
+    validCounts(t).map(n => n + "体").join("か") + " が出たら切り替え";
+}
+
+function renderCounts() {
+  const max = Math.min(draft.tatari.length, 4);
+  const on = validCounts(draft);
+  let html = "";
+  for (let n = 1; n <= max; n++) {
+    html += '<label style="display:flex;align-items:center;gap:4px">' +
+      '<input type="checkbox" value="' + n + '" style="width:auto;margin:0"' +
+      (on.includes(n) ? " checked" : "") + '>' + n + '体</label>';
+  }
+  document.getElementById("themeCounts").innerHTML = html || "先にタタリを選んでね";
+  document.getElementById("themeCond").textContent = condText(draft);
+}
+
+document.getElementById("themeCounts").addEventListener("change", () => {
+  draft.counts = [...document.querySelectorAll("#themeCounts input:checked")]
+    .map(x => Number(x.value));
+  // 全部外した場合は最大の体数に戻る
+  renderCounts();
+});
+
+// お知らせ一覧(開いたものは既読にする)
+function renderNews() {
+  const box = document.getElementById("newsList");
+  box.innerHTML = (DATA.news || []).map(n =>
+    '<details class="news-item" data-id="' + escapeHTML(n.id) + '"><summary>' +
+    (n.read ? "" : "🆕 ") + escapeHTML(n.title + " " + n.date) +
+    '</summary><p>' + escapeHTML(n.body) + '</p></details>'
+  ).join("") || '<div class="empty">お知らせはありません</div>';
+
+  box.querySelectorAll("details").forEach(d => {
+    d.addEventListener("toggle", () => {
+      const item = DATA.news.find(n => n.id === d.dataset.id);
+      if (!d.open || !item || item.read) return;
+      item.read = true;
+      window.location.href = "clashsettings://read?id=" + encodeURIComponent(item.id);
+    });
+  });
+}
+
+// デザイン一覧(番号が小さいほど優先)
+let themeSource = "local";
+let picked = null; // 順番変更中はタップした順の番号
+
+function renderThemeOrder() {
+  const local = themeSource === "local";
+  const list = local ? settings.themes : (DATA.remoteThemes || []);
+
+  document.getElementById("dlLocal").classList.toggle("on", local);
+  document.getElementById("dlRemote").classList.toggle("on", !local);
+  document.getElementById("dlOrder").hidden = !local || list.length < 2;
+  document.getElementById("dlOrder").textContent = picked ? "決定" : "順番変更";
+  document.getElementById("dlCancel").hidden = !picked;
+  document.getElementById("dlNote").textContent = !local
+    ? "配信デザインは確認のみです。順番は変更できません。自作デザインが当てはまらないときに、番号順で使われます。"
+    : picked
+      ? "優先したい順にタップしてください（もう一度タップで解除）"
+      : "番号が小さいほど優先。タップで編集できます";
+
+  document.getElementById("dlList").innerHTML = list.map((t, i) => {
+    const no = picked ? picked.indexOf(i) + 1 : i + 1;
+    const mid = mixHex(t.color1, t.color2, 0.5);
+    const [r, g, b] = [1, 3, 5].map(n => parseInt(mid.slice(n, n + 2), 16));
+    const color = r * 0.299 + g * 0.587 + b * 0.114 < 140 ? "#fff" : "#000";
+    const gradient = "linear-gradient(135deg," + t.color1 + "," + t.color2 + ")";
+    const bg = t.imageURL && validWebURL(t.imageURL)
+      ? "url(" + JSON.stringify(t.imageURL) + ")"
+      : gradient;
+    const pets = t.tatari.slice(0, 4).map(key => {
+      const unit = allUnits.find(x => x.id === baseId(key));
+      return unit ? '<img src="' + escapeHTML(unit.image) + '">' : "";
+    }).join("");
+
+    return '<button type="button" class="dl-tile' + (picked && no ? " on" : "") +
+      '" data-action="themeTap" data-index="' + i +
+      '" style="background:' + gradient + ';color:' + color + '">' +
+      (no ? '<span class="dl-badge">' + no + '</span>' : "") +
+      '<div class="dl-thumb" style="background-image:' + escapeHTML(bg) + '">' + pets + '</div>' +
+      '<strong>' + escapeHTML(t.name) + '</strong>' +
+      '<small>' + escapeHTML(condText(t)) + '</small></button>';
+  }).join("") || '<div class="empty">' +
+    (local ? "追加デザインはまだありません" : "配信デザインはありません") + '</div>';
+}
+
+function toggleOrder() {
+  if (themeSource !== "local") return;
+  if (!picked) {
+    picked = [];
+  } else {
+    // タップしなかったデザインは今の順番のまま後ろに並ぶ
+    if (picked.length) {
+      settings.themes = picked.map(i => settings.themes[i])
+        .concat(settings.themes.filter((t, i) => !picked.includes(i)));
+      saveSettingsOnly();
+    }
+    picked = null;
+  }
+  renderThemeOrder();
+}
+
+function tapTheme(index) {
+  if (themeSource !== "local") return;
+  if (!picked) {
+    editTheme(index);
+    return;
+  }
+  const p = picked.indexOf(index);
+  if (p < 0) picked.push(index);
+  else picked.splice(p, 1);
+  renderThemeOrder();
+}
+
+function mixHex(a, b, rate) {
+  return "#" + [1, 3, 5].map(i =>
+    Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - rate) +
+      parseInt(b.slice(i, i + 2), 16) * rate).toString(16).padStart(2, "0")
+  ).join("");
+}
+
+// 配布テーマ制作ツールと同じ見た目のプレビュー
+function renderPreview() {
+  const $ = id => document.getElementById(id);
+  const c1 = $("themeColor1").value;
+  const c2 = $("themeColor2").value;
+  const url = $("themeURL").value.trim();
+  const gradient = "linear-gradient(135deg," + c1 + "," + c2 + ")";
+  const widget = $("preview");
+  widget.style.setProperty("--c1", c1);
+  widget.style.setProperty("--c2", c2);
+  widget.style.background = gradient;
+
+  const note = $("pvNote");
+  const src = url && validWebURL(url) ? url : DATA.normalBg;
+  const show = u => {
+    $("previewTop").style.backgroundImage =
+      "linear-gradient(#0001,#0001),url(" + JSON.stringify(u) + ")";
+  };
+  note.textContent = "";
+  show(src);
+  const test = new Image();
+  test.onerror = () => {
+    if ($("themeURL").value.trim() !== url) return;
+    note.textContent = "画像を読み込めません。画像そのもののURLか確認してね。";
+    show(DATA.normalBg);
+  };
+  test.src = src;
+
+  $("previewFooter").textContent =
+    "monsaba.com | " + ($("themeName").value.trim() || "テーマ名");
+
+  $("previewPets").innerHTML = [0, 1, 2, 3].map(i => {
+    const key = draft.tatari[i];
+    const t = key && allUnits.find(x => x.id === baseId(key));
+    if (!t) {
+      return '<div class="preview-pet"><div class="preview-empty-pet">' +
+        (key ? "画像なし" : "タタ未選択") + '</div></div>';
+    }
+    return '<div class="preview-pet"><img src="' + escapeHTML(t.image) +
+      '"><div class="preview-pet-name">' + escapeHTML(keyName(key)) + '</div></div>';
+  }).join("");
+}
+
+["themeName", "themeColor1", "themeColor2", "themeURL"].forEach(id =>
+  document.getElementById(id).addEventListener("input", renderPreview));
+
+// 配布画像一覧(GitHubの同じリポジトリの画像)
+function toggleImages(boxId) {
+  const box = document.getElementById(boxId);
+  box.hidden = !box.hidden;
+  if (box.hidden) return;
+
+  const data = DATA.images;
+  if (data.error || !data.list.length) {
+    box.textContent = data.error || "配布画像はまだありません";
+    return;
+  }
+
+  box.innerHTML = data.list.map((f, i) =>
+    '<div style="margin:12px 0">' +
+    '<img loading="lazy" src="' + escapeHTML(f.url) +
+    '" style="width:100%;max-height:140px;object-fit:cover;border-radius:8px">' +
+    '<div style="font-size:12px;word-break:break-all">' + escapeHTML(f.path) + '</div>' +
+    '<button type="button" class="secondary" data-action="copyImage" data-index="' + i + '">URLをコピー</button>' +
+    (boxId === "formImages"
+      ? '<button type="button" class="secondary" data-action="useImage" data-index="' + i + '">背景に使う</button>'
+      : "") +
+    '</div>'
+  ).join("");
+}
+
+function editTheme(index) {
+  document.getElementById("formImages").hidden = true;
+  const old = settings.themes[index];
+  draft = old
+    ? {...old, tatari:[...old.tatari], counts:[...(old.counts || [])]}
+    : {id:"theme-" + Date.now(), name:"", color1:"#d5f0f1", color2:"#cde8d7", imageURL:"", tatari:[], counts:[]};
+  document.getElementById("themeName").value = draft.name;
+  document.getElementById("themeColor1").value = draft.color1;
+  document.getElementById("themeColor2").value = draft.color2;
+  document.getElementById("themeURL").value = draft.imageURL;
+  const del = document.getElementById("themeDelete");
+  del.hidden = !old;
+  del.dataset.index = index;
+  openPage("themeEdit");
+}
+
+function readDraft() {
+  draft.name = document.getElementById("themeName").value.trim();
+  draft.color1 = document.getElementById("themeColor1").value;
+  draft.color2 = document.getElementById("themeColor2").value;
+  draft.imageURL = document.getElementById("themeURL").value.trim();
+}
+
+function saveTheme() {
+  readDraft();
+  if (!draft.tatari.length) {
+    showStatus("条件のタタリを1体以上選んでね。");
+    return;
+  }
+  if (draft.imageURL && !validWebURL(draft.imageURL)) {
+    showStatus("URLは https:// または http:// から入力してね。");
+    return;
+  }
+  draft.counts = validCounts(draft);
+  draft.name = draft.name || "追加デザイン";
+  const i = settings.themes.findIndex(t => t.id === draft.id);
+  if (i >= 0) settings.themes[i] = draft;
+  else settings.themes.push(draft);
+  openPage("themes");
+  saveSettingsOnly();
+  showStatus("保存したよ。設定画面を閉じると反映されるよ。");
+}
+
+let attributeFilter = "すべて";
+let stageFilter = "すべて";
+let currentPage = 0;
+
+const PAGE_SIZE = 12;
+
+const bands = [
+  ["morning","朝"],
+  ["day","昼"],
+  ["evening","夕方"],
+  ["night","夜"],
+  ["midnight","深夜"]
+];
+
+let modalAction = null;
+let modalIndex = -1;
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c]));
+}
+
+function showStatus(message) {
+  const el = document.getElementById("statusMessage");
+  el.textContent = message;
+  el.style.display = "block";
+
+  if (window.statusTimer) {
+    clearTimeout(window.statusTimer);
+  }
+
+  window.statusTimer = setTimeout(() => {
+    el.style.display = "none";
+  }, 2200);
+}
+
+const BUILTIN_TILES = [["main","メイン"],["paid","課金"],["rush","ゾンビラッシュ"],["buff","今週のバフ"],["boss","ボスラリー"],["next","メイン（予定）"]];
+
+function tilePool() {
+  return BUILTIN_TILES.map(x => ({id:x[0], title:x[1]})).concat(DATA.remoteTiles);
+}
+
+function renderTileSelect() {
+  settings.tiles = settings.tiles.filter(id => tilePool().some(t => t.id === id));
+  document.getElementById("tileList").innerHTML = tilePool().map(t => {
+    const n = settings.tiles.indexOf(t.id) + 1;
+    return '<div class="row-item"><div class="grow"><strong>' +
+      escapeHTML((t.emoji ? t.emoji + " " : "") + (t.title || "タイル")) +
+      '</strong></div><button type="button" data-action="toggleTile" data-id="' +
+      escapeHTML(t.id) + '">' + (n ? n + "番目 ✓" : "選ぶ") + '</button></div>';
+  }).join("");
+}
+
+function toggleTile(id) {
+  const i = settings.tiles.indexOf(id);
+  if (i >= 0) settings.tiles.splice(i, 1);
+  else if (settings.tiles.length >= 6) {
+    showStatus("選べるのは6個まで。先に1個外してね。");
+    return;
+  } else settings.tiles.push(id);
+  renderTileSelect();
+  saveSettingsOnly();
+}
+
+function openPage(id) {
+  if (picking && id === "home") {
+    picking = false;
+    id = "themeEdit";
+  }
+  document.querySelectorAll(".page").forEach(x => {
+    x.classList.remove("active");
+  });
+
+  const page = document.getElementById(id);
+  if (!page) return;
+
+  page.classList.add("active");
+
+  if (id === "news") renderNews();
+  if (id === "themeOrder") {
+    picked = null;
+    renderThemeOrder();
+  }
+  if (id === "themeEdit") {
+    renderCounts();
+    renderPreview();
+  }
+
+  if (id === "tatari") {
+    document.getElementById("pickTitle").textContent = picking ? "🎨 条件のタタリを選択" : "🐾 タタ選択";
+    document.getElementById("countLimit").textContent = picking ? "体" : " / 4体";
+    document.getElementById("pickSave").textContent = picking ? "この条件で決定" : "タタ選択を保存";
+    currentPage = 0;
+    renderFilters();
+    renderTatari();
+  }
+
+  if (id === "tileSelect") renderTileSelect();
+  if (id === "messages") renderMessages();
+  if (id === "shortcuts") renderShortcuts();
+
+  window.scrollTo(0, 0);
+}
+
+function filterChips(values, active, action) {
+  return values.map(value =>
+    '<button type="button" class="chip ' +
+    (active === value ? "active" : "") +
+    '" data-action="' + action + '" data-value="' +
+    escapeHTML(value) + '">' +
+    escapeHTML(value) +
+    '</button>'
+  ).join("");
+}
+
+function renderFilters() {
+  const attributeOrder = ["水", "火", "草", "岩", "雷"];
+  const allAttrs = [...new Set(tatari.map(t => t.element).filter(Boolean))];
+  const attrs = showZombies
+    ? ["無", ...attributeOrder]
+    : [
+        ...attributeOrder.filter(value => allAttrs.includes(value)),
+        ...allAttrs.filter(value => !attributeOrder.includes(value))
+      ];
+  const stages = showZombies ? ["ノーマル", "ボス"] : ["T1", "T2", "T3", "T4"];
+
+  document.getElementById("attributeFilters").innerHTML = filterChips(
+    ["すべて", ...attrs],
+    showZombies ? zombieAttribute : attributeFilter,
+    "attributeFilter"
+  );
+
+  document.getElementById("stageLabel").textContent =
+    showZombies ? "区分" : "進化段階";
+
+  document.getElementById("stageFilters").innerHTML =
+    filterChips(
+      ["すべて", ...stages],
+      showZombies ? zombieRank : stageFilter,
+      "stageFilter"
+    ) +
+    '<button type="button" class="chip" data-action="zombieFilter">' +
+    (showZombies ? "タタ" : "ゾンビ") + '</button>';
+
+  const stageCount = tatari.filter(t => t.stage).length;
+
+  document.getElementById("stageNotice").textContent =
+    !showZombies && stageCount === 0
+      ? "この図鑑データでは進化段階を判定できないため、T1〜T4の絞り込み結果が表示されない場合があります。"
+      : "";
+}
+
+function setAttributeFilter(value) {
+  if (showZombies) zombieAttribute = value;
+  else attributeFilter = value;
+  currentPage = 0;
+  renderFilters();
+  renderTatari();
+}
+
+function toggleZombies() {
+  showZombies = !showZombies;
+  currentPage = 0;
+  renderFilters();
+  renderTatari();
+}
+
+function setStageFilter(value) {
+  if (showZombies) zombieRank = value;
+  else stageFilter = value;
+  currentPage = 0;
+  renderFilters();
+  renderTatari();
+}
+
+function getFilteredTatari() {
+  const keyword = document
+    .getElementById("tatariSearch")
+    .value.trim()
+    .toLowerCase();
+
+  const attribute = showZombies ? zombieAttribute : attributeFilter;
+
+  return (showZombies ? zombies : tatari).filter(t => {
+    if (attribute !== "すべて" && t.element !== attribute) return false;
+
+    if (showZombies) {
+      if (zombieRank !== "すべて" && t.boss !== (zombieRank === "ボス")) {
+        return false;
+      }
+    } else if (stageFilter !== "すべて" && t.stage !== stageFilter) {
+      return false;
+    }
+
+    if (keyword) {
+      const text = (t.jp + " " + t.en).toLowerCase();
+      if (!text.includes(keyword)) return false;
+    }
+
+    return true;
+  });
+}
+
+function renderSelectedInfo() {
+  document.getElementById("selectedCount").textContent =
+    current().length;
+
+  document.getElementById("selectedNames").textContent =
+    current().length
+      ? current().map(keyName).join("・")
+      : "まだ選択されていません";
+}
+
+function renderTatari() {
+  const filtered = getFilteredTatari();
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filtered.length / PAGE_SIZE)
+  );
+
+  currentPage = Math.min(currentPage, totalPages - 1);
+  currentPage = Math.max(0, currentPage);
+
+  const start = currentPage * PAGE_SIZE;
+  const shown = filtered.slice(start, start + PAGE_SIZE);
+
+  const gallery = document.getElementById("tatariGallery");
+
+  if (!shown.length) {
+    gallery.innerHTML =
+      '<div class="empty">該当するタタリがいません</div>';
+  } else {
+    gallery.innerHTML = shown.map(t => {
+      const key = current().find(k => baseId(k) === t.id);
+      const isSelected = !!key;
+      const mark = !key ? "" : key.endsWith("*") ? "✨" : key.endsWith("?") ? "両" : "✓";
+
+      return '<button type="button" class="tatari-card ' +
+        (isSelected ? "selected" : "") +
+        '" data-action="toggleTatari" data-id="' +
+        escapeHTML(t.id) + '">' +
+        (isSelected ? '<span class="check">' + mark + '</span>' : '') +
+        '<img src="' + escapeHTML(t.image) + '" loading="lazy" alt="">' +
+        '<strong>' + escapeHTML(t.jp) + '</strong>' +
+        '<small>' + escapeHTML(t.element || "属性不明") +
+        ' · ' + escapeHTML(t.zombie ? (t.boss ? "ボス" : "ノーマル") : t.stage || "段階不明") + '</small>' +
+        '</button>';
+    }).join("");
+  }
+
+  document.getElementById("pageInfo").textContent =
+    (currentPage + 1) + " / " + totalPages +
+    " ページ · " + filtered.length + "体";
+
+  renderSelectedInfo();
+}
+
+function changePage(delta) {
+  const filtered = getFilteredTatari();
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filtered.length / PAGE_SIZE)
+  );
+
+  currentPage = Math.max(
+    0,
+    Math.min(totalPages - 1, currentPage + delta)
+  );
+
+  renderTatari();
+}
+
+function toggleTatari(id) {
+  const list = current();
+  const index = list.findIndex(k => baseId(k) === id);
+
+  if (index < 0) {
+    if (!picking && list.length >= 4) {
+      showStatus("固定できるタタリは4体までだよ。先に1体解除してね。");
+      return;
+    }
+    list.push(id);
+  } else if (list[index] === id && !zombies.some(z => z.id === id)) {
+    list[index] = id + "*";
+  } else if (picking && list[index] === id + "*") {
+    list[index] = id + "?";
+  } else {
+    list.splice(index, 1);
+  }
+
+  renderTatari();
+}
+
+function clearTatari() {
+  current().length = 0;
+  renderTatari();
+  showStatus("選択を解除したよ。保存ボタンを押してね。");
+}
+
+function saveTatari() {
+  if (picking) {
+    openPage("home");
+    return;
+  }
+  savedSelected = [...selected];
+  sendToScriptable();
+  showStatus("変更を受け取ったよ。設定画面を閉じると保存されるよ。");
+}
+
+function renderMessages() {
+  const key = document.getElementById("messageBand").value;
+  const messages = settings.messages[key] || [];
+
+  document.getElementById("messageList").innerHTML =
+    messages.length
+      ? messages.map((message, index) =>
+          '<div class="message-item">' +
+          '<span>' + escapeHTML(message) + '</span>' +
+          '<button type="button" data-action="editMessage" data-index="' +
+          index + '">編集</button>' +
+          '<button type="button" data-action="deleteMessage" data-index="' +
+          index + '">削除</button>' +
+          '</div>'
+        ).join("")
+      : '<div class="empty">メッセージがありません</div>';
+}
+
+function addMessage() {
+  const key = document.getElementById("messageBand").value;
+  const value = document.getElementById("newMessage").value.trim();
+
+  if (!value) {
+    showStatus("メッセージを入力してね。");
+    return;
+  }
+
+  if (!settings.messages[key]) {
+    settings.messages[key] = [];
+  }
+
+  settings.messages[key].push(value);
+  document.getElementById("newMessage").value = "";
+
+  renderMessages();
+  saveSettingsOnly();
+  showStatus("メッセージを追加したよ。");
+}
+
+function renderShortcuts() {
+  const list = settings.shortcuts || [];
+  const visibleCount = list.filter(x => x.visible).length;
+
+  document.getElementById("shortcutList").innerHTML =
+    list.map((item, index) =>
+      '<div class="row-item">' +
+      '<div style="font-size:23px;width:32px;text-align:center">' +
+      escapeHTML(item.icon || "🔗") + '</div>' +
+      '<div class="grow"><strong>' + escapeHTML(item.name) +
+      '</strong><small>' + escapeHTML(item.url) + '</small></div>' +
+      '<button type="button" data-action="editShortcut" data-index="' +
+      index + '">編集</button>' +
+      '<button type="button" class="toggle ' +
+      (item.visible ? "on" : "") +
+      '" data-action="toggleShortcut" data-index="' +
+      index + '" aria-label="表示切替"></button>' +
+      '<button type="button" data-action="deleteShortcut" data-index="' +
+      index + '">削除</button>' +
+      '</div>'
+    ).join("") +
+    '<div class="section-sub" style="margin-top:10px">ウィジェット表示中：' +
+    visibleCount + ' / 3</div>';
+}
+
+function validWebURL(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:";
+  } catch (e) {
+    return false;
+  }
+}
+
+function addShortcut() {
+  const icon =
+    document.getElementById("shortcutIcon").value.trim() || "🔗";
+
+  const name =
+    document.getElementById("shortcutName").value.trim();
+
+  const url =
+    document.getElementById("shortcutURL").value.trim();
+
+  if (!name || !url) {
+    showStatus("名前とURLを入力してね。");
+    return;
+  }
+
+  if (!validWebURL(url)) {
+    showStatus("URLは https:// または http:// から入力してね。");
+    return;
+  }
+
+  settings.shortcuts.push({
+    id: "custom-" + Date.now() + "-" +
+      Math.floor(Math.random() * 10000),
+    name,
+    url,
+    icon,
+    visible: false
+  });
+
+  document.getElementById("shortcutName").value = "";
+  document.getElementById("shortcutURL").value = "";
+
+  renderShortcuts();
+  saveSettingsOnly();
+  showStatus("ショートカットを追加したよ。");
+}
+
+function toggleShortcut(index) {
+  const item = settings.shortcuts[index];
+  if (!item) return;
+
+  if (!item.visible) {
+    const count = settings.shortcuts.filter(x => x.visible).length;
+
+    if (count >= 3) {
+      showStatus("ウィジェットに表示できるのは3つまでだよ。");
+      return;
+    }
+  }
+
+  item.visible = !item.visible;
+  renderShortcuts();
+  saveSettingsOnly();
+}
+
+function saveSettingsOnly() {
+  sendToScriptable();
+}
+
+function openModal(title, description, fields, actions) {
+  document.getElementById("modalTitle").textContent = title;
+  document.getElementById("modalDescription").textContent =
+    description || "";
+
+  document.getElementById("modalFields").innerHTML =
+    fields || "";
+
+  document.getElementById("modalActions").innerHTML =
+    actions || "";
+
+  document.getElementById("modalBackdrop").classList.add("open");
+}
+
+function closeModal() {
+  document.getElementById("modalBackdrop").classList.remove("open");
+  modalAction = null;
+  modalIndex = -1;
+}
+
+function editMessage(index) {
+  const key = document.getElementById("messageBand").value;
+  const old = settings.messages[key][index];
+
+  if (old === undefined) return;
+
+  modalAction = "saveMessage";
+  modalIndex = index;
+
+  openModal(
+    "メッセージを編集",
+    "文章を変更して保存してね。",
+    '<label class="form-label" for="modalText">メッセージ</label>' +
+    '<textarea id="modalText" rows="4">' +
+    escapeHTML(old) + '</textarea>',
+    '<button type="button" class="modal-cancel" data-action="closeModal">キャンセル</button>' +
+    '<button type="button" class="modal-save" data-action="confirmModal">保存</button>'
+  );
+}
+
+function deleteMessage(index) {
+  const key = document.getElementById("messageBand").value;
+
+  if (!settings.messages[key] ||
+      settings.messages[key][index] === undefined) return;
+
+  modalAction = "confirmDeleteMessage";
+  modalIndex = index;
+
+  openModal(
+    "メッセージを削除",
+    "このメッセージを削除する？",
+    "",
+    '<button type="button" class="modal-cancel" data-action="closeModal">キャンセル</button>' +
+    '<button type="button" class="modal-delete" data-action="confirmModal">削除する</button>'
+  );
+}
+
+function editShortcut(index) {
+  const item = settings.shortcuts[index];
+  if (!item) return;
+
+  modalAction = "saveShortcut";
+  modalIndex = index;
+
+  openModal(
+    "ショートカットを編集",
+    "名前・URL・アイコンを変更できるよ。",
+    '<label class="form-label" for="modalName">名前</label>' +
+    '<input id="modalName" value="' + escapeHTML(item.name) + '">' +
+    '<label class="form-label" for="modalURL">URL</label>' +
+    '<input id="modalURL" value="' + escapeHTML(item.url) + '" inputmode="url">' +
+    '<label class="form-label" for="modalIcon">アイコン（絵文字）</label>' +
+    '<input id="modalIcon" value="' + escapeHTML(item.icon || "🔗") + '" maxlength="4">',
+    '<button type="button" class="modal-cancel" data-action="closeModal">キャンセル</button>' +
+    '<button type="button" class="modal-save" data-action="confirmModal">保存</button>'
+  );
+}
+
+function deleteShortcut(index) {
+  if (!settings.shortcuts[index]) return;
+
+  modalAction = "confirmDeleteShortcut";
+  modalIndex = index;
+
+  openModal(
+    "ショートカットを削除",
+    "このショートカットを削除する？",
+    "",
+    '<button type="button" class="modal-cancel" data-action="closeModal">キャンセル</button>' +
+    '<button type="button" class="modal-delete" data-action="confirmModal">削除する</button>'
+  );
+}
+
+function confirmModal() {
+  if (modalAction === "confirmDeleteTheme") {
+    settings.themes.splice(modalIndex, 1);
+    closeModal();
+    openPage("themeOrder");
+    saveSettingsOnly();
+    return;
+  }
+
+  if (modalAction === "saveMessage") {
+    const key = document.getElementById("messageBand").value;
+    const value = document.getElementById("modalText").value.trim();
+
+    if (!value) {
+      showStatus("空欄にはできないよ。削除を使ってね。");
+      return;
+    }
+
+    settings.messages[key][modalIndex] = value;
+    closeModal();
+    renderMessages();
+    saveSettingsOnly();
+    showStatus("メッセージを編集したよ。");
+    return;
+  }
+
+  if (modalAction === "confirmDeleteMessage") {
+    const key = document.getElementById("messageBand").value;
+
+    settings.messages[key].splice(modalIndex, 1);
+    closeModal();
+    renderMessages();
+    saveSettingsOnly();
+    showStatus("メッセージを削除したよ。");
+    return;
+  }
+
+  if (modalAction === "saveShortcut") {
+    const name =
+      document.getElementById("modalName").value.trim();
+
+    const url =
+      document.getElementById("modalURL").value.trim();
+
+    const icon =
+      document.getElementById("modalIcon").value.trim() || "🔗";
+
+    if (!name || !url) {
+      showStatus("名前とURLを入力してね。");
+      return;
+    }
+
+    if (!validWebURL(url)) {
+      showStatus("URLは https:// または http:// から入力してね。");
+      return;
+    }
+
+    const item = settings.shortcuts[modalIndex];
+    if (!item) return;
+
+    settings.shortcuts[modalIndex] = {
+      ...item,
+      name,
+      url,
+      icon
+    };
+
+    closeModal();
+    renderShortcuts();
+    saveSettingsOnly();
+    showStatus("ショートカットを編集したよ。");
+    return;
+  }
+
+  if (modalAction === "confirmDeleteShortcut") {
+    settings.shortcuts.splice(modalIndex, 1);
+    closeModal();
+    renderShortcuts();
+    saveSettingsOnly();
+    showStatus("ショートカットを削除したよ。");
+  }
+}
+
+// Scriptable側へ保存データを渡す
+function sendToScriptable() {
+  const payload = {
+    type: "save",
+    selected: savedSelected,
+    settings
+  };
+
+  const encoded = encodeURIComponent(JSON.stringify(payload));
+  window.location.href =
+    "clashsettings://save?payload=" + encoded;
+}
+
+// =====================================================
+// イベント処理：ボタン操作を一括管理
+// =====================================================
+document.addEventListener("click", event => {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+
+  const action = button.dataset.action;
+  const value = button.dataset.value;
+  const index = Number(button.dataset.index);
+
+  if (action === "toggleTile") toggleTile(button.dataset.id);
+  else if (action === "copyThemes") {
+    const json = JSON.stringify({themes: settings.themes, tiles: DATA.remoteTiles}, null, 2);
+    window.location.href = "clashsettings://copy?payload=" + encodeURIComponent(json);
+    showStatus("コピーしたよ。config.jsonの中身を全部置き換えてね。");
+  }
+  else if (action === "toggleImages") toggleImages(value);
+  else if (action === "copyImage") {
+    window.location.href = "clashsettings://copy?payload=" + encodeURIComponent(DATA.images.list[index].url);
+    showStatus("URLをコピーしたよ。");
+  }
+  else if (action === "useImage") {
+    document.getElementById("themeURL").value = DATA.images.list[index].url;
+    document.getElementById("formImages").hidden = true;
+    renderPreview();
+  }
+  else if (action === "newTheme") editTheme(-1);
+  else if (action === "themeSource") {
+    themeSource = value;
+    picked = null;
+    renderThemeOrder();
+  }
+  else if (action === "orderToggle") toggleOrder();
+  else if (action === "orderCancel") {
+    picked = null;
+    renderThemeOrder();
+  }
+  else if (action === "themeTap") tapTheme(index);
+  else if (action === "editTheme") editTheme(index);
+  else if (action === "saveTheme") saveTheme();
+  else if (action === "pickTheme") {
+    readDraft();
+    picking = true;
+    openPage("tatari");
+  }
+  else if (action === "deleteTheme") {
+    modalAction = "confirmDeleteTheme";
+    modalIndex = index;
+    openModal("デザインを削除", "このデザインを削除する？", "",
+      '<button type="button" class="modal-cancel" data-action="closeModal">キャンセル</button>' +
+      '<button type="button" class="modal-delete" data-action="confirmModal">削除する</button>');
+  }
+  else if (action === "page") openPage(value);
+  else if (action === "attributeFilter") setAttributeFilter(value);
+  else if (action === "stageFilter") setStageFilter(value);
+  else if (action === "zombieFilter") toggleZombies();
+  else if (action === "toggleTatari") toggleTatari(button.dataset.id);
+  else if (action === "clearTatari") clearTatari();
+  else if (action === "saveTatari") saveTatari();
+  else if (action === "pageChange") changePage(Number(value));
+  else if (action === "addMessage") addMessage();
+  else if (action === "editMessage") editMessage(index);
+  else if (action === "deleteMessage") deleteMessage(index);
+  else if (action === "addShortcut") addShortcut();
+  else if (action === "editShortcut") editShortcut(index);
+  else if (action === "toggleShortcut") toggleShortcut(index);
+  else if (action === "deleteShortcut") deleteShortcut(index);
+  else if (action === "closeModal") closeModal();
+  else if (action === "confirmModal") confirmModal();
+});
+
+document.getElementById("tatariSearch").addEventListener("input", () => {
+  currentPage = 0;
+  renderTatari();
+});
+
+document.getElementById("messageBand").addEventListener("change", () => {
+  renderMessages();
+});
+
+document.getElementById("modalBackdrop").addEventListener("click", event => {
+  if (event.target.id === "modalBackdrop") closeModal();
+});
+
+// 初期表示
+renderSelectedInfo();
+</script>
+</body>
+</html>`;
+}
+// =====================================================
+// WebViewを開いて設定を保存
+// =====================================================
+async function showSettings() {
+  let tatariList;
+
+  try {
+    tatariList = await getTatariList();
+  } catch (e) {
+    const a = new Alert();
+    a.title = "図鑑を取得できませんでした";
+    a.message = String(e);
+    a.addAction("OK");
+    await a.presentAlert();
+    return;
+  }
+
+  await loadRemoteThemes();
+  await loadZombieImages();
+
+  const web = new WebView();
+  const html = makeSettingsHTML(tatariList, await getImages());
+
+  let savedPayload = null;
+
+  web.shouldAllowRequest = request => {
+    try {
+      const url = request.url || "";
+
+      if (url.startsWith("clashsettings://copy")) {
+        Pasteboard.copyString(decodeURIComponent(url.split("payload=")[1] || ""));
+        return false;
+      }
+
+      if (url.startsWith("clashsettings://read")) {
+        markNewsRead([decodeURIComponent(url.split("id=")[1] || "")]);
+        return false;
+      }
+
+      if (url.startsWith("clashsettings://save")) {
+        const query = url.split("?")[1] || "";
+        const params = {};
+
+        for (const part of query.split("&")) {
+          const pair = part.split("=");
+          params[pair[0]] = pair.slice(1).join("=");
+        }
+
+        if (params.payload) {
+          savedPayload = JSON.parse(
+            decodeURIComponent(params.payload)
+          );
+        }
+
+        return false;
+      }
+    } catch (e) {
+      console.log("設定受信エラー: " + e);
+    }
+
+    return true;
+  };
+
+  await web.loadHTML(html);
+  await web.present(true);
+
+  // WebViewを閉じた後、最後に受信したデータを保存
+  if (savedPayload) {
+    if (Array.isArray(savedPayload.selected)) {
+      saveSelected(savedPayload.selected);
+    }
+
+    if (savedPayload.settings) {
+      saveSettings(savedPayload.settings);
+    }
+
+  }
+}
+
+// =====================================================
+// 画面を閉じたあと、Scriptableも閉じる
+// =====================================================
+function closeApp() {
+  if (typeof App.close === "function") App.close();
+}
+
+// =====================================================
+// ショートカット表示
+// =====================================================
+function addLinks(widget) {
+  const outerRow = widget.addStack();
+  outerRow.layoutHorizontally();
+  outerRow.centerAlignContent();
+  outerRow.addSpacer();
+
+  const row = outerRow.addStack();
+  row.layoutHorizontally();
+  row.centerAlignContent();
+  row.size = new Size(CW, Y(31));
+
+  USER_SETTINGS = loadSettings();
+
+  const shortcuts = (USER_SETTINGS.shortcuts || [])
+    .filter(x => x.visible)
+    .slice(0, 3);
+
+  const links = [
+    ["設定", "settings"],
+    ["更新", "refresh"],
+    ...shortcuts.map(x => [
+      x.name,
+      x.url
+    ])
+  ];
+
+  while (links.length < 5) {
+    links.push(["未設定", null]);
+  }
+
+  for (let i = 0; i < 5; i++) {
+    const labelText = links[i][0];
+    const destination = links[i][1];
+
+    const frame = row.addStack();
+    frame.layoutVertically();
+    frame.backgroundColor = new Color(T.border);
+    frame.cornerRadius = 9;
+    frame.setPadding(1, 1, 1, 1);
+    frame.size = new Size(LINK_W, Y(31));
+
+    const item = frame.addStack();
+    item.layoutHorizontally();
+    item.centerAlignContent();
+    item.backgroundColor = new Color(T.cards[1][0]);
+    item.cornerRadius = 9;
+    item.setPadding(3, 2, 3, 2);
+    item.size = new Size(LINK_W - 2, Y(29));
+
+    item.addSpacer();
+
+    const label = item.addText(labelText);
+    label.font = Font.blackRoundedSystemFont(F(8));
+    label.textColor = new Color(T.text);
+    label.centerAlignText();
+    label.lineLimit = 1;
+    label.minimumScaleFactor = 0.45;
+
+    item.addSpacer();
+
+    if (destination === "settings") {
+      item.url =
+        URLScheme.forRunningScript() + "?mode=settings";
+
+    } else if (destination === "refresh") {
+      // setActionに対応した実行環境では、
+      // Scriptableの画面を開かずに更新処理を呼び出す。
+      if (typeof item.setAction === "function") {
+        item.setAction("更新", { id: "refresh" });
+      } else {
+        // 通常のScriptableではURLSchemeで更新処理を起動する。
+        item.url =
+          URLScheme.forRunningScript() + "?mode=refresh";
+      }
+
+    } else if (destination) {
+      item.url = destination;
+    }
+
+    if (i < 4) row.addSpacer();
+  }
+
+  outerRow.addSpacer();
+}
+
+// =====================================================
+// ウィジェット本体
+// =====================================================
+async function createWidget() {
+  // 抽選結果を一度だけ作り、その4体に合わせて全体テーマを決定する。
+  const pick = await getPick();
+  await loadRemoteThemes();
+  pick.custom = findCustomTheme(pick.four);
+  T = pick.custom
+    ? buildCustomTheme(pick.custom)
+    : getThemeForFour(pick.four);
+
+  const w = new ListWidget();
+
+  w.setPadding(Y(4), X(8), Y(5), X(8));
+  w.backgroundGradient = gradient(T.widget);
+  w.spacing = Y(8);
+
+  const header = w.addStack();
+  header.layoutHorizontally();
+  header.centerAlignContent();
+
+  const alert = getHeaderAlert();
+
+  const title = header.addText(
+    alert
+      ? "    " + alert.text + " " + alert.remaining
+      : "      Clash Of Critters🎄"
+  );
+
+  title.font = Font.blackRoundedSystemFont(
+    F(alert ? 25 : 40)
+  );
+
+  title.textColor = new Color(
+    alert ? "#E65B28" : T.text
+  );
+
+  title.lineLimit = 1;
+  title.minimumScaleFactor = 0.4;
+
+  header.addSpacer();
+
+  let unread = false;
+  try {
+    unread = syncNews().items.some(x => !x.read);
+  } catch (e) {
+    console.log("お知らせエラー: " + e);
+  }
+
+  if (unread) {
+    const badge = header.addStack();
+    badge.backgroundColor = new Color("#E65B28");
+    badge.cornerRadius = 7;
+    badge.setPadding(2, 5, 2, 5);
+    badge.url = URLScheme.forRunningScript() + "?mode=news";
+
+    const text = badge.addText("お知らせ");
+    text.font = Font.blackRoundedSystemFont(F(9));
+    text.textColor = new Color("#FFFFFF");
+    text.lineLimit = 1;
+
+    header.addSpacer(5);
+  }
+
+  const date = header.addText(fmtDate());
+  date.font = Font.blackRoundedSystemFont(F(10));
+  date.textColor = new Color(T.sub);
+  date.rightAlignText();
+
+  try {
+    await addTatariArea(w, pick);
+  } catch (e) {
+    const error = w.addText(
+      "タタリ画像を取得できませんでした"
+    );
+
+    error.font = Font.regularRoundedSystemFont(9);
+    error.textColor = new Color(T.text);
+
+    console.log("タタリ取得エラー: " + e);
+  }
+
+  await addTiles(w);
+  addLinks(w);
+
+  const footer = w.addText(
+    "monsaba.com  |  " + T.name
+  );
+
+  footer.font = Font.regularRoundedSystemFont(F(7));
+  footer.textColor = new Color(T.sub);
+  footer.centerAlignText();
+
+  // 15分ごとの自動更新
+  w.refreshAfterDate = new Date(
+    Date.now() + 15 * 60 * 1000
+  );
+
+  return w;
+}
+
+// =====================================================
+// 実行
+// =====================================================
+try {
+  const query = args.queryParameters || {};
+  const mode = query.mode || "";
+  const actionId = query.id || "";
+
+  if (mode === "settings") {
+    await showSettings();
+
+    // 閉じたあと新しい設定でウィジェットを作り直す
+    // (ホーム画面に反映するタイミングはiOS次第)
+    try {
+      Script.setWidget(await createWidget());
+    } catch (e) {
+      console.log("更新エラー: " + e);
+    }
+
+    Script.complete();
+    closeApp();
+
+  } else if (mode === "news") {
+    await showUnreadNews();
+
+    // 閉じたあと[お知らせ]を消した状態で作り直す
+    Script.setWidget(await createWidget());
+    Script.complete();
+    closeApp();
+
+  } else if (
+    mode === "refresh" ||
+    actionId === "refresh"
+  ) {
+    // 更新処理では大きなプレビュー画面を開かない
+    const w = await createWidget();
+    Script.setWidget(w);
+    Script.complete();
+
+  } else {
+    const w = await createWidget();
+
+    Script.setWidget(w);
+
+    if (config.runsInWidget) {
+      // ホーム画面ウィジェットとして表示
+    } else {
+      await w.presentLarge();
+    }
+
+    Script.complete();
+    if (!config.runsInWidget) closeApp();
+  }
+
+} catch (e) {
+  console.log("実行エラー: " + e);
+
+  const a = new Alert();
+  a.title = "エラー";
+  a.message = String(e);
+  a.addAction("OK");
+  await a.presentAlert();
+
+  Script.complete();
+}
+  
