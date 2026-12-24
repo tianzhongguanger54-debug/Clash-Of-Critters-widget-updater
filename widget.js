@@ -868,61 +868,33 @@ async function getTatariList() {
 }
 
 async function fetchTatariList() {
-  let html = "";
-
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      html = await getPage(ZUKAN);
-      if (html && html.length > 1000) break;
-    } catch (e) {
-      console.log("図鑑取得失敗: " + e);
-    }
-  }
-
-  if (!html) {
-    throw new Error("図鑑ページを取得できません");
-  }
-
-  const tags = [
-    ...html.matchAll(
-      /<a\b(?=[^>]*\bclass=["'][^"']*\bf1-card\b)[^>]*>[\s\S]*?<\/a>/gi
-    )
-  ].map(x => x[0]);
-
+  const html = await getPage(ZUKAN);
+  const cards = html.match(/<a\b[^>]*href="\/wiki\/tata\/[^"]+"[^>]*>[\s\S]*?<\/a>/gi) || [];
   const list = [];
   const seen = new Set();
 
-  for (const tag of tags) {
-    const slug = attr(tag, "data-slug");
-    const jp = attr(tag, "data-jp");
-    const en = attr(tag, "data-en");
-    const element = attr(tag, "data-el");
-    const unit = attr(tag, "data-unit");
-    const finalFlag = attr(tag, "data-final");
-    const family = (attr(tag, "href").match(/tata[/]([a-z0-9_-]+)/i) || [])[1] || slug;
-    const img = tag.match(/<img\b[^>]*>/i);
+  for (const card of cards) {
+    const tag = card.match(/^<a\b[^>]*>/i)[0];
+    const slug = attr(tag, "href").split("/").pop()
+      .replace(/\.html$/, "").replace(/-t1$/, "");
 
-    if (!slug || !jp || !img) continue;
+    // 例: aria-label="アタタマ T1 火 ガーディアン"
+    const info = attr(tag, "aria-label")
+      .match(/^(.+?)\s+(T[1-4])\s+(水|火|草|岩|雷)/);
+    const img = card.match(/<img\b[^>]*>/i);
+    const image = img ? normalizeURL(getImageSource(img[0])) : "";
 
-    const src = getImageSource(img[0]);
-    if (!src) continue;
-
-    const image = normalizeURL(src);
-    if (!image) continue;
-
-    if (seen.has(slug)) continue;
+    if (!info || !image || seen.has(slug)) continue;
     seen.add(slug);
 
     list.push({
       id: slug,
       slug,
-      family,
-      jp: decodeHTML(jp),
-      en: decodeHTML(en),
-      element: decodeHTML(element),
-      unit: decodeHTML(unit),
-      stage: normalizeTatariStage(unit),
-      finalFlag: decodeHTML(finalFlag),
+      family: attr(tag, "data-open") || slug,
+      jp: decodeHTML(info[1]),
+      en: decodeHTML((card.match(/<small>([^<]*)<\/small>/i) || ["", ""])[1]),
+      element: info[3],
+      stage: info[2],
       image
     });
   }
@@ -930,13 +902,12 @@ async function fetchTatariList() {
   console.log("タタリ取得数: " + list.length);
 
   if (list.length < 4) {
-    throw new Error(
-      "タタリ図鑑の取得数が不足しています: " + list.length
-    );
+    throw new Error("タタリ図鑑の取得数が不足しています: " + list.length);
   }
 
   return list;
 }
+
 
 // =====================================================
 // タタリ画像
@@ -4757,4 +4728,4 @@ try {
 
   Script.complete();
 }
-  
+    
