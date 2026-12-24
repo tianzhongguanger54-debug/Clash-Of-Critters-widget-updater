@@ -15,7 +15,8 @@
       ],
       "counts": [
         4
-      ]
+      ],
+      "textColor": "#fff7f2"
     },
     {
       "id": "theme-1797912799530",
@@ -33,7 +34,8 @@
         2,
         3,
         4
-      ]
+      ],
+      "textColor": "#23414a"
     },
     {
       "id": "theme-1797911156562",
@@ -51,7 +53,8 @@
         2,
         3,
         4
-      ]
+      ],
+      "textColor": "#123e4a"
     },
     {
       "id": "theme-1797911900269",
@@ -69,7 +72,8 @@
         2,
         3,
         4
-      ]
+      ],
+      "textColor": "#f0f7f4"
     },
     {
       "id": "theme-1797910290568",
@@ -87,7 +91,8 @@
         2,
         3,
         4
-      ]
+      ],
+      "textColor": "#143d59"
     },
     {
       "id": "theme-1797912289986",
@@ -105,7 +110,8 @@
         2,
         3,
         4
-      ]
+      ],
+      "textColor": "#2d2854"
     },
     {
       "id": "theme-1797910894991",
@@ -123,7 +129,8 @@
         2,
         3,
         4
-      ]
+      ],
+      "textColor": "#3d1e22"
     },
     {
       "id": "theme-1797911608111",
@@ -141,7 +148,8 @@
         2,
         3,
         4
-      ]
+      ],
+      "textColor": "#4a281d"
     },
     {
       "id": "theme-1797911990563",
@@ -159,7 +167,8 @@
         2,
         3,
         4
-      ]
+      ],
+      "textColor": "#293d28"
     },
     {
       "id": "theme-1797911809905",
@@ -177,7 +186,8 @@
         2,
         3,
         4
-      ]
+      ],
+      "textColor": "#3d2d35"
     },
     {
       "id": "theme-1797911719812",
@@ -195,7 +205,8 @@
         2,
         3,
         4
-      ]
+      ],
+      "textColor": "#363314"
     },
     {
       "id": "theme-1797912068197",
@@ -213,7 +224,8 @@
         2,
         3,
         4
-      ]
+      ],
+      "textColor": "#181b1f"
     },
     {
       "id": "theme-1797913168106",
@@ -231,7 +243,8 @@
         2,
         3,
         4
-      ]
+      ],
+      "textColor": "#111d33"
     },
     {
       "id": "theme-1797912406376",
@@ -249,7 +262,8 @@
         2,
         3,
         4
-      ]
+      ],
+      "textColor": "#35214a"
     },
     {
       "id": "theme-1797911490202",
@@ -267,7 +281,8 @@
         2,
         3,
         4
-      ]
+      ],
+      "textColor": "#2c3759"
     },
     {
       "id": "theme-1797912944333",
@@ -285,7 +300,122 @@
         2,
         3,
         4
-      ]
+      ],
+      "textColor": "#f5efff"
+    },
+    {
+      "id": "theme-1798070330582",
+      "name": "汗と情熱のトレーニングジム",
+      "color1": "#e6faf5",
+      "color2": "#ebf6d6",
+      "imageURL": "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/0050482D-1BC5-4FCB-84C6-A80F7420B02E.jpeg",
+      "tatari": [
+        "goonbug?",
+        "capobeetle?",
+        "donscarab?",
+        "beetleknight?"
+      ],
+      "counts": [
+        2,
+        3,
+        4
+      ],
+      "textColor": "#133d36"
+    },
+    {
+      "id": "theme-1798070681494",
+      "name": "眠らぬ夜空の空中庭園",
+      "color1": "#f6eeff",
+      "color2": "#e3ecff",
+      "imageURL": "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/0FAEC186-E007-480C-899C-BD7F6130605A.jpeg",
+      "tatari": [
+        "fluffle?",
+        "nimbuzzy?",
+        "galewether?",
+        "cosmoram?"
+      ],
+      "counts": [
+        2,
+        3,
+        4
+      ],
+      "textColor": "#2b235a"
+    },
+    {
+      "id": "theme-1798070887934",
+      "name": "しとしと雨の散歩道",
+      "color1": "#eaf7f1",
+      "color2": "#d6ece6",
+      "imageURL": "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/1738737E-3FB0-46F0-8630-53C572AAA5B4.jpeg",
+      "tatari": [
+        "sackling?",
+        "jarachnid?",
+        "terracrawler?",
+        "weaverfang?"
+      ],
+      "counts": [
+        2,
+        3,
+        4
+      ],
+      "textColor": "#1c3d2e"
+    },
+    {
+      "id": "theme-1798094423141",
+      "name": "ひだまりのマイホーム",
+      "color1": "#fff9ec",
+      "color2": "#f3e7d8",
+      "imageURL": "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/DC462F4A-A92A-4D48-8902-761F78C445B1.jpeg",
+      "tatari": [
+        "goldie?",
+        "goldie-t2?",
+        "goldie-t3?",
+        "goldie-t4?"
+      ],
+      "counts": [
+        2,
+        3,
+        4
+      ],
+      "textColor": "#473322"
+    },
+    {
+      "id": "theme-1798094851632",
+      "name": "爆発音止まぬ夜のゲーム大会",
+      "color1": "#fff1e8",
+      "color2": "#e9e4f8",
+      "imageURL": "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/B1BFE71E-515C-493D-A5D8-453A3617D0EE.jpeg",
+      "tatari": [
+        "fumekit?",
+        "sulfunk?",
+        "magmusk?",
+        "blastniff?"
+      ],
+      "counts": [
+        2,
+        3,
+        4
+      ],
+      "textColor": "#3d2329"
+    },
+    {
+      "id": "theme-1798095078808",
+      "name": "鮨処[まな板の上の河豚]",
+      "color1": "#fff6e5",
+      "color2": "#ffe3c8",
+      "imageURL": "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/images/375D7745-BB2D-4464-9156-C49EC6F14B87.jpeg",
+      "tatari": [
+        "blowfin?",
+        "puffbelly?",
+        "chefugu?",
+        "pyromaki?"
+      ],
+      "counts": [
+        2,
+        3,
+        4
+      ],
+      "textColor": "#4a2511"
     }
   ],
   "tiles": [
