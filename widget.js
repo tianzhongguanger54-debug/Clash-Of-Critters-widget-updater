@@ -1,5 +1,11 @@
 // Variables used by Scriptable.
 // These must be at the very top of the file. Do not edit.
+// icon-color: cyan; icon-glyph: sf:wand.and.stars;
+// Variables used by Scriptable.
+// These must be at the very top of the file. Do not edit.
+// icon-color: yellow; icon-glyph: sf:wand.and.stars;
+// Variables used by Scriptable.
+// These must be at the very top of the file. Do not edit.
 // icon-color: orange; icon-glyph: sf:wand.and.stars;
 // Variables used by Scriptable.
 // These must be at the very top of the file. Do not edit.
@@ -39,7 +45,7 @@
 // icon-color: gray; icon-glyph: sf:wand.and.stars;
 
 // =====================================================
-// Clash Of Critters v2.4.2
+// Clash Of Critters v2.4.4
 // =====================================================
 
 // ★GitHubのconfig.jsonで「Raw」を押して開いたURLをここに貼る(空欄なら配信なし)
@@ -371,6 +377,54 @@ function normalizeThemes(raw) {
   }));
 }
 
+// 更新のお知らせ
+const APP_VERSION = "2.5.0";
+let UPDATE = null;
+
+function hasUpdate() {
+  return !!(UPDATE && UPDATE.version && UPDATE.url &&
+    String(UPDATE.version).localeCompare(APP_VERSION, undefined, { numeric: true }) > 0);
+}
+
+function addUpdateArea(widget) {
+  const outer = widget.addStack();
+  outer.addSpacer();
+  const box = outer.addStack();
+  box.size = new Size(CW, Y(155));
+  box.centerAlignContent();
+  box.cornerRadius = 14;
+  box.backgroundColor = new Color("#E65B28");
+  box.url = URLScheme.forRunningScript() + "?mode=update";
+  box.addSpacer();
+  addText(box, "更新してください！\nここをタップ", F(20), "#FFFFFF", true).centerAlignText();
+  box.addSpacer();
+  outer.addSpacer();
+}
+
+async function runUpdate() {
+  await loadRemoteThemes();
+  const a = new Alert();
+  a.title = hasUpdate() ? "バージョン " + UPDATE.version + " があります" : "最新です";
+  if (hasUpdate()) a.addAction("更新する");
+  a.addCancelAction("閉じる");
+  if (await a.presentAlert() !== 0 || !hasUpdate()) return;
+
+  const code = await getPage(UPDATE.url);
+  if (!code.includes('const APP_VERSION = "' + UPDATE.version + '"') ||
+      !code.includes("createWidget")) {
+    throw new Error("更新データが正しくありません");
+  }
+  const files = module.filename.includes("Mobile Documents")
+    ? FileManager.iCloud() : FileManager.local();
+  fm.writeString(fm.joinPath(DOCS, "widget-backup.txt"), files.readString(module.filename));
+  files.writeString(module.filename, code);
+
+  const done = new Alert();
+  done.message = "更新しました。もう一度開いてください";
+  done.addAction("OK");
+  await done.presentAlert();
+}
+
 // 配信デザイン(取得できなければ前回の内容を使う)
 let REMOTE_THEMES = [];
 let REMOTE_TILES = [];
@@ -391,6 +445,7 @@ async function loadRemoteThemes() {
     if (!Array.isArray(data.themes)) throw new Error("themesがありません");
     REMOTE_THEMES = normalizeThemes(data.themes);
     REMOTE_TILES = customTiles(data.tiles);
+    UPDATE = data.update || null;
     fm.writeString(path, text);
   } catch (e) {
     console.log("配信デザインの取得失敗: " + e);
@@ -398,6 +453,7 @@ async function loadRemoteThemes() {
       const saved = JSON.parse(fm.readString(path));
       REMOTE_THEMES = normalizeThemes(saved.themes);
       REMOTE_TILES = customTiles(saved.tiles);
+      UPDATE = saved.update || null;
     }
   }
 }
@@ -408,11 +464,11 @@ async function loadRemoteThemes() {
 function findCustomTheme(four) {
   const hits = t => four.filter(f =>
     t.tatari.includes(f.id + "?") ||
-    t.tatari.includes(f.id + (f.shiny ? "*" : ""))
+    t.tatari.includes(f.id + (f.mark || ""))
   ).length;
 
   const counts = t => {
-    const max = Math.min(t.tatari.length, 4);
+    const max = Math.min(new Set(t.tatari.map(k => k.replace(/([*?]|#\d+)$/, ""))).size, 4);
     const valid = (t.counts || []).filter(n => n <= max);
     return valid.length ? valid : [max];
   };
@@ -890,6 +946,7 @@ async function fetchTatariList() {
     list.push({
       id: slug,
       slug,
+      path: attr(tag, "href").split("/").pop().replace(/\.html$/, ""),
       family: attr(tag, "data-open") || slug,
       jp: decodeHTML(info[1]),
       en: decodeHTML((card.match(/<small>([^<]*)<\/small>/i) || ["", ""])[1]),
@@ -912,61 +969,178 @@ async function fetchTatariList() {
 // =====================================================
 // タタリ画像
 // =====================================================
-// 詳細ページの「名前（ピカピカ）」の画像を探す
-async function getShinyImage(t) {
-  const path = fm.joinPath(CACHE, t.slug + "-shiny.png");
-  if (fm.fileExists(path)) return fm.readImage(path);
-
-  const html = await getPage(SITE + "/wiki/tata/" + (t.family || t.slug));
-  const tag = (html.match(/<img\b[^>]*>/gi) || [])
-    .find(x => decodeHTML(attr(x, "alt")) === t.jp + "（ピカピカ）");
-  if (!tag) return null;
-
-  const img = await loadImage(normalizeURL(getImageSource(tag)));
-  if (img) fm.writeImage(path, img);
-  return img;
-}
-
-async function getTatariImage(t) {
-  if (t.shiny) {
-    try {
-      const shiny = await getShinyImage(t);
-      if (shiny) return shiny;
-    } catch (e) {
-      console.log("ピカピカ画像の取得失敗: " + e);
+// 追加するコード
+function unitData(page, slugs) {
+  for (const slug of slugs) {
+    const start = page.indexOf('{"slug":"' + slug + '","id":');
+    if (start < 0) continue;
+    let depth = 0, quoted = false;
+    for (let i = start; i < page.length; i++) {
+      const c = page[i];
+      if (quoted) {
+        if (c.charCodeAt(0) === 92) i++;
+        else if (c === '"') quoted = false;
+      } else if (c === '"') quoted = true;
+      else if (c === "{") depth++;
+      else if (c === "}" && --depth === 0) return JSON.parse(page.substring(start, i + 1));
     }
   }
-
-  const path = fm.joinPath(CACHE, t.slug + ".png");
-
-  if (fm.fileExists(path)) {
-    try {
-      return fm.readImage(path);
-    } catch (e) {
-      try {
-        fm.remove(path);
-      } catch (e2) {}
-    }
-  }
-
-  if (!t.image) return null;
-
-  const img = t.image.startsWith("data:")
-    ? Image.fromData(Data.fromBase64String(t.image.split(",")[1]))
-    : await loadImage(t.image);
-
-  if (img) {
-    try {
-      fm.writeImage(path, img);
-    } catch (e) {}
-
-    return img;
-  }
-
   return null;
 }
 
-// =====================================================
+// "" = 通常、"*" = ピカピカ、"#0"〜 = 虹色
+function variantList(page, t, site) {
+  const list = [["", t.image]];
+  const data = unitData(page, [t.slug, t.path || t.slug]);
+  if (!data) return list;
+  const url = file => site + "/assets/tata26/" + file;
+  const glitter = data.media && data.media.glitter;
+  if (glitter) list.push(["*", url(glitter[0])]);
+  // 虹色はGitHubの「Sparkle colors」を優先（3番目は無い時の予備）
+  (data.looks || []).forEach((look, i) => list.push(["#" + i,
+    "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/Sparkle%20colors/" + encodeURIComponent(t.slug) + "-" + (i + 1) + ".png",
+    url(look[0])]));
+  return list;
+}
+
+// 設定画面で動くコード
+function settingsExtra(site) {
+  baseId = key => key.replace(/([*?]|#[0-9]+)$/, "");
+  const markName = m => {
+    if (m === "") return "通常";
+    if (m === "*") return "ピカピカ✨";
+    if (m === "?") return "（両方）";
+    const n = Number(m.slice(1));
+    return "虹色🌈" + (n < 5 ? n + 1 : "★" + (n - 4));
+  };
+  keyName = key => {
+    const id = baseId(key);
+    const t = allUnits.find(x => x.id === id);
+    const m = key.slice(id.length);
+    return (t ? t.jp : id) + (m ? " " + markName(m) : "");
+  };
+  validCounts = t => {
+    const max = Math.min(new Set(t.tatari.map(baseId)).size, 4);
+    const valid = (t.counts || []).filter(n => n <= max).sort();
+    return valid.length || !max ? valid : [max];
+  };
+  const oldRender = renderTatari;
+  renderTatari = () => {
+    oldRender();
+    document.querySelectorAll(".tatari-card.selected").forEach(card => {
+      const marks = current().filter(k => baseId(k) === card.dataset.id)
+        .map(k => k.slice(card.dataset.id.length));
+      const check = card.querySelector(".check");
+      if (check) check.textContent = marks.some(m => m.startsWith("#")) ? "🌈"
+        : marks.includes("*") ? "✨" : "✓";
+    });
+  };
+
+  toggleTatari = id => {
+    const t = allUnits.find(x => x.id === id);
+    let chosen = current().filter(k => baseId(k) === id).map(k => k.slice(id.length))
+      .flatMap(m => m === "?" ? ["", "*"] : [m]);
+    let variants = null;
+
+    const back = document.createElement("div");
+    back.className = "modal-backdrop open";
+    document.body.appendChild(back);
+
+    const draw = () => {
+      back.innerHTML = '<div class="modal"><h2>' + escapeHTML(t.jp) + '</h2><p>' +
+        (picking ? "複数選べます" : "1つ選んでね") + '</p><div class="gallery">' +
+        (variants || []).map((v, i) =>
+          '<div class="tatari-card' + (chosen.includes(v[0]) ? " selected" : "") +
+          '" data-i="' + i + '"><img src="' + escapeHTML(v[1]) +
+          (v[2] ? '" data-alt="' + escapeHTML(v[2]) + '" onerror="this.onerror=null;this.src=this.dataset.alt' : "") +
+          '"><strong>' +
+          markName(v[0]) + '</strong></div>').join("") +
+        '</div>' + (variants ? "" : "<p>読み込み中…</p>") +
+        '<div class="modal-actions"><button type="button" class="modal-cancel">キャンセル</button>' +
+        '<button type="button" class="modal-save">決定</button></div></div>';
+
+      back.querySelectorAll("[data-i]").forEach(el => el.onclick = () => {
+        const m = variants[Number(el.dataset.i)][0];
+        if (chosen.includes(m)) chosen = chosen.filter(x => x !== m);
+        else chosen = picking ? chosen.concat(m) : [m];
+        draw();
+      });
+      back.querySelector(".modal-cancel").onclick = () => back.remove();
+      back.querySelector(".modal-save").onclick = () => {
+        if (!variants) return;
+        const list = current();
+        const at = list.findIndex(k => baseId(k) === id);
+        if (!picking && at < 0 && chosen.length && list.length >= 4) {
+          showStatus("固定できるタタリは4体までだよ。先に1体解除してね。");
+          return;
+        }
+        const rest = list.filter(k => baseId(k) !== id);
+        rest.splice(at < 0 ? rest.length : at, 0, ...chosen.map(m => id + m));
+        list.length = 0;
+        list.push(...rest);
+        back.remove();
+        renderTatari();
+      };
+    };
+    draw();
+
+    if (t.zombie) {
+      variants = [["", t.image]];
+      draw();
+      return;
+    }
+    fetch(site + "/wiki/tata/" + (t.path || t.slug))
+      .then(r => r.text())
+      .then(page => { variants = variantList(page, t, site); })
+      .catch(() => { variants = [["", t.image]]; })
+      .then(() => { if (back.isConnected) draw(); });
+  };
+}
+
+async function getTatariImage(t) {
+  const mark = t.mark || "";
+  const name = t.slug + (mark === "*" ? "-glitter" : mark ? "-look" + mark.slice(1) : "") + ".png";
+  // 虹色：GitHubの画像を先に探す
+  if (mark.startsWith("#")) {
+    const n = Number(mark.slice(1)) + 1;
+    const own = fm.joinPath(CACHE, t.slug + "-sparkle" + n + ".png");
+    if (fm.fileExists(own)) {
+      const saved = fm.readImage(own);
+      if (saved) return saved;
+    }
+    const img = await loadImage("https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/Sparkle%20colors/" + encodeURIComponent(t.slug) + "-" + n + ".png");
+    if (img) {
+      fm.writeImage(own, img);
+      return img;
+    }
+  }
+
+  const path = fm.joinPath(CACHE, name);
+  if (fm.fileExists(path)) {
+    const saved = fm.readImage(path);
+    if (saved) return saved;
+  }
+
+  let url = t.image;
+  if (mark) {
+    try {
+      const page = await getPage(SITE + "/wiki/tata/" + (t.path || t.slug));
+      const found = variantList(page, t, SITE).find(v => v[0] === mark);
+      if (found) url = found[2] || found[1];
+    } catch (e) {
+      console.log("見た目の取得失敗: " + e);
+    }
+  }
+  if (!url) return null;
+
+  const img = url.startsWith("data:")
+    ? Image.fromData(Data.fromBase64String(url.split(",")[1]))
+    : await loadImage(url);
+  // 通常の画像で代用した時は保存しない
+  if (img && (!mark || url !== t.image)) fm.writeImage(path, img);
+  return img;
+}
+
 // ゾンビ（手動で選んだ時だけ表示。ランダムには出ない）
 // [名前, 属性, 英語名, ボス, 予備の画像番号]
 // =====================================================
@@ -1116,9 +1290,9 @@ function chooseFour(list) {
 
   const fixed = selectedIds
     .map(key => {
-      const id = key.replace(/[*?]$/, "");
+      const id = key.replace(/([*?]|#\d+)$/, "");
       const t = list.concat(ZOMBIES).find(x => x.id === id || x.slug === id);
-      return t ? { ...t, shiny: key.endsWith("*") } : null;
+      return t ? { ...t, mark: key.slice(id.length) } : null;
     })
     .filter(Boolean)
     .slice(0, 4);
@@ -1335,7 +1509,7 @@ async function addTatariArea(widget, pick) {
     nameRow.size = new Size(X(62), Y(16));
     nameRow.addSpacer();
 
-    const name = nameRow.addText((t.shiny ? "✨" : "") + t.jp);
+    const name = nameRow.addText((t.mark === "*" ? "✨" : (t.mark || "").startsWith("#") ? "🌈" : "") + t.jp);
     name.font = Font.blackRoundedSystemFont(F(9));
     name.textColor = new Color("#FFFFFF");
     name.centerAlignText();
@@ -2047,6 +2221,30 @@ async function getImages() {
 // =====================================================
 // ★今後スクリプトを更新するときは、この一覧の一番上に追加する(idは毎回変える)
 const APP_NEWS = [
+  {
+    "id": "app-1798189024435-4329",
+    "date": "12/25",
+    "title": "更新のお知らせ",
+    "body": "12/25に更新されました！変更点は次のとおりです。\n\n・ニジイロタタの選択が可能になりました！"
+  },
+  {
+    "id": "app-2026-12-25-look",
+    "date": "12/25",
+    "title": "更新のお知らせ",
+    "body": "・タタ選択で通常、ピカピカ、虹色を選べるようになりました"
+  },
+  {
+    "id": "app-1798094186666-9023",
+    "date": "12/24",
+    "title": "更新のお知らせ",
+    "body": "12/24に更新されました！変更点は次のとおりです。\n\n・新規タタのが追加されました"
+  },
+  {
+    "id": "app-1798069632652-1181",
+    "date": "12/24",
+    "title": "更新のお知らせ（テスト）",
+    "body": "12/24に更新されました！変更点は次のとおりです。\n\n・テストです"
+  },
   {
     "id": "app-2026-12-24",
     "date": "12/24",
@@ -3019,7 +3217,7 @@ footer {
   <button type="button" class="back" data-action="page" data-value="home">← 設定トップへ</button>
 
   <div id="pickTitle" class="section-title">🐾 タタ選択</div>
-  <p class="section-sub">タップするたびに 普通✓ → ピカピカ✨ →（条件選択では 両方）→ 解除。</p>
+  <p class="section-sub">タタをタップして見た目を選んでね。</p>
 
   <div class="panel">
     <div class="counter">
@@ -3363,7 +3561,7 @@ function condText(t) {
 }
 
 function renderCounts() {
-  const max = Math.min(draft.tatari.length, 4);
+  const max = Math.min(new Set(draft.tatari.map(baseId)).size, 4);
   const on = validCounts(draft);
   let html = "";
   for (let n = 1; n <= max; n++) {
@@ -4378,6 +4576,10 @@ document.getElementById("modalBackdrop").addEventListener("click", event => {
   if (event.target.id === "modalBackdrop") closeModal();
 });
 
+${unitData.toString()}
+${variantList.toString()}
+(${settingsExtra.toString()})(${JSON.stringify(SITE)});
+
 // 初期表示
 renderSelectedInfo();
 </script>
@@ -4447,7 +4649,7 @@ async function showSettings() {
     return true;
   };
 
-  await web.loadHTML(html);
+  await web.loadHTML(html, SITE);
   await web.present(true);
 
   // WebViewを閉じた後、最後に受信したデータを保存
@@ -4629,7 +4831,8 @@ async function createWidget() {
   date.rightAlignText();
 
   try {
-    await addTatariArea(w, pick);
+    if (hasUpdate()) addUpdateArea(w);
+    else await addTatariArea(w, pick);
   } catch (e) {
     const error = w.addText(
       "タタリ画像を取得できませんでした"
@@ -4661,6 +4864,7 @@ async function createWidget() {
 }
 
 
+
 // =====================================================
 // 実行
 // =====================================================
@@ -4680,6 +4884,11 @@ try {
       console.log("更新エラー: " + e);
     }
 
+    Script.complete();
+    closeApp();
+
+  } else if (mode === "update") {
+    await runUpdate();
     Script.complete();
     closeApp();
 
@@ -4728,4 +4937,4 @@ try {
 
   Script.complete();
 }
-    
+  
