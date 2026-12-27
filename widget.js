@@ -1,5 +1,11 @@
 // Variables used by Scriptable.
 // These must be at the very top of the file. Do not edit.
+// icon-color: gray; icon-glyph: sf:wand.and.stars;
+// Variables used by Scriptable.
+// These must be at the very top of the file. Do not edit.
+// icon-color: orange; icon-glyph: sf:wand.and.stars;
+// Variables used by Scriptable.
+// These must be at the very top of the file. Do not edit.
 // icon-color: cyan; icon-glyph: sf:wand.and.stars;
 // Variables used by Scriptable.
 // These must be at the very top of the file. Do not edit.
@@ -45,7 +51,7 @@
 // icon-color: gray; icon-glyph: sf:wand.and.stars;
 
 // =====================================================
-// Clash Of Critters v2.4.4
+// Clash Of Critters v2.5.0
 // =====================================================
 
 // ★GitHubのconfig.jsonで「Raw」を押して開いたURLをここに貼る(空欄なら配信なし)
@@ -206,6 +212,13 @@ const SHORTCUT_OPTIONS = {
 function makeDefaultShortcuts() {
   return [
     {
+      id: "builtin-game",
+      name: "ゲーム",
+      url: "clashgame://menu",
+      icon: "🎮",
+      visible: false
+    },
+    {
       id: "builtin-zukan",
       name: "図鑑",
       url: ZUKAN,
@@ -342,6 +355,11 @@ function normalizeShortcuts(raw) {
     }
 
     return converted;
+  }
+
+  // 以前の保存データにも「ゲーム」を追加する
+  if (!raw.some(x => x && x.id === "builtin-game")) {
+    raw = raw.concat(defaults.find(x => x.id === "builtin-game"));
   }
 
   return raw
@@ -992,7 +1010,23 @@ function unitData(page, slugs) {
 function variantList(page, t, site) {
   const list = [["", t.image]];
   const data = unitData(page, [t.slug, t.path || t.slug]);
-  if (!data) return list;
+  if (!data) {
+    // サイトに情報が無い時はGitHubの画像を候補にする（無い画像は選択画面で消える）
+    const repo = "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/";
+    const name = encodeURIComponent(t.slug);
+    // ピカピカは図鑑ページのデータから探し、無ければGitHubの画像を使う
+    let glitter = "";
+    for (const key of [t.path, t.slug]) {
+      const at = key ? page.indexOf('"slug":"' + key + '","route"') : -1;
+      if (at < 0) continue;
+      const next = page.indexOf('"slug":"', at + 8);
+      const found = page.slice(at, next < 0 ? at + 3000 : next).match(/"glitter":\["([^"]+)"/);
+      if (found) { glitter = site + "/" + found[1].replace(/^\//, ""); break; }
+    }
+    list.push(["*", glitter || repo + "Glitter/" + name + ".png"]);
+    for (let i = 0; i < 7; i++) list.push(["#" + i, repo + "Sparkle%20colors/" + name + "-" + (i + 1) + ".png"]);
+    return list;
+  }
   const url = file => site + "/assets/tata26/" + file;
   const glitter = data.media && data.media.glitter;
   if (glitter) list.push(["*", url(glitter[0])]);
@@ -1052,7 +1086,8 @@ function settingsExtra(site) {
         (variants || []).map((v, i) =>
           '<div class="tatari-card' + (chosen.includes(v[0]) ? " selected" : "") +
           '" data-i="' + i + '"><img src="' + escapeHTML(v[1]) +
-          (v[2] ? '" data-alt="' + escapeHTML(v[2]) + '" onerror="this.onerror=null;this.src=this.dataset.alt' : "") +
+          (v[2] ? '" data-alt="' + escapeHTML(v[2]) + '" onerror="this.onerror=null;this.src=this.dataset.alt'
+            : v[0] ? '" onerror="this.parentNode.remove()' : "") +
           '"><strong>' +
           markName(v[0]) + '</strong></div>').join("") +
         '</div>' + (variants ? "" : "<p>読み込み中…</p>") +
@@ -1089,7 +1124,7 @@ function settingsExtra(site) {
       draw();
       return;
     }
-    fetch(site + "/wiki/tata/" + (t.path || t.slug))
+    fetch(site + "/wiki/zukan")
       .then(r => r.text())
       .then(page => { variants = variantList(page, t, site); })
       .catch(() => { variants = [["", t.image]]; })
@@ -1124,7 +1159,7 @@ async function getTatariImage(t) {
   let url = t.image;
   if (mark) {
     try {
-      const page = await getPage(SITE + "/wiki/tata/" + (t.path || t.slug));
+      const page = await getPage(SITE + "/wiki/zukan");
       const found = variantList(page, t, SITE).find(v => v[0] === mark);
       if (found) url = found[2] || found[1];
     } catch (e) {
@@ -2221,6 +2256,12 @@ async function getImages() {
 // =====================================================
 // ★今後スクリプトを更新するときは、この一覧の一番上に追加する(idは毎回変える)
 const APP_NEWS = [
+  {
+    "id": "app-1798406894450-7410",
+    "date": "12/28",
+    "title": "更新のお知らせ",
+    "body": "12/28に更新されました！変更点は次のとおりです。\n\n・ピカピカ、ニジイロが表示されない不具合を修正しました。\n・ショートカットにゲームを追加！\n・ゲームに[餌を食え！(暫定)]を追加！*ゲームは今後も追加されます"
+  },
   {
     "id": "app-1798189024435-4329",
     "date": "12/25",
@@ -4750,6 +4791,9 @@ function addLinks(widget) {
           URLScheme.forRunningScript() + "?mode=refresh";
       }
 
+    } else if (destination === "clashgame://menu") {
+      item.url = URLScheme.forRunningScript() + "?mode=games";
+
     } else if (destination) {
       item.url = destination;
     }
@@ -4758,6 +4802,2079 @@ function addLinks(widget) {
   }
 
   outerRow.addSpacer();
+}
+
+// =====================================================
+// ゲーム
+// =====================================================
+// サムネイル：GitHubの「Games」フォルダに「id.png」を置く
+const GAME_THUMBS = "https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/Games/";
+
+// ゲームを増やす時はここに追加する
+const GAMES = [
+  { id: "esa", name: "餌を食え！", html: esaGameHTML }
+];
+
+async function showGames() {
+  const tiles = GAMES.map(g =>
+    '<a href="clashgame://play/' + g.id + '"><div class="thumb">🎮' +
+    '<img src="' + GAME_THUMBS +g.id + '.png.JPEG" onerror="this.remove()"></div>' +
+    g.name + '</a>').join("");
+
+  const menu = '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<style>body{margin:0;padding:24px 16px;background:#fff4dc;color:#5a3b22;font-family:-apple-system}' +
+    'h1{font-size:22px;text-align:center}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}' +
+    'a{color:inherit;text-decoration:none;text-align:center;font-weight:800}' +
+    '.thumb{position:relative;aspect-ratio:1;margin-bottom:6px;border-radius:18px;overflow:hidden;' +
+    'background:#f3d9a4;display:flex;align-items:center;justify-content:center;font-size:48px}' +
+    '.thumb img{position:absolute;width:100%;height:100%;object-fit:cover}</style>' +
+    '<h1>ゲームを選んでね</h1><div class="grid">' + tiles + '</div>';
+
+  const web = new WebView();
+  web.shouldAllowRequest = request => {
+    const url = request.url || "";
+    if (!url.startsWith("clashgame://play/")) return true;
+    const game = GAMES.find(g => url.endsWith("/" + g.id));
+    if (game) Timer.schedule(100, false, () => web.loadHTML(game.html()));
+    return false;
+  };
+  await web.loadHTML(menu);
+  await web.present(true);
+}
+
+function esaGameHTML() {
+const CHEAT_MODE = true;
+const GAME_TIME = 30;
+const PREVIEW_COUNT = 5;
+const SPECIAL_LIMIT = 50;
+const SPECIAL_COUNT = 3;
+const SPECIAL_SCORE = 15;
+
+const FAMILIES = [
+{name:"ヒニャオ",forms:[
+["ヒニャオ","portrait-a69e57160d15c732a4af.webp"],
+["マネビネコ","portrait-7b562199162f6f700b05.webp"],
+["ネコマダラ","portrait-16e95a690de7614f3911.webp"],
+["ネコノミコト","portrait-65322cadadf22a513176.webp"]]},
+{name:"ヒマワリン",forms:[
+["ヒマワリン","portrait-7407235f3c20642b4713.webp"],
+["キラワー","portrait-d5d50a8fb38a38c0c920.webp"],
+["サーフワリン","portrait-1510086443c02e67c3c2.webp"],
+["サンフワリン","portrait-baec94902598af942715.webp"]]},
+{name:"ボウズヘビ",forms:[
+["ボウズヘビ","portrait-62f5ae842332be85343f.webp"],
+["ネンブツヘビ","portrait-ab35ab3f39ab0eab76bc.webp"],
+["ボンノオロチ","portrait-88b36b433364cad30aa1.webp"],
+["ナムアミダイジャ","portrait-c009cc71730e53d56ff7.webp"]]},
+{name:"コロカメ",forms:[
+["コロカメ","portrait-bd43ebc77341545b0202.webp"],
+["ガントル","portrait-aba89cd0b30decdf5489.webp"],
+["ガンタス","portrait-76bff17ce34ccef33e11.webp"],
+["ガンバンタス","portrait-21a0b3dcec5860cc9ef1.webp"]]},
+{name:"ホルリン",forms:[
+["ホルリン","portrait-2a4873e4b2b5128bad21.webp"],
+["ドリルー","portrait-697bb0e0e8613d39db5f.webp"],
+["ボーランバ","portrait-65377a7c270ec5e65a24.webp"],
+["エクスカボーラー","portrait-62eb61379f0ba513c157.webp"]]},
+{name:"マルッシュ",forms:[
+["マルッシュ","portrait-f3a572162f03c4f3d7ea.webp"],
+["マボロッシュ","portrait-916d85ee05b5850ac41f.webp"],
+["マダムッシュ","portrait-fbc9012a99dced13e99b.webp"],
+["イルミラージュ","portrait-3b19c7b8b9ec2202f961.webp"]]},
+{name:"ピカル",forms:[
+["ピカル","portrait-258650d880641886c0bc.webp"],
+["ボルタル","portrait-7c98f3d27dfb6463d50f.webp"],
+["ルシフタル","portrait-8944ddeec7dc8c2a610e.webp"],
+["ルミナリオン","portrait-6b5c18d0bd20b393d9ce.webp"]]},
+{name:"コワガルー",forms:[
+["コワガルー","portrait-7366436ee5bfce4fe774.webp"],
+["ボコガルー","portrait-15e7fa9cf843a9ec61c0.webp"],
+["ガルッキー","portrait-46d0517c89ce56dcd299.webp"],
+["ガルチャンプ","portrait-f4a92b778969e42ee249.webp"]]},
+{name:"ベロパカ",forms:[
+["ベロパカ","portrait-f9374f4ee8e18c5f75b4.webp"],
+["ツバルカ","portrait-3358a05a35faa7daaa1d.webp"],
+["ビチャルパカ","portrait-aebc03e9353e0853164b.webp"],
+["ジャンガルパカ","portrait-f05278eacfd9a5b8cd19.webp"]]}
+];
+
+const IMAGE_BASE =
+"https://monsaba.com/assets/cd05r5/game/tatari-data/portraits/";
+
+const FOOD_BASE =
+"https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/food/";
+
+const FEEDER_GIF_URL =
+"https://raw.githubusercontent.com/tianzhongguanger54-debug/Clash-Of-Critters-widget-updater/main/food/generated_gif_1798253432.962933.gif";
+
+const FAMILY_ATTRIBUTE = {
+"ヒニャオ":"fire",
+"ヒマワリン":"grass",
+"マルッシュ":"grass",
+"ベロパカ":"grass",
+"ボウズヘビ":"rock",
+"コロカメ":"rock",
+"コワガルー":"rock",
+"ホルリン":"rock",
+"ピカル":"thunder"
+};
+
+const SHINY_IMAGES = {
+"portrait-a69e57160d15c732a4af.webp":"portrait-70f4d127a6098ebf5aa5.webp",
+"portrait-7b562199162f6f700b05.webp":"portrait-c7063d8dda36e28aa543.webp",
+"portrait-16e95a690de7614f3911.webp":"portrait-97314b108b8318136e42.webp",
+"portrait-65322cadadf22a513176.webp":"portrait-af96f5188847731d2884.webp",
+"portrait-7407235f3c20642b4713.webp":"portrait-11235cf9428cef20b030.webp",
+"portrait-d5d50a8fb38a38c0c920.webp":"portrait-fe2d1504f9962940d167.webp",
+"portrait-1510086443c02e67c3c2.webp":"portrait-ecdd312350d16eda039a.webp",
+"portrait-baec94902598af942715.webp":"portrait-3cdfcfd5086529bd0c53.webp",
+"portrait-62f5ae842332be85343f.webp":"portrait-22aa11d943fbf5ac2549.webp",
+"portrait-ab35ab3f39ab0eab76bc.webp":"portrait-e67fd7b0a6018f3f7ac4.webp",
+"portrait-88b36b433364cad30aa1.webp":"portrait-556867227ca23bd972f5.webp",
+"portrait-c009cc71730e53d56ff7.webp":"portrait-291caef9c23eb300a619.webp",
+"portrait-bd43ebc77341545b0202.webp":"portrait-173ddd72a152f2d13013.webp",
+"portrait-aba89cd0b30decdf5489.webp":"portrait-95dd04823ba3d5733263.webp",
+"portrait-76bff17ce34ccef33e11.webp":"portrait-e8055f2d71815f217e9c.webp",
+"portrait-21a0b3dcec5860cc9ef1.webp":"portrait-3aedee458d8357fdd7f2.webp",
+"portrait-2a4873e4b2b5128bad21.webp":"portrait-5a2aa4816da8732b17a3.webp",
+"portrait-697bb0e0e8613d39db5f.webp":"portrait-139a0a89245d5c8caab5.webp",
+"portrait-65377a7c270ec5e65a24.webp":"portrait-7befa387f5b00ec615d6.webp",
+"portrait-62eb61379f0ba513c157.webp":"portrait-4458dfa68cc780c08de6.webp",
+"portrait-f3a572162f03c4f3d7ea.webp":"portrait-7f8d49297b9588440792.webp",
+"portrait-916d85ee05b5850ac41f.webp":"portrait-5ba16bf589170d16cde5.webp",
+"portrait-fbc9012a99dced13e99b.webp":"portrait-d7e8f3f1088f6651faec.webp",
+"portrait-3b19c7b8b9ec2202f961.webp":"portrait-25d231afd9b28a79bc2f.webp",
+"portrait-258650d880641886c0bc.webp":"portrait-fffc0656ce6126d782f1.webp",
+"portrait-7c98f3d27dfb6463d50f.webp":"portrait-4d7ece962189317b53a7.webp",
+"portrait-8944ddeec7dc8c2a610e.webp":"portrait-2885f61aa1152ee8e43f.webp",
+"portrait-6b5c18d0bd20b393d9ce.webp":"portrait-c04253e4cc64df7bf7d4.webp",
+"portrait-7366436ee5bfce4fe774.webp":"portrait-e589d60b73f8879c9c0c.webp",
+"portrait-15e7fa9cf843a9ec61c0.webp":"portrait-5c2c3735f828e4f0464e.webp",
+"portrait-46d0517c89ce56dcd299.webp":"portrait-265a09e553f86cf90544.webp",
+"portrait-f4a92b778969e42ee249.webp":"portrait-9a4ff09484f99a862d0c.webp",
+"portrait-f9374f4ee8e18c5f75b4.webp":"portrait-4f6ec4b9879700ef7214.webp",
+"portrait-3358a05a35faa7daaa1d.webp":"portrait-446b9cfb71bb3c433fa4.webp",
+"portrait-aebc03e9353e0853164b.webp":"portrait-73da46cc68e5668e642c.webp",
+"portrait-f05278eacfd9a5b8cd19.webp":"portrait-9a8f8a7a4d6ecdb4e393.webp"
+};
+
+
+const html = `<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>餌を食え！</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap" rel="stylesheet">
+<style>
+*{
+ box-sizing:border-box;
+ -webkit-tap-highlight-color:transparent;
+}
+
+html,body{
+ margin:0;
+ padding:0;
+ width:100%;
+ height:100%;
+ overflow:hidden;
+ background:#171923;
+ color:#fff;
+ font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+}
+
+button{
+ border:0;
+ font-weight:bold;
+ touch-action:manipulation;
+ cursor:pointer;
+ color:white;
+}
+
+#app{
+ width:100%;
+ height:100%;
+ position:relative;
+ overflow:hidden;
+}
+
+/* =================================================
+   共通画面
+================================================= */
+
+.screen{
+ position:absolute;
+ inset:0;
+ padding:24px 17px 18px;
+ display:none;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ overflow:hidden;
+}
+
+.screen.active{
+ display:flex;
+}
+
+/* =================================================
+   猫耳一体型フレーム
+   画面の端まで広げたネイビーブルーの外枠
+================================================= */
+
+.catFrame{
+ position:absolute;
+ z-index:1;
+ pointer-events:none;
+ inset:0;
+ overflow:hidden;
+}
+
+.catFrame svg{
+ display:block;
+ width:100%;
+ height:100%;
+ overflow:hidden;
+}
+
+/* フレーム本体 */
+
+.catFrame .frameMain{
+ fill:#172747;
+ fill-rule:evenodd;
+}
+
+/* 耳の市松模様 */
+
+.catFrame .goldEar{
+ fill:url(#goldCheck);
+}
+
+.catFrame .brownEar{
+ fill:url(#brownCheck);
+}
+
+/* フレームより前に画面内容を配置 */
+
+.screen>*:not(.catFrame){
+ position:relative;
+ z-index:2;
+}
+
+/* =================================================
+   スタート画面
+================================================= */
+
+#titleScreen{
+ background:
+ radial-gradient(circle at 50% 35%,#41476b,#171923 70%);
+}
+
+.logo{
+ font-size:39px;
+ font-weight:1000;
+ letter-spacing:2px;
+ color:#fff5c7;
+ text-shadow:
+  0 4px 0 #a85c36,
+  0 7px 0 #663b35,
+  0 9px 12px rgba(0,0,0,.45);
+ margin:12px 0 4px;
+}
+
+.titlePet{
+ width:190px;
+ height:175px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ margin:6px 0 8px;
+ border-radius:35px;
+ background:rgba(255,255,255,.08);
+ border:3px solid rgba(255,226,145,.35);
+ box-shadow:
+  inset 0 0 22px rgba(255,255,255,.08),
+  0 8px 20px rgba(0,0,0,.25);
+ overflow:hidden;
+}
+
+.titlePet img{
+ width:100%;
+ height:100%;
+ object-fit:contain;
+}
+
+.description{
+ text-align:center;
+ color:#e7e4f1;
+ line-height:1.8;
+ font-size:12px;
+ margin:7px 0 17px;
+}
+
+.mainButton{
+ width:80%;
+ max-width:300px;
+ padding:16px;
+ border-radius:18px;
+ background:linear-gradient(135deg,#ffbd4d,#ed5b62);
+ font-size:20px;
+ color:#fff;
+ border:3px solid #ffe5a2;
+ box-shadow:
+  0 5px 0 #9c3848,
+  0 8px 12px rgba(0,0,0,.3);
+}
+
+.mainButton:active{
+ transform:translateY(3px);
+ box-shadow:0 2px 0 #9c3848;
+}
+
+/* =================================================
+   ゲーム画面
+================================================= */
+
+#gameScreen{
+ justify-content:flex-start;
+
+ /* 猫耳部分を避けて上部に余白を確保 */
+ padding:48px 20px 24px;
+
+ /* ストライプは背景だけに設定 */
+ background:repeating-linear-gradient(
+  90deg,
+  #55c8ed 0px,
+  #55c8ed 24px,
+  #1684c5 24px,
+  #1684c5 48px
+ );
+}
+
+/* 背景専用の暗色グラデーション
+   子要素・レーン・カードには影響しない */
+
+#gameScreen::before{
+ content:"";
+ position:absolute;
+ inset:0;
+ z-index:0;
+ pointer-events:none;
+ background:linear-gradient(
+  to bottom,
+  rgba(0,0,0,0) 0%,
+  rgba(0,0,0,.025) 35%,
+  rgba(0,0,0,.10) 70%,
+  rgba(0,0,0,.19) 100%
+ );
+}
+
+/* フレームは背景グラデーションより前 */
+#gameScreen .catFrame{
+ z-index:1;
+}
+
+/* ゲーム内容はフレームより前 */
+#gameScreen>*:not(.catFrame){
+ z-index:2;
+}
+
+.header{
+ width:100%;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ padding:8px 4px 8px;
+}
+
+.headerTitle{
+ font-size:17px;
+ font-weight:1000;
+ color:#fff;
+ text-shadow:0 2px 3px #155a80;
+}
+
+.info{
+ display:flex;
+ gap:10px;
+ font-size:14px;
+ font-weight:1000;
+ text-shadow:0 2px 3px #155a80;
+}
+
+.info span{
+ white-space:nowrap;
+}
+
+#timer{
+ color:#fff2a6;
+}
+
+.status{
+ width:100%;
+ display:flex;
+ justify-content:space-between;
+ font-size:12px;
+ font-weight:bold;
+ color:#fff;
+ text-shadow:0 1px 3px #145a83;
+ margin-bottom:7px;
+}
+
+/* ベルトコンベアー */
+
+.machine{
+ width:100%;
+ flex:1;
+ min-height:0;
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:7px;
+ padding:8px;
+ border-radius:17px;
+ background:
+ linear-gradient(180deg,#aeb4bb,#747e89 48%,#aab1b8);
+ border:3px solid #e1e5e8;
+ box-shadow:
+  inset 0 2px 5px rgba(255,255,255,.7),
+  0 5px 0 #53606b,
+  0 8px 14px rgba(0,0,0,.25);
+}
+
+.lane{
+ min-width:0;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ background:
+ linear-gradient(180deg,#e5e8e9,#aeb7bd);
+ border:2px solid #737f89;
+ border-radius:12px;
+ padding:7px 4px;
+ gap:5px;
+ box-shadow:inset 0 2px 4px rgba(255,255,255,.8);
+}
+
+.laneTitle{
+ font-size:15px;
+ font-weight:1000;
+ color:#31536a;
+ height:22px;
+ text-shadow:0 1px 0 white;
+}
+
+.food{
+ width:100%;
+ flex:1;
+ min-height:0;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ border-radius:9px;
+ background:linear-gradient(145deg,#7f8992,#aeb6bd);
+ border:1px solid #68747e;
+ overflow:hidden;
+ padding:3px;
+ box-shadow:inset 0 2px 5px rgba(0,0,0,.18);
+}
+
+.food img{
+ width:100%;
+ height:100%;
+ max-width:58px;
+ max-height:58px;
+ object-fit:contain;
+ display:block;
+}
+
+.food.special{
+ background:linear-gradient(135deg,#7654a7,#d18bd7);
+ border:2px solid #ffe88a;
+ box-shadow:0 0 10px #e6b6ff;
+}
+
+.food.current{
+ border:3px solid #ffe477;
+ box-shadow:0 0 12px #ffcf66;
+ background:linear-gradient(145deg,#d2b65d,#f6dc85);
+ transform:scale(1.04);
+ position:relative;
+}
+
+.food.current:after{
+ content:"NOW";
+ position:absolute;
+ bottom:3px;
+ font-size:9px;
+ font-weight:1000;
+ color:#76521b;
+}
+
+.food.empty{
+ background:rgba(60,70,80,.15);
+}
+
+/* =================================================
+   タタ選択カード
+================================================= */
+
+.petArea{
+ width:100%;
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:7px;
+ padding-top:9px;
+}
+
+.pet{
+ min-width:0;
+ width:100%;
+ appearance:none;
+ -webkit-appearance:none;
+ border:3px solid #fff0b1;
+ border-radius:13px;
+ padding:7px 3px;
+ text-align:center;
+ color:#60452b;
+ cursor:pointer;
+ box-shadow:0 4px 0 #a16d3c;
+ background-size:36px 36px;
+}
+
+/* A・C */
+.pet:nth-child(1),
+.pet:nth-child(3){
+ background-color:#FFEAB3;
+ background-image:conic-gradient(
+  from 30deg,
+  #FFEAB3 25%,
+  #FFE5A6 0 50%,
+  #FFEAB3 0 75%,
+  #FFE5A6 0
+ );
+}
+
+/* B */
+.pet:nth-child(2){
+ background-color:#FFD285;
+ background-image:conic-gradient(
+  from 30deg,
+  #FFD285 25%,
+  #FFD991 0 50%,
+  #FFD285 0 75%,
+  #FFD991 0
+ );
+}
+
+.pet:active{
+ transform:scale(.96);
+}
+
+.pet:disabled{
+ opacity:1;
+}
+
+.petFace{
+ height:65px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ overflow:hidden;
+}
+
+.petFace img{
+ width:100%;
+ height:100%;
+ object-fit:contain;
+ display:block;
+}
+
+.petFace .fallback{
+ font-size:13px;
+ color:#777;
+}
+
+.petName{
+ font-size:11px;
+ font-weight:1000;
+ color:#60452b;
+ margin:3px 0 2px;
+ white-space:nowrap;
+ overflow:hidden;
+ text-overflow:ellipsis;
+}
+
+.petStage{
+ font-size:10px;
+ color:#86623a;
+ margin-bottom:5px;
+}
+
+.bottomInfo{
+ width:100%;
+ min-height:32px;
+ padding-top:8px;
+ text-align:center;
+ font-size:12px;
+ font-weight:bold;
+ color:#fff;
+ text-shadow:0 1px 3px #145a83;
+}
+
+.bottomButtons{
+ width:100%;
+ display:flex;
+ justify-content:center;
+ gap:10px;
+ padding-top:5px;
+}
+
+.smallButton{
+ padding:8px 15px;
+ border-radius:10px;
+ background:#526a7b;
+ border:2px solid rgba(255,255,255,.5);
+ font-size:12px;
+ box-shadow:0 3px 0 #304b5e;
+}
+
+#cheatButton{
+ background:#7855a6;
+}
+
+/* =================================================
+   結果画面
+================================================= */
+
+#resultScreen{
+ background-color:#FFD285;
+ background-image:conic-gradient(
+  from 30deg,
+  #FFD285 25%,
+  #FFD991 0 50%,
+  #FFD285 0 75%,
+  #FFD991 0
+ );
+ background-size:36px 36px;
+ color:#684629;
+}
+
+.resultTitle{
+ font-size:31px;
+ font-weight:1000;
+ color:#fff;
+ text-shadow:
+  0 3px 0 #a85c36,
+  0 5px 0 #70452d;
+ margin:43px 0 8px;
+}
+
+.resultScore{
+ font-size:46px;
+ font-weight:1000;
+ color:#e56c37;
+ text-shadow:0 2px 0 #fff;
+ margin:4px;
+}
+
+.resultText{
+ color:#75512f;
+ line-height:1.8;
+ margin:7px 0 8px;
+ text-align:center;
+ font-size:12px;
+ font-weight:bold;
+}
+
+.resultPets{
+ width:100%;
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:7px;
+ margin:7px 0 12px;
+}
+
+.resultPet{
+ background:linear-gradient(160deg,#fff8df,#f3d18a);
+ border:2px solid #fff;
+ border-radius:12px;
+ padding:6px 3px;
+ text-align:center;
+ min-width:0;
+ box-shadow:0 3px 0 #b78a4d;
+}
+
+.resultPet img{
+ width:100%;
+ height:70px;
+ object-fit:contain;
+ display:block;
+}
+
+.resultPetName{
+ font-size:10px;
+ font-weight:1000;
+ color:#65472c;
+ white-space:nowrap;
+ overflow:hidden;
+ text-overflow:ellipsis;
+}
+
+.resultPetStage{
+ font-size:10px;
+ color:#926d3e;
+ margin-top:3px;
+}
+
+/* 結果画面の上部ボタン */
+
+#resultScreen [data-action="restart"],
+#resultScreen [data-action="title"]{
+ position:absolute;
+ top:24px;
+ width:calc(50% - 25px);
+ max-width:160px;
+ height:39px;
+ padding:7px 4px;
+ margin:0!important;
+ border-radius:12px;
+ font-size:12px;
+ z-index:6;
+}
+
+#resultScreen [data-action="restart"]{
+ left:22px;
+ background:linear-gradient(135deg,#ff9b42,#ed5b62);
+ box-shadow:0 3px 0 #9c3848;
+ border:2px solid #fff0b6;
+}
+
+#resultScreen [data-action="title"]{
+ right:22px;
+ background:#526a7b;
+ border:2px solid #fff0b6;
+ box-shadow:0 3px 0 #304b5e;
+}
+
+/* =================================================
+   カウントダウン
+================================================= */
+
+#countdownOverlay{
+ position:absolute;
+ z-index:30;
+ inset:0;
+ display:none;
+ align-items:center;
+ justify-content:center;
+ flex-direction:column;
+ background:rgba(5,15,35,.78);
+ pointer-events:all;
+}
+
+#countdownOverlay.show{
+ display:flex;
+}
+
+.countdownNumber{
+ font-size:112px;
+ line-height:1;
+ font-weight:1000;
+ color:#fff;
+ text-shadow:
+  0 5px 0 #e18a36,
+  0 0 25px rgba(255,255,255,.9);
+ transform:scale(.75);
+ opacity:0;
+ animation:countPop .72s ease-out forwards;
+}
+
+.countdownLabel{
+ font-size:16px;
+ font-weight:1000;
+ letter-spacing:4px;
+ color:#fff5c2;
+ margin-top:14px;
+ text-shadow:0 2px 5px #000;
+}
+
+#countdownOverlay.level1{
+ background:rgba(5,15,35,.72);
+}
+
+#countdownOverlay.level2{
+ background:rgba(5,15,35,.48);
+}
+
+#countdownOverlay.level3{
+ background:rgba(5,15,35,.22);
+}
+
+#countdownOverlay.levelGo{
+ background:rgba(255,255,255,.08);
+}
+
+#countdownOverlay.levelGo .countdownNumber{
+ color:#fff8a9;
+ text-shadow:
+  0 5px 0 #ed7a38,
+  0 0 35px #fff;
+}
+
+@keyframes countPop{
+ 0%{transform:scale(.65);opacity:0}
+ 35%{transform:scale(1.12);opacity:1}
+ 70%{transform:scale(1);opacity:1}
+ 100%{transform:scale(1);opacity:1}
+}
+
+/* =================================================
+   チート画面
+================================================= */
+
+#cheatPanel{
+ position:absolute;
+ z-index:40;
+ top:8%;
+ left:5%;
+ width:90%;
+ height:84%;
+ display:none;
+ flex-direction:column;
+ background:#242a3d;
+ border:2px solid #a57bd8;
+ border-radius:16px;
+ padding:13px;
+ box-shadow:0 0 0 999px rgba(0,0,0,.7);
+}
+
+#cheatPanel.open{
+ display:flex;
+}
+
+.cheatTitle{
+ font-weight:1000;
+ font-size:18px;
+ margin-bottom:10px;
+}
+
+.cheatScroll{
+ overflow-y:auto;
+ min-height:0;
+ flex:1;
+ padding-bottom:10px;
+}
+
+.cheatGroup{
+ border-top:1px solid #505770;
+ padding:10px 0;
+}
+
+.cheatGroupTitle{
+ font-size:13px;
+ color:#d8b7ff;
+ font-weight:bold;
+ margin-bottom:8px;
+}
+
+.cheatRow{
+ display:flex;
+ flex-wrap:wrap;
+ gap:6px;
+ margin-bottom:7px;
+}
+
+.cheatRow button{
+ padding:9px 11px;
+ border-radius:8px;
+ background:#555e7d;
+ font-size:12px;
+}
+
+.cheatRow button.active{
+ background:#a15cbd;
+}
+
+.cheatInput{
+ width:75px;
+ padding:8px;
+ border-radius:7px;
+ border:0;
+ background:#111522;
+ color:white;
+ font-size:14px;
+}
+
+.cheatClose{
+ width:100%;
+ padding:12px;
+ background:#a15cbd;
+ border-radius:9px;
+ margin-top:8px;
+ flex-shrink:0;
+}
+
+.hidden{
+ display:none!important;
+}
+
+#errorBox{
+ display:none;
+ position:absolute;
+ z-index:50;
+ left:8px;
+ right:8px;
+ bottom:8px;
+ padding:10px;
+ background:#7c2028;
+ color:white;
+ border:1px solid #ff8b8b;
+ border-radius:8px;
+ font-size:12px;
+ white-space:pre-wrap;
+ max-height:40%;
+ overflow:auto;
+}
+
+/* 猫耳フレーム（画像風） */
+.catFrame{
+ --top:max(14px,calc(env(safe-area-inset-top,0px) - 18px));
+ --head:calc(100vw * 90 / 390);
+ --corner:52px;
+ border-radius:var(--corner);
+}
+.catSky{
+ position:absolute;left:0;right:0;top:0;
+ height:calc(var(--top) + var(--head) - 3px);
+ background:
+  radial-gradient(ellipse 46px 15px at 24% 34%,#fff 65%,transparent 68%),
+  radial-gradient(ellipse 28px 18px at 29% 28%,#fff 65%,transparent 68%),
+  radial-gradient(ellipse 50px 16px at 72% 52%,#fff 65%,transparent 68%),
+  radial-gradient(ellipse 28px 19px at 68% 46%,#fff 65%,transparent 68%),
+  linear-gradient(#4db8ff,#c4ecff);
+}
+.catFrame .catHead{position:absolute;top:var(--top);left:0;width:100%;height:var(--head);overflow:hidden;}
+.catBody{
+ position:absolute;left:0;right:0;bottom:0;
+ top:calc(var(--top) + var(--head) - 1px);
+ border:solid #FFAB00;border-width:0 9px 9px;
+ border-radius:0 0 var(--corner) var(--corner);
+}
+.screen,#gameScreen{
+ padding:calc(max(14px,env(safe-area-inset-top,0px) - 18px) + 100vw * 90 / 390 + 10px) 20px 30px;
+}
+.logo,.headerTitle{display:none;}
+.header{justify-content:center;}
+
+/* 枠の色と角丸 */
+.catBody{border:0;overflow:hidden;border-radius:0 0 var(--corner) var(--corner);}
+.catBody::before{
+ content:"";position:absolute;top:2px;left:9px;right:9px;bottom:9px;
+ border-radius:24px 24px 43px 43px;
+ box-shadow:0 0 0 2px #763800,0 0 0 80px #FFAB00;
+}
+/* ゲーム画面：下ほど暗く */
+#gameScreen::before{
+ background:linear-gradient(to bottom,transparent 0%,transparent 35%,rgba(0,0,0,.25) 70%,rgba(0,0,0,.55) 100%);
+}
+
+/* 結果画面：ボタンをゲーム終了の直上に */
+.resultBtns{display:flex;justify-content:center;gap:10px;width:100%;}
+#resultScreen .resultBtns button{position:static;flex:1;width:auto;}
+#resultScreen .resultTitle{margin-top:12px;}
+
+/* 下枠の外線（耳の輪郭と段差なし） */
+.catBody{border:solid #763800;border-width:0 3px 3px;}
+.catBody::before{top:2px;left:6px;right:6px;bottom:6px;box-shadow:0 0 0 3px #763800,0 0 0 80px #FFAB00;}
+/* 30度傾けた市松模様 */
+.pet:nth-child(1),.pet:nth-child(3),.resultPet:nth-child(1),.resultPet:nth-child(3){background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%'%3E%3Cdefs%3E%3Cpattern id='p' width='36' height='36' patternUnits='userSpaceOnUse' patternTransform='rotate(30)'%3E%3Crect width='36' height='36' fill='%23FFEAB3'/%3E%3Cpath d='M0 0h18v18h18v18H18V18H0z' fill='%23FFE5A6'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='100%' height='100%' fill='url(%23p)'/%3E%3C/svg%3E");}
+.pet:nth-child(2),.resultPet:nth-child(2),#resultScreen{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%'%3E%3Cdefs%3E%3Cpattern id='p' width='36' height='36' patternUnits='userSpaceOnUse' patternTransform='rotate(30)'%3E%3Crect width='36' height='36' fill='%23FFD285'/%3E%3Cpath d='M0 0h18v18h18v18H18V18H0z' fill='%23FFD991'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='100%' height='100%' fill='url(%23p)'/%3E%3C/svg%3E");}
+
+/* 枠150%・上下の角をそろえる */
+.catFrame{--corner:55px;}
+.catBody{border:solid #763800;border-width:0 4.5px 4.5px;border-radius:0 0 var(--corner) var(--corner);}
+.catBody::before{
+ top:2px;left:4.5px;right:4.5px;bottom:4.5px;
+ border:4.5px solid #763800;
+ border-radius:calc(var(--corner) - 9px);
+ box-shadow:0 0 0 80px #FFAB00;
+}
+
+/* 四隅の空白を埋める */
+.catFrame{border-radius:0;}
+.catBody{box-shadow:0 0 0 80px #763800;}
+.catSky{z-index:1;}
+.catFrame .catHead{z-index:2;}
+
+/* 餌が降るアニメーション */
+#resultScreen #foodRain{position:absolute;left:13.5px;right:13.5px;bottom:13.5px;top:25%;z-index:0;overflow:hidden;pointer-events:none;}
+.rainFood{position:absolute;top:0;width:44px;height:44px;transform:translateY(-100vh);animation:foodDrop .7s cubic-bezier(.45,0,1,1) forwards;}
+.rainFood img{width:100%;height:100%;object-fit:contain;}
+@keyframes foodDrop{
+ 0%{transform:translateY(-100vh) rotate(0);}
+ 80%{transform:translateY(var(--y)) rotate(var(--r));}
+ 90%{transform:translateY(calc(var(--y) - 10px)) rotate(var(--r));}
+ 100%{transform:translateY(var(--y)) rotate(var(--r));}
+}
+/* 文字の縁取り */
+#resultScreen>div:not(.catFrame):not(#foodRain):not(.resultPets):not(.resultBtns){text-shadow:2px 0px 0 #fff,-2px 0px 0 #fff,0px 2px 0 #fff,0px -2px 0 #fff,1.5px 1.5px 0 #fff,-1.5px 1.5px 0 #fff,1.5px -1.5px 0 #fff,-1.5px -1.5px 0 #fff;}
+#resultScreen>.resultTitle{text-shadow:2px 0px 0 #70452d,-2px 0px 0 #70452d,0px 2px 0 #70452d,0px -2px 0 #70452d,1.5px 1.5px 0 #70452d,-1.5px 1.5px 0 #70452d,1.5px -1.5px 0 #70452d,-1.5px -1.5px 0 #70452d,0 5px 0 #70452d;}
+
+/* ゲーム終了！の縁取りを太い茶色に */
+#resultScreen>.resultTitle{font-size:34px;color:#fff;-webkit-text-stroke:8px #763800;paint-order:stroke fill;text-shadow:none;}
+
+/* 枠を超えたらピカピカ */
+#resultScreen #foodRain{top:calc(max(14px,env(safe-area-inset-top,0px) - 18px) + 100vw * 90 / 390);}
+#resultScreen #foodFlash{position:absolute;inset:0;z-index:8;pointer-events:none;background:#fff6a8;opacity:0;animation:foodFlash .5s ease-in-out 4;}
+@keyframes foodFlash{50%{opacity:.7;}}
+
+/* ゲーム風の太いブロック体 */
+body,body *{font-family:'Dela Gothic One','Hiragino Sans',sans-serif!important;font-weight:400!important;}
+
+.food.current:after{font-size:14px;color:#FF8A00;-webkit-text-stroke:4px #fff;paint-order:stroke fill;z-index:3;}
+
+#cheatButton.hidden{display:none!important;}
+.titlePet{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+</style>
+</head>
+
+<body>
+<div id="app">
+
+<!-- タイトル画面 -->
+
+<div id="titleScreen" class="screen">
+
+ <div class="catFrame">
+  <div class="catSky"></div>
+  <div class="catBody"></div>
+  <svg class="catHead" viewBox="0 0 390 90" aria-hidden="true">
+   <defs><pattern id="titleG" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="24" height="24" fill="#FFB000"/><path d="M0 0h12v12h12v12H12V12H0z" fill="#FFA600"/></pattern><pattern id="titleB" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="24" height="24" fill="#733700"/><path d="M0 0h12v12h12v12H12V12H0z" fill="#6A3200"/></pattern></defs>
+   <path d="M0 90 L0 84 C0 40 23 3 59 3 C77 3 93 15 103 31 L287 31 C297 15 313 3 331 3 C367 3 390 40 390 84 L390 90 Z" fill="url(#titleG)"/>
+   <path d="M0 90 L0 84 C0 40 23 3 59 3 C77 3 93 15 103 31 C103 60 80 86 43 90 Z" fill="url(#titleB)"/>
+   <path d="M2.25 90 L2.25 84 C2.25 40 23 3 59 3 C77 3 93 15 103 31 L287 31 C297 15 313 3 331 3 C367 3 387.75 40 387.75 84 L387.75 90" fill="none" stroke="#763800" stroke-width="4.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+   <path d="M35 36l3 9M45 33l3 9" stroke="#3d1c00" stroke-width="5" stroke-linecap="round"/>
+   <path d="M342 24l3 9M352 27l3 9" stroke="#e57600" stroke-width="5" stroke-linecap="round"/>
+   <text x="195" y="70" text-anchor="middle" font-size="27" font-weight="900" fill="#fff" stroke="#24120a" stroke-width="6" stroke-linejoin="round" paint-order="stroke">餌を食え！</text>
+  </svg>
+ </div>
+
+ <div class="logo">餌を食え！</div>
+
+ <div class="titlePet">
+  <img src="${FEEDER_GIF_URL}" alt="給餌器"
+   onerror="this.style.display='none';this.parentElement.innerHTML='🐣'">
+ </div>
+
+ <div class="description">
+  3つのレーンを見て、正しいタタを選ぼう！<br>
+  30秒間でどれだけ餌を食べさせられるかな？<br><br>
+  間違えたら同じ問題に再挑戦！
+ </div>
+
+ <button class="mainButton" data-action="start">スタート！</button>
+</div>
+
+<!-- ゲーム画面 -->
+
+<div id="gameScreen" class="screen">
+
+ <div class="catFrame">
+  <div class="catSky"></div>
+  <div class="catBody"></div>
+  <svg class="catHead" viewBox="0 0 390 90" aria-hidden="true">
+   <defs><pattern id="gameG" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="24" height="24" fill="#FFB000"/><path d="M0 0h12v12h12v12H12V12H0z" fill="#FFA600"/></pattern><pattern id="gameB" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="24" height="24" fill="#733700"/><path d="M0 0h12v12h12v12H12V12H0z" fill="#6A3200"/></pattern></defs>
+   <path d="M0 90 L0 84 C0 40 23 3 59 3 C77 3 93 15 103 31 L287 31 C297 15 313 3 331 3 C367 3 390 40 390 84 L390 90 Z" fill="url(#gameG)"/>
+   <path d="M0 90 L0 84 C0 40 23 3 59 3 C77 3 93 15 103 31 C103 60 80 86 43 90 Z" fill="url(#gameB)"/>
+   <path d="M2.25 90 L2.25 84 C2.25 40 23 3 59 3 C77 3 93 15 103 31 L287 31 C297 15 313 3 331 3 C367 3 387.75 40 387.75 84 L387.75 90" fill="none" stroke="#763800" stroke-width="4.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+   <path d="M35 36l3 9M45 33l3 9" stroke="#3d1c00" stroke-width="5" stroke-linecap="round"/>
+   <path d="M342 24l3 9M352 27l3 9" stroke="#e57600" stroke-width="5" stroke-linecap="round"/>
+   <text x="195" y="70" text-anchor="middle" font-size="27" font-weight="900" fill="#fff" stroke="#24120a" stroke-width="6" stroke-linejoin="round" paint-order="stroke">餌を食え！</text>
+  </svg>
+ </div>
+
+ <div class="header">
+  <div class="headerTitle">🍖 餌を食え！</div>
+  <div class="info">
+   <span id="timer">30.0秒</span>
+   <span id="score">0点</span>
+  </div>
+ </div>
+
+ <div class="status">
+  <span id="questionText">第1問</span>
+  <span id="comboText">0コンボ</span>
+ </div>
+
+ <div class="machine">
+  ${['A','B','C'].map(l=>`
+   <div class="lane">
+    <div class="laneTitle">${l}</div>
+    ${Array.from({length:5},(_,i)=>`
+     <div class="food" id="food${l}${i}"></div>
+    `).join('')}
+   </div>
+  `).join('')}
+ </div>
+
+ <div class="petArea">
+  ${['A','B','C'].map((l,i)=>`
+   <button class="pet"
+    data-action="answer"
+    data-lane="${i}"
+    id="answer${l}">
+    <div class="petFace" id="petFace${i}">🥚</div>
+    <div class="petName" id="petName${i}">タタ</div>
+    <div class="petStage" id="petStage${i}">T1</div>
+   </button>
+  `).join('')}
+ </div>
+
+ <div class="bottomInfo" id="message">
+  正しいレーンのタタを選ぼう！
+ </div>
+
+ <div class="bottomButtons">
+  <button class="smallButton" data-action="title">タイトルへ</button>
+  <button class="smallButton" id="cheatButton" data-action="cheat">チート</button>
+ </div>
+</div>
+
+<!-- 結果画面 -->
+
+<div id="resultScreen" class="screen">
+
+ <div class="catFrame">
+  <div class="catSky"></div>
+  <div class="catBody"></div>
+  <svg class="catHead" viewBox="0 0 390 90" aria-hidden="true">
+   <defs><pattern id="resultG" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="24" height="24" fill="#FFB000"/><path d="M0 0h12v12h12v12H12V12H0z" fill="#FFA600"/></pattern><pattern id="resultB" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="24" height="24" fill="#733700"/><path d="M0 0h12v12h12v12H12V12H0z" fill="#6A3200"/></pattern></defs>
+   <path d="M0 90 L0 84 C0 40 23 3 59 3 C77 3 93 15 103 31 L287 31 C297 15 313 3 331 3 C367 3 390 40 390 84 L390 90 Z" fill="url(#resultG)"/>
+   <path d="M0 90 L0 84 C0 40 23 3 59 3 C77 3 93 15 103 31 C103 60 80 86 43 90 Z" fill="url(#resultB)"/>
+   <path d="M2.25 90 L2.25 84 C2.25 40 23 3 59 3 C77 3 93 15 103 31 L287 31 C297 15 313 3 331 3 C367 3 387.75 40 387.75 84 L387.75 90" fill="none" stroke="#763800" stroke-width="4.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+   <path d="M35 36l3 9M45 33l3 9" stroke="#3d1c00" stroke-width="5" stroke-linecap="round"/>
+   <path d="M342 24l3 9M352 27l3 9" stroke="#e57600" stroke-width="5" stroke-linecap="round"/>
+   <text x="195" y="70" text-anchor="middle" font-size="27" font-weight="900" fill="#fff" stroke="#24120a" stroke-width="6" stroke-linejoin="round" paint-order="stroke">餌を食え！</text>
+  </svg>
+ </div>
+
+ <div class="resultBtns"><button class="mainButton" data-action="restart">もう一度遊ぶ</button>
+ <button class="smallButton" data-action="title">タイトルへ戻る</button></div>
+
+ <div class="resultTitle">ゲーム終了！</div>
+
+ <div style="font-weight:bold">今回のスコア</div>
+ <div class="resultScore" id="resultScore">0</div>
+
+ <div style="margin-top:5px;color:#a66a27;font-size:14px;font-weight:bold">
+  🏆 HIGH SCORE
+ </div>
+
+ <div id="highScoreDisplay"
+  style="font-size:29px;font-weight:1000;color:#76502d;margin:3px">
+  0点
+ </div>
+
+ <div id="recordMessage"
+  style="color:#d65c36;font-size:15px;font-weight:1000;margin:4px">
+ </div>
+
+ <div class="resultText" id="resultText"></div>
+ <div class="resultPets" id="resultPets"></div>
+</div>
+
+<!-- カウントダウン -->
+
+<div id="countdownOverlay">
+ <div class="countdownNumber" id="countdownNumber">3</div>
+ <div class="countdownLabel" id="countdownLabel">READY</div>
+</div>
+
+<!-- チート画面 -->
+
+<div id="cheatPanel">
+
+ <div class="cheatTitle">🛠 チートメニュー</div>
+
+ <div class="cheatScroll">
+
+  <div class="cheatGroup">
+   <div class="cheatGroupTitle">次の回答</div>
+
+   <div class="cheatRow">
+    <button data-action="force" data-value="correct">次を正解</button>
+    <button data-action="force" data-value="miss">次を不正解</button>
+    <button data-action="force" data-value="none">解除</button>
+   </div>
+
+   <div class="cheatRow">
+    <button id="autoButton" data-action="auto">自動正解 OFF</button>
+    <button data-action="special">次を特別餌にする</button>
+   </div>
+  </div>
+
+  <div class="cheatGroup">
+   <div class="cheatGroupTitle">ゲーム進行</div>
+
+   <div class="cheatRow">
+    <input class="cheatInput" id="jumpInput"
+     type="number" value="1" min="1">
+    <button data-action="jump">問題番号へ移動</button>
+   </div>
+
+   <div class="cheatRow">
+    <input class="cheatInput" id="scoreInput"
+     type="number" value="0">
+    <button data-action="score">スコア変更</button>
+   </div>
+
+   <div class="cheatRow">
+    <button id="pauseButton" data-action="pause">タイマー停止 OFF</button>
+   </div>
+  </div>
+
+  <div class="cheatGroup">
+   <div class="cheatGroupTitle">キラキラ設定</div>
+
+   <div class="cheatRow">
+    ${[0,1,2].map(i=>`
+     <button data-action="shiny" data-index="${i}">
+      ${['A','B','C'][i]} キラキラ切替
+     </button>
+    `).join('')}
+   </div>
+
+   <div class="cheatRow">
+    <button data-action="allshiny" data-value="true">全員キラキラ</button>
+    <button data-action="allshiny" data-value="false">全員解除</button>
+   </div>
+  </div>
+ </div>
+
+ <button class="cheatClose" data-action="cheat">閉じる</button>
+</div>
+
+<div id="errorBox"></div>
+</div>
+
+<script>
+'use strict';
+
+let CHEAT=false;
+let gifTaps=0;
+document.querySelector('.titlePet').addEventListener('click',()=>{gifTaps++;});
+function setCheat(on){
+ CHEAT=on&&${CHEAT_MODE};
+ $('cheatButton').classList.toggle('hidden',!CHEAT);
+ $('cheatPanel').classList.remove('hidden','open');
+}
+const GAME_TIME=${GAME_TIME};
+const PREVIEW_COUNT=${PREVIEW_COUNT};
+const SPECIAL_LIMIT=${SPECIAL_LIMIT};
+const SPECIAL_COUNT=${SPECIAL_COUNT};
+const SPECIAL_SCORE=${SPECIAL_SCORE};
+
+const FAMILIES=${JSON.stringify(FAMILIES)};
+const IMAGE_BASE=${JSON.stringify(IMAGE_BASE)};
+const FOOD_BASE=${JSON.stringify(FOOD_BASE)};
+const FAMILY_ATTRIBUTE=${JSON.stringify(FAMILY_ATTRIBUTE)};
+const SHINY_IMAGES=${JSON.stringify(SHINY_IMAGES)};
+
+const $=id=>document.getElementById(id);
+
+let highScore=0;
+try{
+ highScore=Number(localStorage.getItem('esa_game_high_score'))||0;
+}catch(e){}
+
+let score=0;
+let question=1;
+let combo=0;
+let maxCombo=0;
+let missCount=0;
+
+let timeLeft=GAME_TIME;
+let running=false;
+let timerInterval=null;
+let lastTick=0;
+
+let questions=[];
+let pets=[];
+
+let specialSpawnStopped=false;
+let forceNext=null;
+let autoCorrect=false;
+let timerPaused=false;
+
+let countdownToken=0;
+
+/* エラー表示 */
+
+function showError(e){
+ const box=$('errorBox');
+ box.style.display='block';
+ box.textContent='エラー：'+(e&&e.stack?e.stack:String(e));
+}
+
+window.addEventListener('error',e=>showError(e.error||e.message));
+window.addEventListener('unhandledrejection',e=>showError(e.reason));
+
+/* 画面切り替え */
+
+function showScreen(id){
+ document.querySelectorAll('.screen').forEach(el=>{
+  el.classList.remove('active');
+ });
+ $(id).classList.add('active');
+}
+
+function shuffle(a){
+ a=[...a];
+ for(let i=a.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [a[i],a[j]]=[a[j],a[i]];
+ }
+ return a;
+}
+
+/* ペット生成 */
+
+function createPets(){
+ pets=shuffle(FAMILIES).slice(0,3).map(f=>({
+  family:f,
+  shiny:false
+ }));
+}
+
+/* 問題生成 */
+
+function generateQuestions(){
+ questions=[];
+
+ const positions=shuffle(
+  Array.from({length:SPECIAL_LIMIT},(_,i)=>i+1)
+ ).slice(0,SPECIAL_COUNT).sort((a,b)=>a-b);
+
+ const targets=shuffle([0,1,2]);
+
+ for(let n=1;n<=2000;n++){
+  const ix=positions.indexOf(n);
+  const special=ix!==-1;
+  const lane=special?targets[ix]:Math.floor(Math.random()*3);
+
+  questions.push({
+   lane,
+   special,
+   target:special?lane:-1,
+   specialIndex:special?ix+1:0
+  });
+ }
+}
+
+function stopFutureSpecials(){
+ specialSpawnStopped=true;
+
+ const firstHiddenIndex=question+PREVIEW_COUNT-1;
+
+ for(let i=firstHiddenIndex;i<questions.length;i++){
+  if(questions[i].special){
+   questions[i].special=false;
+   questions[i].target=-1;
+  }
+ }
+}
+
+function removeSpecialsForShinyPets(){
+ if(pets.every(p=>p.shiny)){
+  for(let i=question;i<questions.length;i++){
+   if(questions[i].special){
+    questions[i].special=false;
+    questions[i].target=-1;
+   }
+  }
+  return;
+ }
+
+ for(let i=question;i<questions.length;i++){
+  const q=questions[i];
+
+  if(q.special&&pets[q.target]&&pets[q.target].shiny){
+   q.special=false;
+   q.target=-1;
+  }
+ }
+}
+
+function current(){
+ return questions[question-1]||null;
+}
+
+function normalScore(n){
+ return n<=20?1:n<=40?5:n<=60?10:30;
+}
+
+function stage(){
+ if(score>=508)return 4;
+ if(score>=54)return 3;
+ if(question>=11)return 2;
+ return 1;
+}
+
+function getPetForm(i){
+ const p=pets[i];
+ return p?p.family.forms[stage()-1]:null;
+}
+
+function getPetImageFilename(i){
+ const p=pets[i];
+ const form=getPetForm(i);
+
+ if(!p||!form)return null;
+
+ return p.shiny&&SHINY_IMAGES[form[1]]
+  ?SHINY_IMAGES[form[1]]
+  :form[1];
+}
+
+/* 餌画像 */
+
+function getFoodFilename(q,qIndex){
+ if(!q)return null;
+
+ if(q.special){
+  return 'food_shiny_01.png.PNG';
+ }
+
+ const s=stage();
+
+ if(s===1){
+  return 'food_1_01.png.PNG';
+ }
+
+ const pet=pets[q.lane];
+ const familyName=pet&&pet.family?pet.family.name:'';
+ const attribute=FAMILY_ATTRIBUTE[familyName]||'fire';
+
+ return 'food_'+attribute+'_'+s+'_01.png.PNG';
+}
+
+function makeFoodHTML(filename){
+ const src=FOOD_BASE+encodeURIComponent(filename);
+ const altSrc=FOOD_BASE+encodeURIComponent(' '+filename);
+
+ return '<img src="'+src+'" data-alt-src="'+altSrc+
+  '" alt="" onerror="foodImageRetry(this)">';
+}
+
+window.foodImageRetry=function(img){
+ if(img.dataset.triedAlt!=='true'&&img.dataset.altSrc){
+  img.dataset.triedAlt='true';
+  img.src=img.dataset.altSrc;
+  return;
+ }
+ window.foodImageFallback(img);
+};
+
+window.foodImageFallback=function(img){
+ img.onerror=null;
+ img.style.display='none';
+
+ const parent=img.parentElement;
+
+ if(parent&&!parent.querySelector('.foodFallback')){
+  const fallback=document.createElement('span');
+  fallback.className='foodFallback';
+  fallback.textContent='🍖';
+  fallback.style.fontSize='25px';
+  parent.appendChild(fallback);
+ }
+};
+
+/* タタ画像 */
+
+function makeImageHTML(filename){
+ return '<img src="'+IMAGE_BASE+filename+
+  '" onerror="tryImageFallback(this)" alt="">';
+}
+
+window.tryImageFallback=function(img){
+ img.onerror=null;
+ img.style.display='none';
+
+ const parent=img.parentElement;
+
+ if(parent&&!parent.querySelector('.fallback')){
+  const fallback=document.createElement('span');
+  fallback.className='fallback';
+  fallback.textContent='画像なし';
+  parent.appendChild(fallback);
+ }
+};
+
+/* ペット表示更新 */
+
+function updatePetDisplay(){
+ for(let i=0;i<3;i++){
+  const p=pets[i];
+  const form=getPetForm(i);
+  const face=$('petFace'+i);
+
+  if(!p||!form){
+   face.textContent='🥚';
+   face.removeAttribute('data-image-key');
+   continue;
+  }
+
+  const imageKey=getPetImageFilename(i);
+
+  if(face.dataset.imageKey!==imageKey){
+   face.innerHTML=makeImageHTML(imageKey);
+   face.dataset.imageKey=imageKey;
+  }
+
+  $('petName'+i).textContent=form[0];
+  $('petStage'+i).textContent='T'+stage()+
+   (p.shiny?' ✨ピカピカ':'');
+ }
+}
+
+/* ゲーム画面更新 */
+
+function update(){
+ $('timer').textContent=Math.max(0,timeLeft).toFixed(1)+'秒';
+ $('score').textContent=score+'点';
+ $('questionText').textContent='第'+question+'問';
+ $('comboText').textContent=combo+'コンボ';
+
+ for(let lane=0;lane<3;lane++){
+  for(let slot=0;slot<PREVIEW_COUNT;slot++){
+   const el=$('food'+['A','B','C'][lane]+slot);
+   const qIndex=question+PREVIEW_COUNT-slot-2;
+   const q=questions[qIndex];
+
+   el.className='food';
+
+   if(!q){
+    el.innerHTML='';
+    el.removeAttribute('data-image-key');
+    el.classList.add('empty');
+    continue;
+   }
+
+   if(q.lane===lane){
+    const filename=getFoodFilename(q,qIndex);
+
+    if(el.dataset.imageKey!==filename){
+     el.innerHTML=makeFoodHTML(filename);
+     el.dataset.imageKey=filename;
+    }
+
+    if(q.special)el.classList.add('special');
+    if(slot===PREVIEW_COUNT-1)el.classList.add('current');
+
+   }else{
+    el.innerHTML='';
+    el.removeAttribute('data-image-key');
+    el.classList.add('empty');
+   }
+  }
+ }
+
+ ['answerA','answerB','answerC'].forEach(id=>{
+  $(id).disabled=!running;
+ });
+}
+
+/* タイマー停止 */
+
+function stop(){
+ running=false;
+
+ countdownToken++;
+
+ if(timerInterval){
+  clearInterval(timerInterval);
+  timerInterval=null;
+ }
+
+ $('countdownOverlay').classList.remove('show');
+
+ ['answerA','answerB','answerC'].forEach(id=>{
+  $(id).disabled=true;
+ });
+}
+
+/* カウントダウン */
+
+function wait(ms){
+ return new Promise(resolve=>setTimeout(resolve,ms));
+}
+
+async function runCountdown(token){
+ const overlay=$('countdownOverlay');
+ const number=$('countdownNumber');
+ const label=$('countdownLabel');
+
+ const sequence=[
+  {value:'3',label:'READY',level:'level1'},
+  {value:'2',label:'GET READY',level:'level2'},
+  {value:'1',label:'ALMOST!',level:'level3'},
+  {value:'GO!',label:'EAT!',level:'levelGo'}
+ ];
+
+ for(let i=0;i<sequence.length;i++){
+  if(token!==countdownToken)return;
+
+  const item=sequence[i];
+
+  overlay.className='show '+item.level;
+
+  number.style.animation='none';
+  void number.offsetWidth;
+  number.style.animation='';
+
+  number.textContent=item.value;
+  label.textContent=item.label;
+
+  await wait(i===3?500:750);
+ }
+
+ if(token!==countdownToken)return;
+
+ overlay.classList.remove('show');
+
+ running=true;
+ lastTick=Date.now();
+
+ update();
+
+ timerInterval=setInterval(()=>{
+  if(!running||timerPaused){
+   lastTick=Date.now();
+   return;
+  }
+
+  const now=Date.now();
+  timeLeft-=(now-lastTick)/1000;
+  lastTick=now;
+
+  if(timeLeft<=0){
+   timeLeft=0;
+   update();
+   end();
+   return;
+  }
+
+  update();
+ },100);
+}
+
+/* ゲーム開始 */
+
+async function start(){
+ try{
+  stop();
+
+  score=0;
+  question=1;
+  combo=0;
+  maxCombo=0;
+  missCount=0;
+  eatenFoods=[];
+  clearFoodRain();
+
+  timeLeft=GAME_TIME;
+  specialSpawnStopped=false;
+
+  createPets();
+
+  forceNext=null;
+  autoCorrect=false;
+  timerPaused=false;
+
+  $('autoButton').textContent='自動正解 OFF';
+  $('pauseButton').textContent='タイマー停止 OFF';
+
+  $('autoButton').classList.remove('active');
+  $('pauseButton').classList.remove('active');
+
+  $('cheatPanel').classList.remove('open');
+  $('errorBox').style.display='none';
+
+  $('message').textContent='正しいレーンのタタを選ぼう！';
+
+  generateQuestions();
+
+  running=false;
+
+  showScreen('gameScreen');
+
+  updatePetDisplay();
+  update();
+
+  const token=countdownToken;
+
+  await runCountdown(token);
+
+ }catch(e){
+  showError(e);
+ }
+}
+
+/* 結果画面 */
+
+function resultPetHTML(i){
+ const p=pets[i];
+ const form=getPetForm(i);
+
+ if(!p||!form)return '';
+
+ const filename=getPetImageFilename(i);
+
+ return '<div class="resultPet">'+
+  '<img src="'+IMAGE_BASE+filename+
+  '" onerror="tryImageFallback(this)" alt="">'+
+  '<div class="resultPetName">'+form[0]+'</div>'+
+  '<div class="resultPetStage">T'+stage()+
+  (p.shiny?' ✨ピカピカ':'')+
+  '</div></div>';
+}
+
+let eatenFoods=[];
+
+function clearFoodRain(){
+ const old=$('foodRain');
+ if(old)old.remove();
+ const flash=$('foodFlash');
+ if(flash)flash.remove();
+}
+
+/* 取った餌を上から降らせて積む */
+function startFoodRain(){
+ clearFoodRain();
+ const screen=$('resultScreen');
+ const rain=document.createElement('div');
+ rain.id='foodRain';
+ screen.prepend(rain);
+
+ const w=rain.clientWidth,h=rain.clientHeight;
+ const cols=7;
+ const size=w/(cols*0.75+0.25);
+ const step=(w-size)/(cols-1);
+ let flashed=false;
+ const heights=new Array(cols).fill(0);
+ const gap=Math.min(120,4000/Math.max(1,eatenFoods.length));
+
+ eatenFoods.forEach((name,n)=>{
+  /* 一番低い列のどれかに積む */
+  const min=Math.min(...heights);
+  const low=heights.map((v,i)=>v<=min+8?i:-1).filter(i=>i>=0);
+  const c=low[Math.floor(Math.random()*low.length)];
+  const y=Math.max(0,h-size-heights[c]);
+  const over=heights[c]+size>h;
+  heights[c]+=size*0.55;
+
+  const item=document.createElement('div');
+  item.className='rainFood';
+  item.innerHTML=makeFoodHTML(name);
+  item.style.left=(c*step)+'px';
+  item.style.width=item.style.height=size+'px';
+  if(over&&!flashed){
+   flashed=true;
+   const flash=document.createElement('div');
+   flash.id='foodFlash';
+   flash.style.animationDelay=(n*gap+600)+'ms';
+   screen.appendChild(flash);
+  }
+  item.style.setProperty('--y',y+'px');
+  item.style.setProperty('--r',(Math.random()*70-35)+'deg');
+  item.style.animationDelay=(n*gap)+'ms';
+  rain.appendChild(item);
+ });
+}
+
+function end(){
+ stop();
+
+ let newRecord=false;
+
+ if(score>highScore){
+  highScore=score;
+  newRecord=true;
+
+  try{
+   localStorage.setItem('esa_game_high_score',String(highScore));
+  }catch(e){}
+ }
+
+ $('resultScore').textContent=score+'点';
+ $('highScoreDisplay').textContent=highScore+'点';
+
+ $('recordMessage').textContent=
+  newRecord?'🏆 ハイスコア更新！！':'';
+
+ $('resultText').innerHTML=
+  '到達問題：'+(question-1)+'問<br>'+
+  '最大コンボ：'+maxCombo+'<br>'+
+  'ミス回数：'+missCount+'<br>'+
+  'キラキラ：'+pets.filter(p=>p.shiny).length+'体';
+
+ $('resultPets').innerHTML=
+  pets.map((p,i)=>resultPetHTML(i)).join('');
+
+ showScreen('resultScreen');
+ startFoodRain();
+}
+
+/* 回答処理 */
+
+function answer(lane){
+ if(!running)return;
+
+ const q=current();
+
+ if(!q){
+  end();
+  return;
+ }
+
+ let correct=lane===q.lane;
+
+ if(CHEAT){
+  if(forceNext==='correct')correct=true;
+  if(forceNext==='miss')correct=false;
+  if(autoCorrect)correct=true;
+ }
+
+ forceNext=null;
+
+ if(!correct){
+  combo=0;
+  missCount++;
+
+  stopFutureSpecials();
+
+  timeLeft-=1;
+
+  if(timeLeft<=0){
+   timeLeft=0;
+   update();
+   end();
+   return;
+  }
+
+  update();
+
+  $('message').textContent=
+   '不正解！同じ問題に再挑戦！ 残り時間 -1秒';
+
+  return;
+ }
+
+ eatenFoods.push(getFoodFilename(q));
+
+ combo++;
+ maxCombo=Math.max(maxCombo,combo);
+
+ if(q.special){
+  score+=SPECIAL_SCORE;
+  pets[q.target].shiny=true;
+
+  removeSpecialsForShinyPets();
+
+  $('message').textContent=
+   '✨ 特別餌！ +'+SPECIAL_SCORE+'点！';
+
+ }else{
+  const gained=normalScore(question);
+  score+=gained;
+
+  $('message').textContent='正解！ +'+gained+'点！';
+ }
+
+ question++;
+
+ updatePetDisplay();
+ update();
+
+ if(question>questions.length)end();
+}
+
+/* チート */
+
+function toggleCheat(){
+ if(CHEAT)$('cheatPanel').classList.toggle('open');
+}
+
+function forceSpecial(){
+ if(!CHEAT||!running)return;
+
+ if(specialSpawnStopped){
+  $('message').textContent=
+   'コンボが途切れたため、特別餌は終了！';
+  return;
+ }
+
+ const q=current();
+ if(!q)return;
+
+ const available=pets.map((p,i)=>!p.shiny?i:-1)
+  .filter(i=>i!==-1);
+
+ if(!available.length){
+  $('message').textContent=
+   '全員キラキラなので特別餌は設定できないよ！';
+  return;
+ }
+
+ const lane=available[Math.floor(Math.random()*available.length)];
+
+ q.lane=lane;
+ q.special=true;
+ q.target=lane;
+ q.specialIndex=1;
+
+ update();
+}
+
+/* ボタン操作 */
+
+function handle(action,el){
+ try{
+  switch(action){
+
+   case 'start':
+    setCheat(gifTaps>=5);
+    gifTaps=0;
+    start();
+    break;
+
+   case 'restart':
+    start();
+    break;
+
+   case 'answer':
+    answer(Number(el.dataset.lane));
+    break;
+
+   case 'title':
+    gifTaps=0;
+    stop();
+    $('cheatPanel').classList.remove('open');
+    showScreen('titleScreen');
+    break;
+
+   case 'cheat':
+    toggleCheat();
+    break;
+
+   case 'force':
+    if(CHEAT){
+     forceNext=el.dataset.value==='none'
+      ?null
+      :el.dataset.value;
+    }
+    break;
+
+   case 'auto':
+    if(CHEAT){
+     autoCorrect=!autoCorrect;
+
+     $('autoButton').textContent=
+      '自動正解 '+(autoCorrect?'ON':'OFF');
+
+     $('autoButton').classList.toggle('active',autoCorrect);
+    }
+    break;
+
+   case 'special':
+    forceSpecial();
+    break;
+
+   case 'jump':
+    if(CHEAT&&running){
+     const v=parseInt($('jumpInput').value,10);
+
+     if(Number.isFinite(v)){
+      question=Math.max(1,Math.min(2000,v));
+      combo=0;
+      updatePetDisplay();
+      update();
+     }
+    }
+    break;
+
+   case 'score':
+    if(CHEAT&&running){
+     const v=parseInt($('scoreInput').value,10);
+
+     if(Number.isFinite(v)){
+      score=Math.max(0,v);
+      updatePetDisplay();
+      update();
+     }
+    }
+    break;
+
+   case 'pause':
+    if(CHEAT){
+     timerPaused=!timerPaused;
+     lastTick=Date.now();
+
+     $('pauseButton').textContent=
+      'タイマー停止 '+(timerPaused?'ON':'OFF');
+
+     $('pauseButton').classList.toggle('active',timerPaused);
+    }
+    break;
+
+   case 'shiny':
+    if(CHEAT&&running){
+     const i=Number(el.dataset.index);
+
+     pets[i].shiny=!pets[i].shiny;
+
+     updatePetDisplay();
+    }
+    break;
+
+   case 'allshiny':
+    if(CHEAT&&running){
+     pets.forEach(p=>{
+      p.shiny=el.dataset.value==='true';
+     });
+
+     updatePetDisplay();
+    }
+    break;
+  }
+
+ }catch(e){
+  showError(e);
+ }
+}
+
+document.addEventListener('click',event=>{
+ const el=event.target.closest('[data-action]');
+
+ if(!el)return;
+
+ event.preventDefault();
+ handle(el.dataset.action,el);
+});
+
+/* チート機能OFF時 */
+
+setCheat(false);
+
+showScreen('titleScreen');
+
+</script>
+</body>
+</html>`;
+
+return html;
 }
 
 // =====================================================
@@ -4865,6 +6982,7 @@ async function createWidget() {
 
 
 
+
 // =====================================================
 // 実行
 // =====================================================
@@ -4884,6 +7002,11 @@ try {
       console.log("更新エラー: " + e);
     }
 
+    Script.complete();
+    closeApp();
+
+  } else if (mode === "games") {
+    await showGames();
     Script.complete();
     closeApp();
 
