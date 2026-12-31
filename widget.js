@@ -1,5 +1,11 @@
 // Variables used by Scriptable.
 // These must be at the very top of the file. Do not edit.
+// icon-color: deep-blue; icon-glyph: sf:wand.and.stars;
+// Variables used by Scriptable.
+// These must be at the very top of the file. Do not edit.
+// icon-color: light-brown; icon-glyph: sf:wand.and.stars;
+// Variables used by Scriptable.
+// These must be at the very top of the file. Do not edit.
 // icon-color: deep-gray; icon-glyph: sf:wand.and.stars;
 // Variables used by Scriptable.
 // These must be at the very top of the file. Do not edit.
@@ -1706,12 +1712,12 @@ function getPaidEvent() {
 // =====================================================
 function getBuff() {
   const weeks = [
+    "餌付け2倍・ドリンク割引",
     "弁当2倍・与ダメージ増加",
-    "ピカピカ2倍・ボスダメージ増加",
-    "餌付け2倍・ドリンク割引"
+    "ピカピカ2倍・ボスダメージ増加"
   ];
 
-  const anchor = jstDate(2026, 12, 14, 0);
+  const anchor = jstDate(2026, 12, 14, 9);
 
   const week = Math.floor(
     (getTestNow().getTime() - anchor.getTime()) /
@@ -2214,6 +2220,12 @@ async function getImages() {
 // =====================================================
 // ★今後スクリプトを更新するときは、この一覧の一番上に追加する(idは毎回変える)
 const APP_NEWS = [
+  {
+    "id": "app-1798709298290-2908",
+    "date": "12/31",
+    "title": "更新のお知らせ（過去のお知らせを含みます）",
+    "body": "12/31に更新されました！変更点は次のとおりです。\n\n・スパのバフが間違っていたので修正しました。\n・12/30に更新されました！変更点は次のとおりです。\n・ゲームに[おべんとうパズル]が追加！\n・12/25 12/25に更新されました！変更点は次のとおりです。\n・ニジイロタタの選択が可能になりました！\n・12/28に更新されました！変更点は次のとおりです。\n・ピカピカ、ニジイロが表示されない不具合を修正しました。\n・ショートカットにゲームを追加！\n・ゲームに[餌を食え！(暫定)]を追加！*ゲームは今後も追加されますに更新されました！変更点は次のとおりです。\n・ニジイロタタの選択が可能になりました！\n・12/28に更新されました！変更点は次のとおりです。\n・ピカピカ、ニジイロが表示されない不具合を修正しました。\n・ショートカットにゲームを追加！\n・ゲームに[餌を食え！(暫定)]を追加！*ゲームは今後も追加されます"
+  },
   {
     "id": "app-1798620073265-5125",
     "date": "12/30",
